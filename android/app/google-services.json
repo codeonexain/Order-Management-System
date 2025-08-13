@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "803518900624",
+    "project_id": "orio-oms-467607",
+    "storage_bucket": "orio-oms-467607.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:803518900624:android:your-app-id",
+        "android_client_info": {
+          "package_name": "com.orio.oms"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "803518900624-omgtepqt743h8ifri6l6da39p2q79ujb.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "your-api-key"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "803518900624-omgtepqt743h8ifri6l6da39p2q79ujb.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+} 

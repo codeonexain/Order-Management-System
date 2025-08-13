@@ -1,0 +1,1875 @@
+import 'package:flutter/material.dart';
+import 'dart:math' as math;
+import 'package:flutter/services.dart';
+import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
+import '../controllers/dashboard_controller.dart';
+import '../services/connectivity_service.dart';
+import '../widgets/connectivity_wrapper.dart';
+import 'menu.dart';
+import 'report.dart';
+import 'package:fl_chart/fl_chart.dart';
+import 'create_order.dart';
+import 'order_list_screen.dart';
+import 'notification_screen.dart';
+import 'dashboard_notification_screen.dart';
+
+
+import '../widgets/courier_logo_widget.dart';
+import '../widgets/custom_date_selector.dart';
+import '../widgets/snake_graph_widget.dart';
+import '../models/courier_model.dart';
+import '../utils/Layout/app_bottom_bar.dart';
+import '../utils/Colors/color_resources.dart';
+
+class DashboardScreen extends StatefulWidget {
+  DashboardScreen({Key? key}) : super(key: key);
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObserver {
+  late final DashboardController controller;
+  
+  // Static variable to preserve date range across screen navigations
+  static DateTimeRange? _lastUserSelectedDateRange;
+  
+  final Rx<DateTimeRange> _currentDateRange = Rx<DateTimeRange>(
+    _lastUserSelectedDateRange ?? DateTimeRange(
+      start: DateTime.now().subtract(const Duration(days: 3)),
+      end: DateTime.now(),
+    ),
+  );
+  
+
+
+  
+  String _formatNumber(dynamic value) {
+    if (value == null) return '0';
+    
+    
+    String numStr = value.toString();
+    
+    
+    List<String> parts = numStr.split('.');
+    String integerPart = parts[0];
+    String decimalPart = parts.length > 1 ? '.${parts[1]}' : '';
+    
+    
+    String formattedInteger = '';
+    for (int i = 0; i < integerPart.length; i++) {
+      if (i > 0 && (integerPart.length - i) % 3 == 0) {
+        formattedInteger += ',';
+      }
+      formattedInteger += integerPart[i];
+    }
+    
+    return formattedInteger + decimalPart;
+  }
+
+  
+  String _getDateRangeFormatted(DateTime start, DateTime end) {
+    String format(DateTime d) =>
+        '${d.day.toString().padLeft(2, '0')}-${d.month.toString().padLeft(2, '0')}-${d.year}';
+    return '${format(start)} to ${format(end)}';
+  }
+
+  
+  double _calculateAmplitude(double amount) {
+    
+    
+    double baseAmplitude = 10.0;
+    double scaleFactor = 0.0001;
+    double additionalAmplitude = amount * scaleFactor;
+    
+    
+    return math.min(baseAmplitude + additionalAmplitude, 25.0);
+  }
+
+  
+  double _calculateFrequency(double amount) {
+    
+    
+    double baseFrequency = 0.3;
+    double scaleFactor = 0.00001;
+    double additionalFrequency = amount * scaleFactor;
+    
+    
+    return math.min(baseFrequency + additionalFrequency, 1.2);
+  }
+
+
+
+
+  @override
+  void initState() {
+    super.initState();
+    
+    // Register lifecycle observer
+    WidgetsBinding.instance.addObserver(this);
+    
+    if (!Get.isRegistered<DashboardController>()) {
+      try {
+        Get.put(DashboardController());
+      } catch (_) {
+        Get.lazyPut<DashboardController>(() => DashboardController());
+      }
+    }
+    controller = Get.find<DashboardController>();
+    
+    // Use preserved date range or default to last 4 days
+    if (_lastUserSelectedDateRange != null) {
+      _currentDateRange.value = _lastUserSelectedDateRange!;
+      // Fetch data with the preserved date range
+      _fetchDashboardDataWithRange(_lastUserSelectedDateRange!.start, _lastUserSelectedDateRange!.end);
+    } else {
+      // Only fetch default data if no preserved range exists
+      _fetchDashboardData();
+    }
+    
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarColor: Colors.white,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+      systemNavigationBarColor: Colors.white,
+      systemNavigationBarIconBrightness: Brightness.dark,
+      systemNavigationBarDividerColor: Colors.transparent,
+    ));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarColor: Colors.white,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+      systemNavigationBarColor: Colors.white,
+      systemNavigationBarIconBrightness: Brightness.dark,
+      systemNavigationBarDividerColor: Colors.transparent,
+    ));
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    super.didChangeAppLifecycleState(state);
+    
+    // When app comes back into focus, restore the preserved date range
+    if (state == AppLifecycleState.resumed) {
+      if (_lastUserSelectedDateRange != null) {
+        _currentDateRange.value = _lastUserSelectedDateRange!;
+        // Refresh data with the preserved date range
+        _fetchDashboardDataWithRange(_lastUserSelectedDateRange!.start, _lastUserSelectedDateRange!.end);
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    // Remove lifecycle observer
+    WidgetsBinding.instance.removeObserver(this);
+    
+    SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
+      statusBarColor: Colors.white,
+      statusBarIconBrightness: Brightness.dark,
+      statusBarBrightness: Brightness.light,
+      systemNavigationBarColor: Colors.white,
+      systemNavigationBarIconBrightness: Brightness.dark,
+      systemNavigationBarDividerColor: Colors.transparent,
+    ));
+    super.dispose();
+  }
+
+  Future<void> _fetchDashboardData({bool forceRefresh = false}) async {
+    
+    final endDate = DateTime.now(); 
+    final startDate = endDate.subtract(const Duration(days: 3));
+    
+    await _fetchDashboardDataWithRange(startDate, endDate, forceRefresh: forceRefresh);
+  }
+
+  Future<void> _fetchDashboardDataWithRange(DateTime startDate, DateTime endDate, {bool forceRefresh = false}) async {
+    final startStr = '${startDate.year}-${startDate.month.toString().padLeft(2, '0')}-${startDate.day.toString().padLeft(2, '0')}';
+    final endStr = '${endDate.year}-${endDate.month.toString().padLeft(2, '0')}-${endDate.day.toString().padLeft(2, '0')}';
+    
+    
+    
+    
+    _currentDateRange.value = DateTimeRange(start: startDate, end: endDate);
+    
+    await controller.fetchDashboardData(startDate: startStr, endDate: endStr, forceRefresh: forceRefresh);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: [SystemUiOverlay.top, SystemUiOverlay.bottom]);
+
+    return ConnectivityWrapper(
+      showOfflineUI: true,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.white,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+          systemNavigationBarColor: Colors.white,
+          systemNavigationBarIconBrightness: Brightness.dark,
+          systemNavigationBarDividerColor: Colors.transparent,
+        ),
+        child: Scaffold(
+      extendBody: true,
+      extendBodyBehindAppBar: false,
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        elevation: 0,
+        foregroundColor: Colors.white,
+        automaticallyImplyLeading: false,
+        systemOverlayStyle: SystemUiOverlayStyle.dark,
+        title: SvgPicture.asset(
+          'assets/Frame.svg',
+          width: 50,
+          height: 30,
+          color: Color(0xFF007AFF),
+        ),
+        actions: [
+                        IconButton(
+              icon: SvgPicture.asset(
+    'assets/Calender.svg', 
+    width: 24,
+    height: 24,
+     
+  ),
+              onPressed: () async {
+                
+                final picked = await showModalBottomSheet<DateTimeRange>(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (context) => Container(
+                    width: MediaQuery.of(context).size.width,
+                    height: MediaQuery.of(context).size.height * 0.6,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+                    ),
+                    child: CustomDateSelector(
+                      initialStartDate: _currentDateRange.value.start,
+                      initialEndDate: _currentDateRange.value.end,
+                    ),
+                  ),
+                );
+                if (picked != null) {
+                  await _fetchDashboardDataWithRange(picked.start, picked.end);
+                }
+              },
+            ),
+          ],
+          bottom: PreferredSize(
+            preferredSize: Size.fromHeight(1),
+            child: Container(
+              height: 1,
+              color: Colors.grey[300],
+            ),
+        ),
+      ),
+      body: SafeArea(
+        child: Obx(() {
+          if (controller.isLoading.value) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  
+                  Container(
+                    width: 80,
+                    height: 80,
+                    child: Stack(
+                      children: [
+                        
+                        Center(
+                          child: SizedBox(
+                            width: 60,
+                            height: 60,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 3,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Color(0xFF007AFF).withOpacity(0.3),
+                              ),
+                            ),
+                          ),
+                        ),
+                        
+                        Center(
+                          child: SizedBox(
+                            width: 40,
+                            height: 40,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                Color(0xFF007AFF),
+                              ),
+                            ),
+                          ),
+                        ),
+                        
+                        Center(
+                          child: TweenAnimationBuilder<double>(
+                            duration: Duration(milliseconds: 1000),
+                            tween: Tween(begin: 0.0, end: 1.0),
+                            builder: (context, value, child) {
+                              return Transform.scale(
+                                scale: 0.5 + (0.5 * value),
+                                child: Container(
+                                  width: 12,
+                                  height: 12,
+                                  decoration: BoxDecoration(
+                                    color: Color(0xFF007AFF),
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 24),
+                  
+                  
+                  
+                  
+                  
+                  
+                  
+                  
+                  
+                  
+                  
+                  
+                  
+                  
+                  
+                  
+                  SizedBox(height: 16),
+                  Text(
+                    '',
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      color: Colors.grey[600],
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            );
+          }
+          
+          if (controller.error.value.isNotEmpty) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.error_outline_rounded, size: 64, color: Colors.grey),
+                  SizedBox(height: 16),
+                  Text(
+                    '',
+                    style: GoogleFonts.inter(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.grey,
+                    ),
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    controller.error.value,
+                    style: GoogleFonts.inter(
+                      fontSize: 14,
+                      color: Colors.grey,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(height: 16),
+                  ElevatedButton(
+                    onPressed: _fetchDashboardData,
+                    child: Text('Retry'),
+                  ),
+                ],
+              ),
+            );
+          }
+          
+          return RefreshIndicator(
+            onRefresh: () async {
+              await _fetchDashboardData(forceRefresh: true);
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: AnimationLimiter(
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: AnimationConfiguration.toStaggeredList(
+                      duration: const Duration(milliseconds: 600),
+                      childAnimationBuilder: (widget) => SlideAnimation(
+                        verticalOffset: 50.0,
+                        child: FadeInAnimation(
+                          child: widget,
+                        ),
+                      ),
+                      children: [
+                        
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              'Dashboard',
+                              style: GoogleFonts.inter(
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black,
+                              ),
+                            ),
+                            Obx(() {
+                              final range = _currentDateRange.value;
+                              final today = DateTime.now();
+                              final isEndDateToday = range.end.year == today.year && 
+                                                   range.end.month == today.month && 
+                                                   range.end.day == today.day;
+                              
+                              String displayText;
+                              if (isEndDateToday) {
+                                final days = range.end.difference(range.start).inDays + 1;
+                                displayText = 'Last $days Days';
+                              } else {
+                                displayText = _getDateRangeFormatted(range.start, range.end);
+                              }
+                              
+                              return Container(
+                                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: Color(0xFFE8F4FD),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  displayText,
+                                  style: GoogleFonts.poppins(
+                                    color: Color(0xFF007AFF),
+                                    fontSize: isEndDateToday ? 12 : 10,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
+                        SizedBox(height: 20),
+
+                        
+                        Container(
+                          width: MediaQuery.of(context).size.width, 
+                          padding: EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Color(0xFFF3F3F3),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Current Outstandings',
+                                style: GoogleFonts.inter(
+                                  fontSize: 14,
+                                  color: Color(0xFF666666),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              SizedBox(height: 2),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Obx(() => Text(
+                                      'PKR ${_formatNumber(controller.totalCurrentOutstanding.value)}',
+                                      style: GoogleFonts.inter(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.black,
+                                      ),
+                                    )),
+                                  ),
+                                  SizedBox(
+                                    width: 100,
+                                    height: 50,
+                                    child: Obx(() => CustomPaint(
+                                      painter: SineWavePainter(
+                                        color: const Color(0xFF007AFF),
+                                        amplitude: _calculateAmplitude(controller.totalCurrentOutstanding.value),
+                                        frequency: _calculateFrequency(controller.totalCurrentOutstanding.value),
+                                      ),
+                                      size: const Size(100, 50),
+                                    )),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 20),
+
+                        // Total Outstanding Card
+                        Container(
+                          width: MediaQuery.of(context).size.width,
+                          padding: EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Color(0xFFF3F3F3),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Total Outstanding',
+                                style: GoogleFonts.inter(
+                                  fontSize: 14,
+                                  color: Color(0xFF666666),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              SizedBox(height: 2),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Obx(() => Text(
+                                      'PKR ${_formatNumber(controller.totalOutstanding.value)}',
+                                      style: GoogleFonts.inter(
+                                        fontSize: 20,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.black,
+                                      ),
+                                    )),
+                                  ),
+                                  SizedBox(
+                                    width: 100,
+                                    height: 50,
+                                    child: Obx(() => CustomPaint(
+                                      painter: SineWavePainter(
+                                        color: const Color(0xFF007AFF),
+                                        amplitude: _calculateAmplitude(controller.totalOutstanding.value),
+                                        frequency: _calculateFrequency(controller.totalOutstanding.value),
+                                      ),
+                                      size: const Size(100, 50),
+                                    )),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 20),
+
+                        
+                        Container(
+                          width: MediaQuery.of(context).size.width, 
+                          padding: EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Color(0xFFF3F3F3),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Orders',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF666666),
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    SizedBox(height: 4),
+                                    Obx(() => Text(
+                                      controller.orders.value.toString(),
+                                      style: GoogleFonts.inter(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.black,
+                                      ),
+                                    )),
+                                  ],
+                                ),
+                              ),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Revenue',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF666666),
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    SizedBox(height: 4),
+                                    Obx(() => Text(
+                                      'PKR ${_formatNumber(controller.revenue.value)}',
+                                      style: GoogleFonts.inter(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.black,
+                                      ),
+                                    )),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Product Sold',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        color: Color(0xFF666666),
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    SizedBox(height: 4),
+                                    Obx(() => Text(
+                                      controller.productsSold.value.toString(),
+                                      style: GoogleFonts.inter(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.black,
+                                      ),
+                                    )),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 20),
+
+                        
+                        Obx(() {
+                          final courierPaymentData = controller.courierPaymentData;
+                          final isLoading = controller.isLoading.value;
+                          
+                          
+                          
+                          if (isLoading) {
+                            return Column(
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: Color(0xFFF3F3F3),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Container(
+                                              width: 100,
+                                              height: 14,
+                                              decoration: BoxDecoration(
+                                                color: Colors.grey[300],
+                                                borderRadius: BorderRadius.circular(4),
+                                              ),
+                                            ),
+                                            SizedBox(height: 8),
+                                            Container(
+                                              width: 80,
+                                              height: 20,
+                                              decoration: BoxDecoration(
+                                                color: Colors.grey[300],
+                                                borderRadius: BorderRadius.circular(4),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      SizedBox(width: 8),
+                                      Container(
+                                        width: 96,
+                                        height: 60,
+                                        decoration: BoxDecoration(
+                                          color: Colors.grey[300],
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                SizedBox(height: 16),
+                                Container(
+                                  padding: EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: Color(0xFFF3F3F3),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Container(
+                                              width: 100,
+                                              height: 14,
+                                              decoration: BoxDecoration(
+                                                color: Colors.grey[300],
+                                                borderRadius: BorderRadius.circular(4),
+                                              ),
+                                            ),
+                                            SizedBox(height: 8),
+                                            Container(
+                                              width: 80,
+                                              height: 20,
+                                              decoration: BoxDecoration(
+                                                color: Colors.grey[300],
+                                                borderRadius: BorderRadius.circular(4),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      SizedBox(width: 8),
+                                      Container(
+                                        width: 96,
+                                        height: 60,
+                                        decoration: BoxDecoration(
+                                          color: Colors.grey[300],
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            );
+                          }
+                          
+                          if (courierPaymentData.isEmpty) {
+                            
+                            return Column(
+                              children: [
+                                PaymentCard(
+                                  title: 'Pending Payment',
+                                  amount: 'Rs. 0',
+                                  shipment: '0',
+                                ),
+                                SizedBox(height: 16),
+                                PaymentCard(
+                                  title: 'Pending Payment',
+                                  amount: 'Rs. 0',
+                                  shipment: '0',
+                                ),
+                              ],
+                            );
+                          }
+                          
+                          
+                          return Column(
+                            children: courierPaymentData.map((courier) {
+                               
+                               
+                               return Padding(
+                                 padding: EdgeInsets.only(bottom: 16),
+                                 child: PaymentCard(
+                                   title: 'Pending Payment',
+                                   amount: 'Rs. ${_formatNumber(courier.pendingPayment)}',
+                                   shipment: '${courier.shipments}',
+                                   logoUrl: courier.logo,
+                                   pngUrl: courier.png,
+                                   courierName: courier.courierName,
+                                 ),
+                               );
+                             }).toList(),
+                          );
+                        }),
+                        SizedBox(height: 20),
+
+                        
+                        Text(
+                          'Order Status',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
+                        ),
+                        SizedBox(height: 12),
+                        Container(
+                          width: MediaQuery.of(context).size.width, 
+                          padding: EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Color(0xFFF3F3F3),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+
+                              Center(
+                                child: SizedBox(
+                                  width: 180,
+                                  height: 180,
+                                  child: Obx(() {
+                                    final statusData = controller.orderStatusSummary;
+                                    
+                                    
+                                    if (statusData.isEmpty) {
+                                      return Column(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            'No Data',
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              color: Color(0xFF8E8E93),
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                          Text(
+                                            '0',
+                                            style: TextStyle(
+                                              fontSize: 28,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.black,
+                                            ),
+                                          ),
+                                        ],
+                                      );
+                                    }
+                                    
+                                    
+                                    final allowedStatuses = [
+                                      'Booked',
+                                      'Arrived at Courier Facility',
+                                      'In Transit',
+                                      'Delivered',
+                                    ];
+                                    
+                                    
+                                    final dynamicColors = [
+                                      Color(0xFF007AFF), 
+                                      Color(0xFFFFD1DC), 
+                                      Color(0xFFFFD60A), 
+                                      Color(0xFFA3FFB0), 
+                                    ];
+                                    
+                                    
+                                    final filteredStatuses = statusData.where((item) => 
+                                      allowedStatuses.contains(item.name)
+                                    ).toList();
+                                    
+                                    
+                                    filteredStatuses.sort((a, b) => 
+                                      allowedStatuses.indexOf(a.name).compareTo(allowedStatuses.indexOf(b.name))
+                                    );
+                                    
+                                    final sections = <PieChartSectionData>[];
+                                    int totalShownStatuses = 0;
+                                    
+                                    for (int i = 0; i < filteredStatuses.length; i++) {
+                                      final item = filteredStatuses[i];
+                                      
+                                      final statusIndex = allowedStatuses.indexOf(item.name);
+                                      final color = dynamicColors[statusIndex % dynamicColors.length];
+                                      
+                                      sections.add(
+                                        PieChartSectionData(
+                                          color: color,
+                                          value: item.quantity.toDouble(),
+                                          radius: 24,
+                                          showTitle: false,
+                                        ),
+                                      );
+                                      totalShownStatuses += item.quantity;
+                                    }
+                                    return Stack(
+                                      alignment: Alignment.center,
+                                      children: [
+                                        PieChart(
+                                          PieChartData(
+                                            sections: sections,
+                                            centerSpaceRadius: 48,
+                                            sectionsSpace: 0,
+                                            startDegreeOffset: -90,
+                                            borderData: FlBorderData(show: false),
+                                          ),
+                                        ),
+                                        Column(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                              'Total',
+                                              style: TextStyle(
+                                                fontSize: 14,
+                                                color: Color(0xFF8E8E93),
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                            ),
+                                            Text(
+                                              totalShownStatuses.toString(),
+                                              style: TextStyle(
+                                                fontSize: 28,
+                                                fontWeight: FontWeight.bold,
+                                                color: Colors.black,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    );
+                                  }),
+                                ),
+                              ),
+                              SizedBox(height: 16),
+                              
+                              Obx(() {
+                                final statusData = controller.orderStatusSummary;
+                                
+                                if (statusData.isEmpty) {
+                                  return Column(
+                                    children: [
+                                      _StatusRow(
+                                        color: Color(0xFF007AFF),
+                                        label: 'No Data',
+                                        value: '0',
+                                      ),
+                                    ],
+                                  );
+                                }
+                                
+                                final statusOrder = [
+                                      'Booked',
+                                      'Arrived at Courier Facility',
+                                      'In Transit',
+                                      'Delivered',
+                                    ];
+                                final statusColors = {
+                                  'Booked': Color(0xFF007AFF), 
+                                  'Arrived': Color(0xFFFFD1DC), 
+                                  'Arrived at Courier Facility': Color(0xFFFFD1DC), 
+                                  'In Transit': Color(0xFFFFD600), 
+                                  'Delivered': Color(0xFFA3FFB0), 
+                                };
+                                final filtered = statusData.where((item) => statusOrder.contains(item.name)).toList();
+                                
+                                // Sort by status order instead of quantity to maintain consistent display order
+                                filtered.sort((a, b) => statusOrder.indexOf(a.name).compareTo(statusOrder.indexOf(b.name)));
+                                return Column(
+                                  children: filtered.map((item) {
+                                    final color = statusColors[item.name] ?? Colors.grey;
+                                    return Padding(
+                                      padding: EdgeInsets.only(bottom: 8),
+                                      child: _StatusRow(
+                                        color: color,
+                                        label: item.name,
+                                        value: '${item.quantity}',
+                                      ),
+                                    );
+                                  }).toList(),
+                                );
+                              }),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 24),
+                        Text(
+                          'Order Status Summary',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
+                        ),
+                        SizedBox(height: 12),
+                        Container(
+                          width: MediaQuery.of(context).size.width, 
+                          padding: EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Color(0xFFF3F3F3),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Obx(() {
+                                final statusData = controller.orderStatusSummary;
+                                
+                                
+                                if (statusData.isEmpty) {
+                                  return Column(
+                                    children: [
+                                      Text('No order status data available'),
+                                      SizedBox(height: 8),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            'Total Orders:',
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              color: Color(0xFF8E8E93),
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          Text(
+                                            '0',
+                                            style: TextStyle(
+                                              fontSize: 18,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      SizedBox(height: 4),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            'Total Amount:',
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              color: Color(0xFF8E8E93),
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                          Obx(() => Text(
+                                            'Rs ${_formatNumber(controller.totalAmount.value)}',
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          )),
+                                        ],
+                                      ),
+                                    ],
+                                  );
+                                }
+                                
+                                return Column(
+                                  children: [
+                                    ...statusData.map((item) {
+                                      final progress = controller.totalOrders.value > 0 
+                                          ? item.quantity / controller.totalOrders.value 
+                                          : 0.0;
+                                      
+                                      return Padding(
+                                        padding: const EdgeInsets.only(bottom: 16),
+                                        child: _OrderStatusSummaryRow(
+                                          label: item.name,
+                                          progress: progress,
+                                          amount: 'Rs. ${_formatNumber(item.amount)}',
+                                          count: '${item.quantity}',
+                                        ),
+                                      );
+                                    }),
+                                    SizedBox(height: 8),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'Total Orders:',
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        Obx(() => Text(
+                                          '${controller.totalOrders.value}',
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        )),
+                                      ],
+                                    ),
+                                    SizedBox(height: 4),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'Total Amount:',
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        Obx(() => Text(
+                                          'Rs ${_formatNumber(controller.totalAmount.value)}',
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        )),
+                                      ],
+                                    ),
+                                  ],
+                                );
+                              }),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 24),
+                        Text(
+                          'Failed Attempt',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
+                        ),
+                        SizedBox(height: 12),
+                        Container(
+                          width: MediaQuery.of(context).size.width, 
+                          padding: EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Color(0xFFF3F3F3),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Obx(() {
+                                final failedData = controller.failedStatusSummary;
+                                
+                                
+                                if (failedData.isEmpty) {
+                                  return Column(
+                                    children: [
+                                      Text('No failed attempt data available'),
+                                      SizedBox(height: 8),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            'Total Failed Attempt:',
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          Obx(() => Text(
+                                            '${controller.totalFailedOrders.value}',
+                                            style: TextStyle(
+                                              fontSize: 18,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          )),
+                                        ],
+                                      ),
+                                      SizedBox(height: 4),
+                                      Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            'Total Amount:',
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                          Obx(() => Text(
+                                            'Rs ${_formatNumber(controller.totalFailedAmount.value)}',
+                                            style: TextStyle(
+                                              fontSize: 16,
+                                              color: Colors.black,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          )),
+                                        ],
+                                      ),
+                                    ],
+                                  );
+                                }
+                                
+                                return Column(
+                                  children: [
+                                    ...failedData.map((item) {
+                                      final progress = controller.totalFailedOrders.value > 0 
+                                          ? item.quantity / controller.totalFailedOrders.value 
+                                          : 0.0;
+                                      
+                                      return Padding(
+                                        padding: const EdgeInsets.only(bottom: 16),
+                                        child: _FailedAttemptRow(
+                                          label: item.name,
+                                          progress: progress,
+                                          amount: 'Rs. ${_formatNumber(item.amount)}',
+                                          count: '${item.quantity}',
+                                        ),
+                                      );
+                                    }),
+                                    SizedBox(height: 8),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'Total Failed Attempt:',
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        Obx(() => Text(
+                                          '${controller.totalFailedOrders.value}',
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        )),
+                                      ],
+                                    ),
+                                    SizedBox(height: 4),
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'Total Amount:',
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        Obx(() => Text(
+                                          'Rs ${_formatNumber(controller.totalFailedAmount.value)}',
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        )),
+                                      ],
+                                    ),
+                                  ],
+                                );
+                              }),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 24),
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                        
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }),
+      ),
+      bottomNavigationBar: AppBottomBar(
+        selectedIndex: 0,
+        onHomeTap: () {
+          
+        },
+        onOrderListTap: () => Get.to(() => const OrderListScreen(from: 'dashboard')),
+        onReportsTap: () {
+          Get.to(() => const ReportsScreen(from: 'dashboard'));
+        },
+        onMenuTap: () {
+          Get.to(() => const MenuScreen());
+        },
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Get.to(() => const CreateOrderScreen());
+        },
+        backgroundColor: const Color(0xFF0A253B),
+        elevation: 4,
+        shape: const CircleBorder(),
+        child: SvgPicture.asset(
+          'assets/Create Order.svg',
+          width: 28,
+          height: 28,
+          color: Colors.white,
+        ),
+      ),
+    )),
+    );
+  }
+}
+
+class MetricCard extends StatelessWidget {
+  final String title;
+  final String value;
+
+  const MetricCard({
+    Key? key,
+    required this.title,
+    required this.value,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Color(0xFFF3F3F3),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 12,
+              color: Color(0xFF666666),
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          SizedBox(height: 8),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: Colors.black,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class PaymentCard extends StatelessWidget {
+  final String title;
+  final String amount;
+  final String shipment;
+  final String? logoUrl;
+  final String? pngUrl;
+  final String? courierName;
+
+  const PaymentCard({
+    Key? key,
+    required this.title,
+    required this.amount,
+    required this.shipment,
+    this.logoUrl,
+    this.pngUrl,
+    this.courierName,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: MediaQuery.of(context).size.width, 
+      padding: EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Color(0xFFF3F3F3),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+                  Expanded(
+                    flex: 2,
+                    child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF666666),
+                      fontWeight: FontWeight.w500,
+                    ),
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    amount,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.black,
+                    ),
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+        ),
+                ],
+              ),
+                  ),
+                  SizedBox(width: 8),
+                  Flexible(
+                    child: CourierLogoWidget(
+                      logoUrl: logoUrl,
+                      pngUrl: pngUrl,
+                      courierId: null, 
+                      accountTitle: null, 
+                      width: 96,
+                      height: 60,
+                    ),
+                  ),
+            ],
+          ),
+          SizedBox(height: 12),
+          Container(
+            height: 1,
+            color: Color(0xFFE0E0E0),
+            margin: EdgeInsets.symmetric(vertical: 8),
+          ),
+          Row(
+            children: [
+              Text(
+                'Shipment: ',
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF666666),
+                ),
+              ),
+              Expanded(
+                child: Text(
+                shipment,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class ChartPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Color(0xFF007AFF)
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+
+    final path = Path();
+    
+    
+    final points = [
+      Offset(0, size.height * 0.7),
+      Offset(size.width * 0.2, size.height * 0.5),
+      Offset(size.width * 0.4, size.height * 0.3),
+      Offset(size.width * 0.6, size.height * 0.6),
+      Offset(size.width * 0.8, size.height * 0.2),
+      Offset(size.width, size.height * 0.4),
+    ];
+
+    path.moveTo(points[0].dx, points[0].dy);
+    for (int i = 1; i < points.length; i++) {
+      path.lineTo(points[i].dx, points[i].dy);
+    }
+
+    canvas.drawPath(path, paint);
+    
+    
+    final dotPaint = Paint()
+      ..color = Color(0xFF007AFF)
+      ..style = PaintingStyle.fill;
+    
+    for (final point in points) {
+      canvas.drawCircle(point, 3, dotPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+} 
+
+
+
+const TextStyle _legendTextStyle = TextStyle(
+  fontSize: 14,
+  color: Colors.black,
+  fontWeight: FontWeight.w400,
+);
+const TextStyle _legendValueStyle = TextStyle(
+  fontSize: 14,
+  color: Colors.black,
+  fontWeight: FontWeight.w700,
+);
+
+class _LegendDot extends StatelessWidget {
+  final Color color;
+  const _LegendDot({required this.color});
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 10,
+      height: 10,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+      ),
+    );
+  }
+} 
+
+class _StatusRow extends StatelessWidget {
+  final Color color;
+  final String label;
+  final String value;
+  const _StatusRow({
+    required this.color,
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        _LegendDot(color: color),
+        SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 14,
+              color: Colors.black,
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 14,
+            color: Colors.black,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
+    );
+  }
+} 
+
+class _OrderStatusSummaryRow extends StatelessWidget {
+  final String label;
+  final double progress;
+  final String amount;
+  final String count;
+
+  const _OrderStatusSummaryRow({
+    required this.label,
+    required this.progress,
+    required this.amount,
+    required this.count,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    
+    final isZeroValues = (amount.contains('Rs. 0') || amount.contains('0')) && count == '0';
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.black,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            
+            if (!isZeroValues) ...[
+              Text(
+                amount,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.black,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              SizedBox(width: 8),
+              Text('|', style: TextStyle(fontSize: 14, color: Colors.grey)),
+              SizedBox(width: 8),
+              Text(
+                count,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF8E8E93),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ],
+        ),
+        SizedBox(height: 4),
+        
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: 6,
+            backgroundColor: Colors.white,
+            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF007AFF)),
+          ),
+        ),
+      ],
+    );
+  }
+} 
+
+class _FailedAttemptRow extends StatelessWidget {
+  final String label;
+  final double progress;
+  final String amount;
+  final String count;
+
+  const _FailedAttemptRow({
+    required this.label,
+    required this.progress,
+    required this.amount,
+    required this.count,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    
+    final isZeroValues = (amount.contains('Rs. 0') || amount.contains('0')) && count == '0';
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.black,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            
+            if (!isZeroValues) ...[
+              Text(
+                amount,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Colors.black,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              SizedBox(width: 8),
+              Text('|', style: TextStyle(fontSize: 14, color: Colors.grey)),
+              SizedBox(width: 8),
+              Text(
+                count,
+                style: TextStyle(
+                  fontSize: 14,
+                  color: Color(0xFF8E8E93),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ],
+        ),
+        SizedBox(height: 4),
+        
+        ClipRRect(
+          borderRadius: BorderRadius.circular(4),
+          child: LinearProgressIndicator(
+            value: progress,
+            minHeight: 6,
+            backgroundColor: Colors.white,
+            valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFF5A5F)),
+          ),
+        ),
+      ],
+    );
+  }
+} 
+
+class _AnimatedDots extends StatefulWidget {
+  @override
+  State<_AnimatedDots> createState() => _AnimatedDotsState();
+}
+
+class _AnimatedDotsState extends State<_AnimatedDots>
+    with TickerProviderStateMixin {
+  late AnimationController _controller;
+  late List<Animation<double>> _animations;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    );
+    
+    _animations = List.generate(3, (index) {
+      return Tween<double>(
+        begin: 0.0,
+        end: 1.0,
+      ).animate(CurvedAnimation(
+        parent: _controller,
+        curve: Interval(
+          index * 0.2,
+          (index + 1) * 0.2,
+          curve: Curves.easeInOut,
+        ),
+      ));
+    });
+    
+    _controller.repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(3, (index) {
+        return AnimatedBuilder(
+          animation: _animations[index],
+          builder: (context, child) {
+            return Transform.scale(
+              scale: 0.5 + (0.5 * _animations[index].value),
+              child: Container(
+                width: 6,
+                height: 6,
+                margin: EdgeInsets.symmetric(horizontal: 2),
+                decoration: BoxDecoration(
+                  color: Color(0xFF007AFF),
+                  shape: BoxShape.circle,
+                ),
+              ),
+            );
+          },
+        );
+      }),
+    );
+  }
+} 
+
+class SineWavePainter extends CustomPainter {
+  final Color color;
+  final double amplitude;
+  final double frequency;
+
+  SineWavePainter({
+    required this.color,
+    required this.amplitude,
+    required this.frequency,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+
+    final path = Path();
+    final centerY = size.height / 2;
+    
+    
+    path.moveTo(0, centerY);
+    
+    for (double x = 0; x <= size.width; x++) {
+      final y = centerY + amplitude * math.sin(frequency * x * math.pi / 50);
+      path.lineTo(x, y);
+    }
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+} 

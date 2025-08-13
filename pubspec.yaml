@@ -1,0 +1,47 @@
+name: OMS_APP
+description: "A new Flutter project."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  get: ^4.6.6
+  shared_preferences: ^2.2.2
+  google_fonts: ^6.1.0
+  cupertino_icons: ^1.0.8
+  http: ^1.1.0
+  dio: ^5.4.0
+  flutter_svg: ^2.0.7
+  fl_chart: ^0.63.0
+  multi_select_flutter: ^4.0.0 
+  youtube_player_flutter: ^9.1.1
+  calendar_date_picker2: ^2.0.1
+  image_picker: ^1.0.4
+  connectivity_plus: ^5.0.2
+  flutter_staggered_animations: ^1.1.1
+  cached_network_image: ^3.3.1
+  flutter_inappwebview: ^6.1.5
+
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_launcher_icons: ^0.13.1
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/
+    - assets/icon/
+
+
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/app_icon.jpg"
