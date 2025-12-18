@@ -1,12 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import '../network/order_service.dart';
 import '../services/courier_service.dart';
 import '../services/cities_service.dart';
-import '../services/statement_service.dart';
 import '../services/auth_service.dart';
 import '../config/api_config.dart';
-import 'dart:convert'; 
 import 'package:dio/dio.dart'; 
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';

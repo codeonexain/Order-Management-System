@@ -15,6 +15,11 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
   String _printsPerPage = '1';
   bool _showSkuOnPrint = true;
   String? _selectedStatus;
+  final List<String> _statusOptions = const [
+    'Return_Received',
+    'Out_of_Stock',
+    'Order_Packed',
+  ];
   final TextEditingController _tagController = TextEditingController();
 
   @override
@@ -205,36 +210,53 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
               ),
             ),
             const SizedBox(height: 4),
-            Container(
-              height: 48,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE5E5EA)),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
-                  isExpanded: true,
-                  value: _selectedStatus,
-                  hint: Text(
-                    'Select Status',
-                    style: GoogleFonts.inter(
-                      fontWeight: FontWeight.w400,
-                      fontSize: 14,
-                      color: const Color(0xFF8E8E93),
-                    ),
+            GestureDetector(
+              onTap: () async {
+                final selected = await showModalBottomSheet<String>(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (ctx) => _StatusSelectDialog(
+                    items: _statusOptions,
+                    initialValue: _selectedStatus,
                   ),
-                  items: const [
-                    DropdownMenuItem(value: 'Return_Received', child: Text('Return_Received')),
-                    DropdownMenuItem(value: 'Out_of_Stock', child: Text('Out_of_Stock')),
-                    DropdownMenuItem(value: 'Order_Packed', child: Text('Order_Packed')),
+                );
+                if (selected != null) {
+                  setState(() {
+                    _selectedStatus = selected;
+                  });
+                }
+              },
+              child: Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF5F5F7),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: Colors.transparent, width: 1),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.08),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
                   ],
-                  onChanged: (value) {
-                    setState(() {
-                      _selectedStatus = value;
-                    });
-                  },
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        _selectedStatus ?? 'Select Status',
+                        style: GoogleFonts.poppins(
+                          fontSize: 15,
+                          color: _selectedStatus == null ? Colors.grey : Colors.black,
+                        ),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                      ),
+                    ),
+                    const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
+                  ],
                 ),
               ),
             ),
@@ -360,6 +382,130 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
           fontWeight: FontWeight.w400,
           fontSize: 14,
           color: const Color(0xFF111111),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusSelectDialog extends StatefulWidget {
+  final List<String> items;
+  final String? initialValue;
+
+  const _StatusSelectDialog({
+    Key? key,
+    required this.items,
+    required this.initialValue,
+  }) : super(key: key);
+
+  @override
+  State<_StatusSelectDialog> createState() => _StatusSelectDialogState();
+}
+
+class _StatusSelectDialogState extends State<_StatusSelectDialog> {
+  String? _selected;
+  String _search = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _selected = widget.initialValue;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final filteredItems = widget.items
+        .where((item) => item.toLowerCase().contains(_search.toLowerCase()))
+        .toList();
+    return Container(
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(20),
+          topRight: Radius.circular(20),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              margin: const EdgeInsets.only(top: 8),
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.grey[300],
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'Select Status',
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          color: Colors.black,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        decoration: InputDecoration(
+                          hintText: 'Search',
+                          prefixIcon: const Icon(Icons.search_rounded, color: Colors.black),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        onChanged: (val) => setState(() => _search = val),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 300,
+                        child: ListView.separated(
+                          itemCount: filteredItems.length,
+                          separatorBuilder: (_, __) => Container(
+                            height: 1,
+                            color: Colors.black.withOpacity(0.08),
+                            margin: const EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                          itemBuilder: (context, i) {
+                            final item = filteredItems[i];
+                            final isSelected = _selected == item;
+                            return ListTile(
+                              title: Text(item),
+                              trailing: isSelected
+                                  ? const Icon(
+                                      Icons.arrow_forward_ios_rounded,
+                                      color: Color(0xFF007AFF),
+                                      size: 18,
+                                    )
+                                  : null,
+                              onTap: () {
+                                setState(() {
+                                  _selected = item;
+                                });
+                                Navigator.of(context).pop(item);
+                              },
+                              selected: isSelected,
+                              selectedTileColor: const Color(0xFFE6F0FF),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );

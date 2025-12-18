@@ -8,7 +8,6 @@ import '../utils/custom_snackbar.dart';
 import 'courier_companies_screen.dart';
 import 'create_order.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:dio/dio.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'order_list_screen.dart';
@@ -128,32 +127,8 @@ class _AddCourierCompanyScreenState extends State<AddCourierCompanyScreen> {
     setState(() {});
   }
 
-  void _showCourierSearchDialog() {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return _CourierSearchDialog(
-          couriers: couriers,
-          selectedCourier: selectedCourierLabel,
-          onCourierSelected: (courierName) {
-            
-            final selectedCourierData = couriers.firstWhere(
-              (courier) => _courierDisplayLabel(courier) == courierName,
-              orElse: () => {},
-            );
-            
-            setState(() {
-              selectedCourier = selectedCourierData['name'] ?? selectedCourierData['courier_name'] ?? '';
-              selectedCourierId = selectedCourierData.isNotEmpty ? selectedCourierData['id']?.toString() : null;
-              selectedCourierLabel = courierName;
-            });
-            
-            Navigator.of(context).pop();
-          },
-        );
-      },
-    );
-  }
+  
+    
 
   @override
   Widget build(BuildContext context) {

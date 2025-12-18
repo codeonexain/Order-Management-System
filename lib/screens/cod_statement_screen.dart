@@ -4,7 +4,6 @@ import '../utils/Layout/app_bottom_bar.dart';
 import '../widgets/custom_date_selector.dart';
 import '../widgets/courier_logo_widget.dart';
 import '../services/auth_service.dart';
-import '../services/connectivity_service.dart';
 import '../widgets/connectivity_wrapper.dart';
 import 'load_sheet_screen.dart';
 import 'create_order.dart';
@@ -724,23 +723,26 @@ class _CODStatementScreenState extends State<CODStatementScreen> {
               ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: MediaQuery.of(context).viewInsets.bottom == 0
-          ? FloatingActionButton(
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (context) => const CreateOrderScreen(),
-                  ),
-                );
-              },
-              backgroundColor: const Color(0xFF0A253B),
-              elevation: 4,
-              shape: const CircleBorder(),
-             child: SvgPicture.asset(
-  'assets/Create Order.svg',
-  width: 28,
-  height: 28,
-  color: Colors.white,
-),
+          ? Transform.translate(
+              offset: const Offset(8.0, 0),
+              child: FloatingActionButton(
+                onPressed: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (context) => const CreateOrderScreen(),
+                    ),
+                  );
+                },
+                backgroundColor: const Color(0xFF0A253B),
+                elevation: 4,
+                shape: const CircleBorder(),
+                child: SvgPicture.asset(
+                  'assets/Create Order.svg',
+                  width: 28,
+                  height: 28,
+                  color: Colors.white,
+                ),
+              ),
             )
           : null,
       ),

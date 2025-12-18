@@ -11,7 +11,6 @@ import '../services/statement_service.dart';
 import '../services/auth_service.dart';
 import '../services/cities_service.dart';
 import 'dart:async';
-import '../network/order_service.dart';
 import '../utils/custom_snackbar.dart';
 import '../config/api_config.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -21,7 +20,6 @@ import 'courier_insights_screen.dart' as courier_insights;
 import 'courier_performance_screen.dart' as courier_performance;
 import 'package:dio/dio.dart';
 import '../utils/Layout/app_bottom_bar.dart';
-import 'dart:convert';
 
 class OrderItem {
   final String name;
@@ -1078,8 +1076,8 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                   Padding(
                                     padding: const EdgeInsets.symmetric(vertical: 4),
                                     child: Material(
-                                      elevation: 1.5,
-                                      shadowColor: Colors.black12,
+                                      elevation: 0,
+                                      shadowColor: Colors.transparent,
                                       borderRadius: BorderRadius.circular(12),
                                       child: TextFormField(
                                         enabled: false,
@@ -1089,9 +1087,12 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                           labelText: 'Country',
                                           labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w500, fontSize: 13, color: Colors.grey[700]),
                                           filled: true,
-                                          fillColor: const Color(0xFFF5F5F7),
+                                          fillColor: Colors.white,
                                           contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-                                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(12),
+                                            borderSide: const BorderSide(color: Colors.black, width: 0.8),
+                                          ),
                                           isDense: true,
                                         ),
                                       ),
@@ -1119,16 +1120,9 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                           child: Container(
                                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFFF5F5F7),
+                                              color: Colors.white,
                                               borderRadius: BorderRadius.circular(14),
-                                              border: Border.all(color: Colors.transparent, width: 0), 
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.grey.withOpacity(0.08),
-                                                  blurRadius: 8,
-                                                  offset: Offset(0, 2),
-                                                ),
-                                              ],
+                                              border: Border.all(color: Colors.black, width: 0.8), 
                                             ),
                                             child: Row(
                                               children: [
@@ -1177,16 +1171,9 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                                       decoration: BoxDecoration(
-                                        color: const Color(0xFFF5F5F7),
+                                        color: Colors.white,
                                         borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(color: Colors.transparent, width: 0), 
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.grey.withOpacity(0.08),
-                                            blurRadius: 8,
-                                            offset: Offset(0, 2),
-                                          ),
-                                        ],
+                                        border: Border.all(color: Colors.black, width: 0.8), 
                                       ),
                                       child: Row(
                                         children: [
@@ -1598,8 +1585,8 @@ class _OrderFieldState extends State<_OrderField> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Material(
-            elevation: 1.5,
-            shadowColor: Colors.black12,
+            elevation: 0,
+            shadowColor: Colors.transparent,
             borderRadius: BorderRadius.circular(12),
             child: TextFormField(
               controller: _controller,
@@ -1614,19 +1601,29 @@ class _OrderFieldState extends State<_OrderField> {
                   color: widget.showRedBorderAndLabel ? Colors.red : (widget.enabled ? Colors.grey[700] : Colors.grey[500]),
                 ),
                 filled: true,
-                fillColor: widget.enabled ? const Color(0xFFF5F5F7) : Colors.grey[200],
+                fillColor: Colors.white,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: widget.showRedBorderAndLabel ? Colors.red : (_showError ? Colors.red : Colors.transparent), width: widget.showRedBorderAndLabel || _showError ? 1.5 : 1),
+                  borderSide: BorderSide(
+                    color: widget.showRedBorderAndLabel
+                        ? Colors.red
+                        : (_showError ? Colors.red : Colors.black),
+                    width: widget.showRedBorderAndLabel || _showError ? 1.2 : 0.8,
+                  ),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: widget.showRedBorderAndLabel ? Colors.red : (_showError ? Colors.red : Color(0xFF007AFF)), width: 2),
+                  borderSide: BorderSide(
+                    color: widget.showRedBorderAndLabel
+                        ? Colors.red
+                        : (_showError ? Colors.red : Colors.black),
+                    width: 1.3,
+                  ),
                 ),
                 disabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.transparent, width: 0),
+                  borderSide: const BorderSide(color: Colors.black, width: 0.8),
                 ),
               ),
               autovalidateMode: AutovalidateMode.onUserInteraction,
@@ -1660,8 +1657,8 @@ class _OrderDropdownField extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6), 
       child: Material(
-        elevation: 1.5,
-        shadowColor: Colors.black12,
+        elevation: 0,
+        shadowColor: Colors.transparent,
         borderRadius: BorderRadius.circular(12),
         child: DropdownButtonFormField<String>(
           value: value,
@@ -1675,23 +1672,23 @@ class _OrderDropdownField extends StatelessWidget {
             labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w500, fontSize: 13, color: Colors.grey[700]),
             prefixIcon: prefixIcon != null ? Icon(prefixIcon, color: Colors.grey[600]) : null,
             filled: true,
-            fillColor: const Color(0xFFF5F5F7),
+            fillColor: Colors.white,
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10), 
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.transparent),
+              borderSide: const BorderSide(color: Colors.black, width: 0.8),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Color(0xFF007AFF), width: 2),
+              borderSide: const BorderSide(color: Colors.black, width: 1.3),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.red, width: 1.5),
+              borderSide: const BorderSide(color: Colors.red, width: 1.2),
             ),
             focusedErrorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.red, width: 2),
+              borderSide: const BorderSide(color: Colors.red, width: 1.6),
             ),
           ),
           icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),

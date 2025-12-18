@@ -2,8 +2,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../Utils/Colors/color_resources.dart';
-
 void customSnackBar(String titleTxt, String msg, {SnackPosition position = SnackPosition.BOTTOM}) {
   
   if (Get.isRegistered<GetMaterialApp>() || Get.context != null) {

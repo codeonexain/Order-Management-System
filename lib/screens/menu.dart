@@ -21,7 +21,6 @@ import '../controllers/sign_in_controller.dart';
 import '../controllers/dashboard_controller.dart';
 import '../controllers/courier_performance_controller.dart';
 import '../controllers/help_video_controller.dart';
-import 'create_loadsheet_screen.dart';
 import '../config/api_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -414,19 +413,9 @@ class _MenuScreenState extends State<MenuScreen> {
           onMenuTap: () {}, 
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: FloatingActionButton(
-          onPressed: () {
-            Get.offAll(() => create_order.CreateOrderScreen(from: 'menu'));
-          },
-          backgroundColor: const Color(0xFF0A253B),
-          elevation: 4,
-          shape: const CircleBorder(),
-         child: SvgPicture.asset(
-  'assets/Create Order.svg',
-  width: 28,
-  height: 28,
-  color: Colors.white,
-),
+        floatingActionButton: const LayoutFAB(
+          from: 'menu',
+          useOffAll: true,
         ),
       ),
     );

@@ -6,23 +6,17 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import '../controllers/dashboard_controller.dart';
-import '../services/connectivity_service.dart';
+
 import '../widgets/connectivity_wrapper.dart';
 import 'menu.dart';
 import 'report.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'create_order.dart';
 import 'order_list_screen.dart';
-import 'notification_screen.dart';
-import 'dashboard_notification_screen.dart';
-
-
 import '../widgets/courier_logo_widget.dart';
 import '../widgets/custom_date_selector.dart';
-import '../widgets/snake_graph_widget.dart';
-import '../models/courier_model.dart';
 import '../utils/Layout/app_bottom_bar.dart';
-import '../utils/Colors/color_resources.dart';
+
 
 class DashboardScreen extends StatefulWidget {
   DashboardScreen({Key? key}) : super(key: key);
@@ -1814,20 +1808,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         },
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Get.to(() => const CreateOrderScreen());
-        },
-        backgroundColor: const Color(0xFF0A253B),
-        elevation: 4,
-        shape: const CircleBorder(),
-        child: SvgPicture.asset(
-          'assets/Create Order.svg',
-          width: 28,
-          height: 28,
-          color: Colors.white,
-        ),
-      ),
+      floatingActionButton: const LayoutFAB(),
     )),
     );
   }

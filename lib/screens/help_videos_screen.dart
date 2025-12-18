@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../models/help_video_model.dart';
 import '../services/help_video_service.dart';
-import '../services/connectivity_service.dart';
 import '../widgets/connectivity_wrapper.dart';
 import '../utils/Layout/app_bottom_bar.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';

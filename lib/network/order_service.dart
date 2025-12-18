@@ -1,6 +1,4 @@
 import 'dart:convert';
-import 'package:dio/dio.dart';
-import 'package:http/http.dart' as http;
 import '../services/auth_service.dart';
 import '../config/api_config.dart';
 import 'api_service.dart';

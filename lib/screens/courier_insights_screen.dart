@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../network/order_service.dart';
 import '../services/auth_service.dart';
-import '../services/connectivity_service.dart';
 import '../widgets/connectivity_wrapper.dart';
-import 'filter_screen.dart';
 import 'dashboard_screen.dart' as dash;
 import 'menu.dart' as menu;
 import 'report.dart' as report;
@@ -1166,21 +1164,24 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         floatingActionButton: MediaQuery.of(context).viewInsets.bottom == 0
-            ? FloatingActionButton(
-                onPressed: () {
-                  Navigator.of(context).pushAndRemoveUntil(
-                    MaterialPageRoute(builder: (_) => CreateOrderScreen(from: 'courier_insights')),
-                    (route) => false,
-                  );
-                },
-                backgroundColor: const Color(0xFF0A253B),
-                elevation: 4,
-                shape: const CircleBorder(),
-                child: SvgPicture.asset(
-                  'assets/Create Order.svg',
-                  width: 28,
-                  height: 28,
-                  color: Colors.white,
+            ? Transform.translate(
+                offset: const Offset(8.0, 0),
+                child: FloatingActionButton(
+                  onPressed: () {
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(builder: (_) => CreateOrderScreen(from: 'courier_insights')),
+                      (route) => false,
+                    );
+                  },
+                  backgroundColor: const Color(0xFF0A253B),
+                  elevation: 4,
+                  shape: const CircleBorder(),
+                  child: SvgPicture.asset(
+                    'assets/Create Order.svg',
+                    width: 28,
+                    height: 28,
+                    color: Colors.white,
+                  ),
                 ),
               )
             : null,

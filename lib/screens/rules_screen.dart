@@ -9,7 +9,6 @@ import '../utils/Layout/app_bottom_bar.dart';
 import '../services/rules_service.dart';
 import '../services/auth_service.dart';
 import '../services/courier_service.dart';
-import '../services/connectivity_service.dart';
 import '../widgets/connectivity_wrapper.dart';
 import 'create_rule_screen.dart';
 import 'edit_rule_screen.dart';
@@ -56,14 +55,7 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
   static String? _cachedServiceCodeNamesAcno;
 
   
-  static void clearAllRulesCaches() {
-    _lastParams = null;
-    _cachedRules = null;
-    _cachedCourierAccounts = null;
-    _cachedCourierAccountsAcno = null;
-    _cachedServiceCodeNames = null;
-    _cachedServiceCodeNamesAcno = null;
-  }
+  
 
   // Clear only rules cache to force refresh after deletion
   static void clearRulesCache() {
@@ -124,11 +116,7 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
   }
 
   // Method to refresh data when screen is focused again
-  void _refreshOnFocus() {
-    // Clear cache and refresh data to ensure we have the latest count
-    clearRulesCache();
-    _loadRules(force: true);
-  }
+  
 
   // Check if refresh is needed when screen comes into focus
   void _checkAndRefreshIfNeeded() {

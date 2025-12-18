@@ -665,18 +665,21 @@ class _CreateLoadsheetScreenState extends State<CreateLoadsheetScreen> {
         },
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Get.to(() => CreateOrderScreen());
-        },
-        backgroundColor: const Color(0xFF0A253B),
-        elevation: 4,
-        shape: const CircleBorder(),
-        child: SvgPicture.asset(
-          'assets/Create Order.svg',
-          width: 28,
-          height: 28,
-          color: Colors.white,
+      floatingActionButton: Transform.translate(
+        offset: const Offset(10.0, 0),
+        child: FloatingActionButton(
+          onPressed: () {
+            Get.to(() => CreateOrderScreen());
+          },
+          backgroundColor: const Color(0xFF0A253B),
+          elevation: 4,
+          shape: const CircleBorder(),
+          child: SvgPicture.asset(
+            'assets/Create Order.svg',
+            width: 28,
+            height: 28,
+            color: Colors.white,
+          ),
         ),
       ),
     );

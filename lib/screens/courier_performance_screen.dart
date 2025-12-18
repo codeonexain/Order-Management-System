@@ -4,17 +4,13 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../controllers/courier_performance_controller.dart';
 import '../models/courier_performance_model.dart';
-import '../services/connectivity_service.dart';
 import '../widgets/connectivity_wrapper.dart';
 import '../utils/Layout/app_bottom_bar.dart';
 import '../widgets/custom_date_selector.dart';
 import '../utils/custom_snackbar.dart';
 import '../widgets/courier_logo_widget.dart';
-
-import 'dashboard_screen.dart';
 import 'report.dart';
 import 'order_list_screen.dart';
-import 'create_order.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/widgets.dart';
 import 'load_sheet_screen.dart';
@@ -299,19 +295,9 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
               onOrderListTap: () => Get.to(() => OrderListScreen(from: 'courier_performance')),
             ),
             floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-            floatingActionButton: FloatingActionButton(
-              onPressed: () {
-                Get.to(() => CreateOrderScreen(from: 'courier_performance'));
-              },
-              backgroundColor: const Color(0xFF0A253B),
-              elevation: 4,
-              shape: const CircleBorder(),
-                child: SvgPicture.asset(
-  'assets/Create Order.svg',
-  width: 28,
-  height: 28,
-  color: Colors.white,
-),
+            floatingActionButton: const LayoutFAB(
+              from: 'courier_performance',
+              horizontalOffset: 8.0,
             ),
           ),
         ),

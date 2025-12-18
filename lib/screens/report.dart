@@ -20,7 +20,6 @@ import 'add_courier_company_screen.dart' as add_courier_company;
 import 'add_notification_screen.dart' as add_notification;
 import 'profile_screen.dart' as profile;
 import '../utils/Layout/app_bottom_bar.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class ReportsScreen extends StatelessWidget {
   final String? from;
@@ -176,19 +175,22 @@ class ReportsScreen extends StatelessWidget {
           onMenuTap: () => Get.offAll(() => MenuScreen()),
         ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: FloatingActionButton(
-          onPressed: () {
-            Get.to(() => const create_order.CreateOrderScreen());
-          },
-          backgroundColor: const Color(0xFF0A253B),
-          elevation: 4,
-          shape: const CircleBorder(),
-           child: SvgPicture.asset(
-  'assets/Create Order.svg',
-  width: 28,
-  height: 28,
-  color: Colors.white,
-),
+        floatingActionButton: Transform.translate(
+          offset: const Offset(8.0, 0),
+          child: FloatingActionButton(
+            onPressed: () {
+              Get.to(() => const create_order.CreateOrderScreen());
+            },
+            backgroundColor: const Color(0xFF0A253B),
+            elevation: 4,
+            shape: const CircleBorder(),
+            child: SvgPicture.asset(
+              'assets/Create Order.svg',
+              width: 28,
+              height: 28,
+              color: Colors.white,
+            ),
+          ),
         ),
       ),
     );

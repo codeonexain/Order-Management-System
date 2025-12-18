@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:dio/dio.dart';
 import 'package:get/get.dart';
 import 'dart:convert';
-import 'dashboard_screen.dart';
 import 'order_list_screen.dart';
 import 'report.dart' as report;
 import 'change_password_screen.dart';
@@ -734,6 +733,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final String bankNameLower = (selectedBank?['name']?.toString() ?? '').toLowerCase();
     final bool isWalletBank = bankNameLower.contains('easypaisa') || bankNameLower.contains('jazzcash') || bankNameLower.contains('sadapay') || bankNameLower.contains('nayapay');
     return Scaffold(
+      extendBody: true,
       backgroundColor: Colors.white,
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
@@ -1243,20 +1243,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Get.to(() => CreateOrderScreen());
-        },
-        backgroundColor: const Color(0xFF0A253B),
-        elevation: 4,
-        shape: const CircleBorder(),
-         child: SvgPicture.asset(
-  'assets/Create Order.svg',
-  width: 28,
-  height: 28,
-  color: Colors.white,
-),
-      ),
+      floatingActionButton: const LayoutFAB(),
               bottomNavigationBar: AppBottomBar(
                 selectedIndex: 3,
                 onOrderListTap: () => Get.to(() => OrderListScreen(from: 'profile')),

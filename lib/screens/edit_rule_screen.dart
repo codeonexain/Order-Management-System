@@ -6,7 +6,6 @@ import '../services/auth_service.dart';
 import '../services/rules_service.dart';
 import '../services/courier_service.dart';
 import '../utils/custom_snackbar.dart';
-import '../screens/rules_screen.dart'; 
 import '../network/api_service.dart';
 import '../config/api_config.dart';
 import 'create_order.dart';
@@ -721,19 +720,22 @@ class _EditRuleScreenState extends State<EditRuleScreen> {
             ),
           ),
       bottomNavigationBar: const AppBottomBar(selectedIndex: 2),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Get.to(() => CreateOrderScreen());
-        },
-        backgroundColor: const Color(0xFF0A253B),
-        elevation: 4,
-        shape: const CircleBorder(),
-        child: SvgPicture.asset(
-                'assets/Create Order.svg',
-                width: 28,
-                height: 28,
-                color: Colors.white,
-              ),
+      floatingActionButton: Transform.translate(
+        offset: const Offset(10.0, 0),
+        child: FloatingActionButton(
+          onPressed: () {
+            Get.to(() => CreateOrderScreen());
+          },
+          backgroundColor: const Color(0xFF0A253B),
+          elevation: 4,
+          shape: const CircleBorder(),
+          child: SvgPicture.asset(
+            'assets/Create Order.svg',
+            width: 28,
+            height: 28,
+            color: Colors.white,
+          ),
+        ),
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
     );
