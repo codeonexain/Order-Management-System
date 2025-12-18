@@ -222,7 +222,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         child: Scaffold(
       extendBody: true,
       extendBodyBehindAppBar: false,
-      backgroundColor: Colors.white,
+      backgroundColor: const Color(0xFFF5F5F7),
       appBar: AppBar(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.white,
@@ -412,7 +412,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
               physics: const AlwaysScrollableScrollPhysics(),
               child: AnimationLimiter(
                 child: Padding(
-                  padding: EdgeInsets.all(16),
+                  padding: EdgeInsets.fromLTRB(16, 0, 16, 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: AnimationConfiguration.toStaggeredList(
@@ -425,18 +425,38 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                       ),
                       children: [
                         
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Dashboard',
-                              style: GoogleFonts.inter(
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.black,
-                              ),
+                        Container(
+                          width: double.infinity,
+                          margin: EdgeInsets.zero,
+                          padding: const EdgeInsets.fromLTRB(16, 28, 16, 24),
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                Color(0xFF5CA8FF),
+                                Color(0xFF9FD0FF),
+                                Color(0xFFEAF4FF),
+                              ],
+                              stops: [0.0, 0.5, 1.0],
                             ),
-                            Obx(() {
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(24),
+                              topRight: Radius.circular(24),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Dashboard',
+                                style: GoogleFonts.inter(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black,
+                                ),
+                              ),
+                              Obx(() {
                               final range = _currentDateRange.value;
                               final today = DateTime.now();
                               final isEndDateToday = range.end.year == today.year && 
@@ -468,27 +488,47 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                               );
                             }),
                           ],
+                          ),
                         ),
-                        SizedBox(height: 20),
+                        SizedBox(height: 4),
 
                         
                         Container(
                           width: MediaQuery.of(context).size.width, 
                           padding: EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Color(0xFFF3F3F3),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.white, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.10),
+                                blurRadius: 20,
+                                offset: Offset(0, 10),
+                              ),
+                            ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'Current Outstandings',
-                                style: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  color: Color(0xFF666666),
-                                  fontWeight: FontWeight.w500,
-                                ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Current Outstandings',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 14,
+                                      color: Color(0xFF666666),
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  const Icon(
+                                    Icons.info_outline,
+                                    size: 18,
+                                    color: Color(0xFF666666),
+                                  ),
+                                ],
                               ),
                               SizedBox(height: 2),
                               Row(
@@ -527,19 +567,38 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                           width: MediaQuery.of(context).size.width,
                           padding: EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Color(0xFFF3F3F3),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.white, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.10),
+                                blurRadius: 20,
+                                offset: Offset(0, 10),
+                              ),
+                            ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                'Total Outstanding',
-                                style: GoogleFonts.inter(
-                                  fontSize: 14,
-                                  color: Color(0xFF666666),
-                                  fontWeight: FontWeight.w500,
-                                ),
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Total Outstanding',
+                                    style: GoogleFonts.inter(
+                                      fontSize: 14,
+                                      color: Color(0xFF666666),
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  const Icon(
+                                    Icons.info_outline,
+                                    size: 18,
+                                    color: Color(0xFF666666),
+                                  ),
+                                ],
                               ),
                               SizedBox(height: 2),
                               Row(
@@ -573,13 +632,85 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                         ),
                         SizedBox(height: 20),
 
+                        // Estimated Available for Withdrawal Card
+                        Container(
+                          width: MediaQuery.of(context).size.width,
+                          padding: EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.white, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.10),
+                                blurRadius: 20,
+                                offset: Offset(0, 10),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      'Estimated Available for Withdrawal',
+                                      style: GoogleFonts.inter(
+                                        fontSize: 14,
+                                        color: Color(0xFF666666),
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  const Icon(
+                                    Icons.info_outline,
+                                    size: 18,
+                                    color: Color(0xFF666666),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: 2),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Obx(() {
+                                      final available = (controller.totalOutstanding.value - controller.totalCurrentOutstanding.value);
+                                      final safeAvailable = available < 0 ? 0 : available;
+                                      return Text(
+                                        'PKR ${_formatNumber(safeAvailable)}',
+                                        style: GoogleFonts.inter(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.bold,
+                                          color: const Color(0xFF1BB535),
+                                        ),
+                                      );
+                                    }),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 20),
+
                         
                         Container(
                           width: MediaQuery.of(context).size.width, 
                           padding: EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Color(0xFFF3F3F3),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: Colors.white, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.10),
+                                blurRadius: 20,
+                                offset: Offset(0, 10),
+                              ),
+                            ],
                           ),
                           child: Row(
                             children: [
@@ -674,8 +805,16 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                                 Container(
                                   padding: EdgeInsets.all(16),
                                   decoration: BoxDecoration(
-                                    color: Color(0xFFF3F3F3),
+                                    color: Colors.white,
                                     borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: Colors.white, width: 2),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.10),
+                                        blurRadius: 20,
+                                        offset: Offset(0, 10),
+                                      ),
+                                    ],
                                   ),
                                   child: Row(
                                     children: [
@@ -719,8 +858,16 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                                 Container(
                                   padding: EdgeInsets.all(16),
                                   decoration: BoxDecoration(
-                                    color: Color(0xFFF3F3F3),
+                                    color: Colors.white,
                                     borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: Colors.white, width: 2),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withOpacity(0.10),
+                                        blurRadius: 20,
+                                        offset: Offset(0, 10),
+                                      ),
+                                    ],
                                   ),
                                   child: Row(
                                     children: [
@@ -818,8 +965,16 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                           width: MediaQuery.of(context).size.width, 
                           padding: EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Color(0xFFF3F3F3),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: Colors.white, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.10),
+                                blurRadius: 20,
+                                offset: Offset(0, 10),
+                              ),
+                            ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1005,8 +1160,16 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                           width: MediaQuery.of(context).size.width, 
                           padding: EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Color(0xFFF3F3F3),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: Colors.white, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.10),
+                                blurRadius: 20,
+                                offset: Offset(0, 10),
+                              ),
+                            ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1148,8 +1311,16 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                           width: MediaQuery.of(context).size.width, 
                           padding: EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: Color(0xFFF3F3F3),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: Colors.white, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.10),
+                                blurRadius: 20,
+                                offset: Offset(0, 10),
+                              ),
+                            ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1278,45 +1449,347 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                           ),
                         ),
                         SizedBox(height: 24),
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
-                        
+
+                        // Top Customers card
+                        Text(
+                          'Top Customers',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
+                        ),
+                        SizedBox(height: 12),
+                        Container(
+                          width: MediaQuery.of(context).size.width,
+                          padding: EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: Colors.white, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.10),
+                                blurRadius: 20,
+                                offset: Offset(0, 10),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: const [
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      'Name',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF111111),
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      'City',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF111111),
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      'Order Value',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF111111),
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 1,
+                                    child: Text(
+                                      'QTY',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF111111),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              const Divider(height: 1, color: Color(0xFFE5E5EA)),
+                              const SizedBox(height: 8),
+                              _buildCustomerRow('Mubashir', 'Karachi', '26,450', '550'),
+                              const SizedBox(height: 8),
+                              _buildCustomerRow('Khurram', 'Lahore', '1,440', '3,445'),
+                              const SizedBox(height: 8),
+                              _buildCustomerRow('Arsalan', 'Sakar', '600', '1,432'),
+                              const SizedBox(height: 8),
+                              _buildCustomerRow('Zeeshan', 'Islamabad', '180', '550'),
+                            ],
+                          ),
+                        ),
+
+                        const SizedBox(height: 24),
+
+                        // Best Selling Products card
+                        Text(
+                          'Best Selling Products',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
+                        ),
+                        SizedBox(height: 12),
+                        Container(
+                          width: MediaQuery.of(context).size.width,
+                          padding: EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: Colors.white, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.10),
+                                blurRadius: 20,
+                                offset: Offset(0, 10),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: const [
+                                  Expanded(
+                                    flex: 3,
+                                    child: Text(
+                                      'Product Name',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF111111),
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      'SKU ID',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF111111),
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      'Sales',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF111111),
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    flex: 1,
+                                    child: Text(
+                                      'QTY',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w600,
+                                        color: Color(0xFF111111),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              const Divider(height: 1, color: Color(0xFFE5E5EA)),
+                              const SizedBox(height: 8),
+                              Obx(() {
+                                final items = controller.bestSellingProducts;
+                                if (items.isEmpty) {
+                                  return const Text(
+                                    'No best selling products data available',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      color: Color(0xFF8E8E93),
+                                    ),
+                                  );
+                                }
+
+                                return Column(
+                                  children: [
+                                    for (int i = 0; i < items.length; i++) ...[
+                                      _buildProductRow(
+                                        items[i].name,
+                                        items[i].skuCode,
+                                        _formatNumber(items[i].amount),
+                                        items[i].quantity.toString(),
+                                      ),
+                                      if (i != items.length - 1)
+                                        const SizedBox(height: 8),
+                                    ],
+                                  ],
+                                );
+                              }),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+
+                        // 3PL Status card
+                        Text(
+                          '3PL Status',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.black,
+                          ),
+                        ),
+                        SizedBox(height: 12),
+                        Container(
+                          width: MediaQuery.of(context).size.width,
+                          padding: EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: Colors.white, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.10),
+                                blurRadius: 20,
+                                offset: Offset(0, 10),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              SizedBox(
+                                width: 220,
+                                height: 220,
+                                child: PieChart(
+                                  PieChartData(
+                                    sectionsSpace: 0,
+                                    centerSpaceRadius: 55,
+                                    borderData: FlBorderData(show: false),
+                                    startDegreeOffset: -90,
+                                    sections: [
+                                      PieChartSectionData(
+                                        color: const Color(0xFF007AFF),
+                                        value: 60,
+                                        showTitle: false,
+                                        radius: 24,
+                                      ),
+                                      PieChartSectionData(
+                                        color: const Color(0xFFFF5A5F),
+                                        value: 20,
+                                        showTitle: false,
+                                        radius: 24,
+                                      ),
+                                      PieChartSectionData(
+                                        color: const Color(0xFFFFC107),
+                                        value: 20,
+                                        showTitle: false,
+                                        radius: 24,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              SvgPicture.asset(
+                                'assets/tcs_logo.svg',
+                                height: 28,
+                              ),
+                              const SizedBox(height: 16),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: const [
+                                  _LegendDot(color: Color(0xFF007AFF)),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    'Delivered',
+                                    style: TextStyle(fontSize: 10, color: Color(0xFF111111)),
+                                  ),
+                                  SizedBox(width: 12),
+                                  _LegendDot(color: Color(0xFFFF5A5F)),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    'Returned to Shipper',
+                                    style: TextStyle(fontSize: 10, color: Color(0xFF111111)),
+                                  ),
+                                  SizedBox(width: 12),
+                                  _LegendDot(color: Color(0xFFFFC107)),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    'In Transit',
+                                    style: TextStyle(fontSize: 10, color: Color(0xFF111111)),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 16),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: const [
+                                  Text(
+                                    'Total Shipments',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF111111),
+                                    ),
+                                  ),
+                                  SizedBox(height: 4),
+                                  Text(
+                                    '4,300',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF111111),
+                                    ),
+                                  ),
+                                  SizedBox(height: 8),
+                                  Text(
+                                    'Total Amount',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF111111),
+                                    ),
+                                  ),
+                                  SizedBox(height: 4),
+                                  Text(
+                                    '24,400',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF111111),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
                         
                       ],
                     ),
@@ -1375,8 +1848,16 @@ class MetricCard extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Color(0xFFF3F3F3),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white, width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.10),
+            blurRadius: 20,
+            offset: Offset(0, 10),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1404,6 +1885,110 @@ class MetricCard extends StatelessWidget {
   }
 }
 
+Widget _buildCustomerRow(String name, String city, String orderValue, String qty) {
+  return Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(
+        flex: 2,
+        child: Text(
+          name,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+            color: Color(0xFF111111),
+          ),
+        ),
+      ),
+      Expanded(
+        flex: 2,
+        child: Text(
+          city,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+            color: Color(0xFF111111),
+          ),
+        ),
+      ),
+      Expanded(
+        flex: 2,
+        child: Text(
+          orderValue,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+            color: Color(0xFF111111),
+          ),
+        ),
+      ),
+      Expanded(
+        flex: 1,
+        child: Text(
+          qty,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+            color: Color(0xFF111111),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+Widget _buildProductRow(String product, String sku, String sales, String qty) {
+  return Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Expanded(
+        flex: 3,
+        child: Text(
+          product,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+            color: Color(0xFF111111),
+          ),
+        ),
+      ),
+      Expanded(
+        flex: 2,
+        child: Text(
+          sku,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+            color: Color(0xFF111111),
+          ),
+        ),
+      ),
+      Expanded(
+        flex: 2,
+        child: Text(
+          sales,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+            color: Color(0xFF111111),
+          ),
+        ),
+      ),
+      Expanded(
+        flex: 1,
+        child: Text(
+          qty,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w400,
+            color: Color(0xFF111111),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
 class PaymentCard extends StatelessWidget {
   final String title;
   final String amount;
@@ -1428,8 +2013,16 @@ class PaymentCard extends StatelessWidget {
       width: MediaQuery.of(context).size.width, 
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Color(0xFFF3F3F3),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.white, width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.10),
+            blurRadius: 20,
+            offset: Offset(0, 10),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1688,7 +2281,7 @@ class _OrderStatusSummaryRow extends StatelessWidget {
           child: LinearProgressIndicator(
             value: progress,
             minHeight: 6,
-            backgroundColor: Colors.white,
+            backgroundColor: const Color(0xFFE0E0E0),
             valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF007AFF)),
           ),
         ),
@@ -1761,7 +2354,7 @@ class _FailedAttemptRow extends StatelessWidget {
           child: LinearProgressIndicator(
             value: progress,
             minHeight: 6,
-            backgroundColor: Colors.white,
+            backgroundColor: const Color(0xFFE0E0E0),
             valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFF5A5F)),
           ),
         ),

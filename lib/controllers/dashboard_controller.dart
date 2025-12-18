@@ -26,6 +26,7 @@ class DashboardController extends GetxController {
   var isLoading = false.obs;
   var error = ''.obs;
   var courierPaymentData = <CourierPaymentData>[].obs;
+    var bestSellingProducts = <BestSellingProduct>[].obs;
   var courierData = <Courier>[].obs; 
   var mergedCourierData = <Map<String, dynamic>>[].obs; 
   var accountNumber = ''.obs;
@@ -159,6 +160,7 @@ class DashboardController extends GetxController {
     totalCurrentOutstanding.value = data.totalCurrentOutstanding;
     courierPaymentData.value = data.paymentCourierPayment; 
     accountNumber.value = data.acno;
+    bestSellingProducts.value = data.bestSellingProducts;
     
     
     orderStatusSummary.value = data.statusSummary.orderStatusSummary.detail;

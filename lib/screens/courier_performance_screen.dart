@@ -359,6 +359,11 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                       initialDate: DateTime.parse(controller.selectedStartDate.value),
                       firstDate: DateTime(2020),
                       lastDate: DateTime.now(),
+                      builder: (context, child) {
+                        return SafeArea(
+                          child: child ?? const SizedBox.shrink(),
+                        );
+                      },
                     );
                     if (date != null) {
                       final formattedDate = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
@@ -403,6 +408,11 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                       initialDate: DateTime.parse(controller.selectedEndDate.value),
                       firstDate: DateTime(2020),
                       lastDate: DateTime.now(),
+                      builder: (context, child) {
+                        return SafeArea(
+                          child: child ?? const SizedBox.shrink(),
+                        );
+                      },
                     );
                     if (date != null) {
                       final formattedDate = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';

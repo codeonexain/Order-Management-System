@@ -41,25 +41,15 @@ class SignInScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SizedBox(height: blockH * 14), 
+                    SizedBox(height: blockH * 8), 
                     Text(
                       'Sign In',
                       style: GoogleFonts.poppins(
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         fontSize: blockW * 8.2, 
                         color: Colors.black,
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                    SizedBox(height: blockH * 1.2),
-                    Text(
-                      "and let's get those orders moving!",
-                      style: GoogleFonts.manrope(
-                        fontWeight: FontWeight.w400,
-                        fontSize: blockW * 3.8,
-                        color: Colors.black 
-                      ),
-                      textAlign: TextAlign.center,
+                      textAlign: TextAlign.left,
                     ),
                     SizedBox(height: blockH * 2.5),
                     Obx(() => Column(
@@ -67,11 +57,14 @@ class SignInScreen extends StatelessWidget {
                       children: [
                         Container(
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF3F3F3),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(blockW * 2), 
-                            border: controller.emailError.value
-                                ? Border.all(color: Colors.red, width: 1.5)
-                                : null,
+                            border: Border.all(
+                              color: controller.emailError.value
+                                  ? Colors.red
+                                  : const Color(0xFFE0E0E0),
+                              width: 1.2,
+                            ),
                           ),
                           child: TextField(
                             controller: controller.emailController,
@@ -110,11 +103,14 @@ class SignInScreen extends StatelessWidget {
                       children: [
                         Container(
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF3F3F3),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(blockW * 2), 
-                            border: controller.passwordError.value
-                                ? Border.all(color: Colors.red, width: 1.5)
-                                : null,
+                            border: Border.all(
+                              color: controller.passwordError.value
+                                  ? Colors.red
+                                  : const Color(0xFFE0E0E0),
+                              width: 1.2,
+                            ),
                           ),
                           child: TextField(
                             controller: controller.passwordController,
@@ -231,8 +227,125 @@ class SignInScreen extends StatelessWidget {
                               ),
                       ),
                     )),
-
-
+                    SizedBox(height: blockH * 2.8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            height: 1,
+                            color: const Color(0xFFE0E0E0),
+                          ),
+                        ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: blockW * 2.4),
+                          child: Text(
+                            'OR',
+                            style: GoogleFonts.inter(
+                              fontWeight: FontWeight.w500,
+                              fontSize: blockW * 3.4,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: Container(
+                            height: 1,
+                            color: const Color(0xFFE0E0E0),
+                          ),
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: blockH * 2.4),
+                    SizedBox(
+                      height: blockH * 6.2,
+                      child: OutlinedButton(
+                        onPressed: () {},
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: const Color(0xFFF3F3F3),
+                          side: const BorderSide(color: Color(0xFFE0E0E0)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(blockW * 2),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Image.asset(
+                              'assets/icon/google.png',
+                              height: blockH * 3,
+                            ),
+                            SizedBox(width: blockW * 2.4),
+                            Text(
+                              'Continue with Google',
+                              style: GoogleFonts.inter(
+                                fontWeight: FontWeight.w500,
+                                fontSize: blockW * 3.6,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: blockH * 1.6),
+                    SizedBox(
+                      height: blockH * 6.2,
+                      child: OutlinedButton(
+                        onPressed: () {},
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: const Color(0xFFF3F3F3),
+                          side: const BorderSide(color: Color(0xFFE0E0E0)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(blockW * 2),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Image.asset(
+                              'assets/icon/facebook.png',
+                              height: blockH * 3,
+                            ),
+                            SizedBox(width: blockW * 2.4),
+                            Text(
+                              'Continue with Facebook',
+                              style: GoogleFonts.inter(
+                                fontWeight: FontWeight.w500,
+                                fontSize: blockW * 3.6,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: blockH * 2.6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          "Don't have an account? ",
+                          style: GoogleFonts.inter(
+                            fontWeight: FontWeight.w400,
+                            fontSize: blockW * 3.6,
+                            color: Colors.black,
+                          ),
+                        ),
+                        GestureDetector(
+                          onTap: () => Get.to(() => CreateAccountScreen()),
+                          child: Text(
+                            'Create an Account',
+                            style: GoogleFonts.inter(
+                              fontWeight: FontWeight.w500,
+                              fontSize: blockW * 3.6,
+                              color: const Color(0xFF007AFF),
+                              decoration: TextDecoration.underline,
+                              decorationColor: const Color(0xFF007AFF),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ),

@@ -427,6 +427,11 @@ class _LoadSheetScreenState extends State<LoadSheetScreen> {
         start: _startDate,
         end: _endDate,
       ),
+      builder: (context, child) {
+        return SafeArea(
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
     );
 
     if (picked != null) {

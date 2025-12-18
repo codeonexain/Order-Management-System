@@ -14,6 +14,8 @@ import 'load_sheet_screen.dart';
 import 'profile_screen.dart';
 import 'package:dio/dio.dart';
 import 'rules_screen.dart';
+import 'general_settings_screen.dart';
+import 'picklist_screen.dart';
 import '../utils/Layout/app_bottom_bar.dart';
 import '../controllers/sign_in_controller.dart';
 import '../controllers/dashboard_controller.dart';
@@ -199,7 +201,7 @@ class _MenuScreenState extends State<MenuScreen> {
         systemNavigationBarDividerColor: Colors.transparent,
       ),
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: const Color(0xFFF5F5F7),
         extendBody: true,
         body: SafeArea(
           bottom: false,
@@ -207,153 +209,146 @@ class _MenuScreenState extends State<MenuScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                
-                AnimationConfiguration.staggeredList(
-                  position: 0,
-                  duration: const Duration(milliseconds: 600),
-                  child: SlideAnimation(
-                    verticalOffset: 50.0,
-                    child: FadeInAnimation(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF7F8FA),
-                            borderRadius: BorderRadius.circular(12),
+                // Profile header area (white background)
+                Container(
+                  width: double.infinity,
+                  color: Colors.white,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                    child: Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 54,
+                            height: 54,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE5E5E5),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.person_rounded,
+                              size: 38,
+                              color: Colors.grey[400],
+                            ),
                           ),
-                          child: Row(
-                            children: [
-                              
-                              Container(
-                                width: 54,
-                                height: 54,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFE5E5E5),
-                                  shape: BoxShape.circle,
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  profileData?['first_name'] != null && profileData?['last_name'] != null
+                                      ? '${profileData?['first_name']} ${profileData?['last_name']}'
+                                      : error != null
+                                          ? 'User'
+                                          : 'Loading...',
+                                  style: GoogleFonts.inter(
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 18,
+                                    color: Colors.black,
+                                  ),
                                 ),
-                                child: Icon(Icons.person_rounded, size: 38, color: Colors.grey[400]),
-                              ),
-                              const SizedBox(width: 16),
-                              
-                              Expanded(
-                                child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            profileData?['first_name'] != null && profileData?['last_name'] != null
-                                              ? '${profileData?['first_name']} ${profileData?['last_name']}'
-                                              : error != null
-                                                ? 'User'
-                                                : 'Loading...',
-                                            style: GoogleFonts.inter(
-                                              fontWeight: FontWeight.w700,
-                                              fontSize: 18,
-                                              color: Colors.black,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            profileData?['email'] ?? (error != null ? 'user@example.com' : 'Loading...'),
-                                            style: GoogleFonts.inter(
-                                              fontWeight: FontWeight.w400,
-                                              fontSize: 14,
-                                              color: Color(0xFF8E8E93),
-                                            ),
-                                          ),
-                                          const SizedBox(height: 8),
-                                          SizedBox(
-                                            height: 28,
-                                            child: OutlinedButton(
-                                              onPressed: () {
-                                                Navigator.of(context).push(
-                                                  MaterialPageRoute(builder: (_) => const ProfileScreen()),
-                                                );
-                                              },
-                                              style: OutlinedButton.styleFrom(
-                                                side: const BorderSide(color: Color(0xFF007AFF), width: 1),
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius: BorderRadius.circular(6),
-                                                ),
-                                                padding: const EdgeInsets.symmetric(horizontal: 16),
-                                                minimumSize: const Size(0, 28),
-                                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                                backgroundColor: Colors.transparent,
-                                                elevation: 0,
-                                              ),
-                                              child: Text(
-                                                'Profile',
-                                                style: GoogleFonts.inter(
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: 13,
-                                                  color: Color(0xFF007AFF),
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                        ],
+                                const SizedBox(height: 4),
+                                Text(
+                                  profileData?['email'] ?? (error != null ? 'user@example.com' : 'Loading...'),
+                                  style: GoogleFonts.inter(
+                                    fontWeight: FontWeight.w400,
+                                    fontSize: 14,
+                                    color: const Color(0xFF8E8E93),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                SizedBox(
+                                  height: 28,
+                                  child: OutlinedButton(
+                                    onPressed: () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) => const ProfileScreen(),
+                                        ),
+                                      );
+                                    },
+                                    style: OutlinedButton.styleFrom(
+                                      side: const BorderSide(color: Color(0xFF007AFF), width: 1),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(6),
                                       ),
-                              ),
-                            ],
+                                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                                      minimumSize: const Size(0, 28),
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      backgroundColor: Colors.transparent,
+                                      elevation: 0,
+                                    ),
+                                    child: Text(
+                                      'Profile',
+                                      style: GoogleFonts.inter(
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 13,
+                                        color: const Color(0xFF007AFF),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                   ),
                 ),
+
                 const SizedBox(height: 24),
-                
-                AnimationConfiguration.staggeredList(
-                  position: 1,
-                  duration: const Duration(milliseconds: 600),
-                  child: SlideAnimation(
-                    verticalOffset: 30.0,
-                    child: FadeInAnimation(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: Text(
-                          'Menu',
-                          style: GoogleFonts.inter(
-                            fontWeight: FontWeight.w700,
-                            fontSize: 22,
-                            color: Colors.black,
-                          ),
-                        ),
-                      ),
+                // "Menu" title on grey scaffold background
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    'Menu',
+                    style: GoogleFonts.inter(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 22,
+                      color: Colors.black,
                     ),
                   ),
                 ),
                 const SizedBox(height: 10),
-                
                 Expanded(
                   child: AnimationLimiter(
-                    child: ListView(
-                      padding: const EdgeInsets.only(top: 0),
-                      children: AnimationConfiguration.toStaggeredList(
-                        duration: const Duration(milliseconds: 600),
-                        childAnimationBuilder: (widget) => SlideAnimation(
-                          horizontalOffset: 50.0,
-                          child: FadeInAnimation(
-                            child: widget,
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.only(top: 0, bottom: 16),
+                      child: Column(
+                        children: AnimationConfiguration.toStaggeredList(
+                          duration: const Duration(milliseconds: 600),
+                          childAnimationBuilder: (widget) => SlideAnimation(
+                            horizontalOffset: 50.0,
+                            child: FadeInAnimation(
+                              child: widget,
+                            ),
                           ),
-                        ),
-                        children: [
-                          _MenuItem(
+                          children: [
+                            _MenuItem(
+                            icon: Icons.playlist_add_check_rounded,
+                            label: 'Picklist',
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(builder: (_) => const PicklistScreen()),
+                              );
+                            },
+                          ),
+                            _MenuItem(
                             svgAsset: 'assets/Courier Companies.svg',
                             label: 'Courier Companies',
                             onTap: () {
                               Get.toNamed('/courier-companies');
                             },
                           ),
-                          _MenuItem(
-                            svgAsset: 'assets/Notifications.svg',
-                            label: 'Notifications',
-                            onTap: () {
-                              Get.toNamed('/notifications');
-                            },
-                          ),
-                          _MenuItem(
+                            _MenuItem(
                             svgAsset: 'assets/Loadsheet.svg',
                             label: 'Load Sheet',
                             onTap: () {
@@ -362,7 +357,14 @@ class _MenuScreenState extends State<MenuScreen> {
                               );
                             },
                           ),
-                          _MenuItem(
+                            _MenuItem(
+                            svgAsset: 'assets/Notifications.svg',
+                            label: 'Notifications',
+                            onTap: () {
+                              Get.toNamed('/notifications');
+                            },
+                          ),
+                            _MenuItem(
                             svgAsset: 'assets/Rules.svg',
                             label: 'Rules',
                             onTap: () {
@@ -371,20 +373,31 @@ class _MenuScreenState extends State<MenuScreen> {
                               );
                             },
                           ),
-                          _MenuItem(
+                            _MenuItem(
+                            icon: Icons.settings_rounded,
+                            label: 'General Settings',
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(builder: (_) => const GeneralSettingsScreen()),
+                              );
+                            },
+                          ),
+                            _MenuItem(
                             svgAsset: 'assets/Help Videos.svg',
-                            label: 'Help',
+                            label: 'Help Videos',
                             onTap: () {
                               Get.toNamed('/help-videos');
                             },
                           ),
-                          _MenuItem(
+                            _MenuItem(
                             svgAsset: 'assets/Sign Out.svg',
                             label: 'Sign Out',
                             onTap: () => showLogoutBottomSheet(Get.context!),
                             iconColor: const Color(0xFF007AFF),
                           ),
-                        ],
+                          const SizedBox(height: 120),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -645,45 +658,61 @@ class _MenuItem extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(30),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              if (svgAsset != null)
-                Container(
-                  width: 22,
-                  height: 22,
-                  child: SvgPicture.asset(
-                    svgAsset!,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          child: Container
+            (
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(30),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.04),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                if (svgAsset != null)
+                  SizedBox(
                     width: 22,
                     height: 22,
-                    color: iconColor ?? const Color(0xFF007AFF),
+                    child: SvgPicture.asset(
+                      svgAsset!,
+                      width: 22,
+                      height: 22,
+                      color: iconColor ?? const Color(0xFF007AFF),
+                    ),
+                  )
+                else if (icon != null)
+                  SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: Icon(
+                      icon!,
+                      color: iconColor ?? const Color(0xFF007AFF),
+                      size: 22,
+                    ),
                   ),
-                )
-              else if (icon != null)
-                Container(
-                  width: 22,
-                  height: 22,
-                  child: Icon(
-                    icon!,
-                    color: iconColor ?? const Color(0xFF007AFF),
-                    size: 22,
+                const SizedBox(width: 18),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: GoogleFonts.inter(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 16,
+                      color: Colors.black,
+                    ),
                   ),
                 ),
-              const SizedBox(width: 18),
-              Expanded(
-                child: Text(
-                  label,
-                  style: GoogleFonts.inter(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 16,
-                    color: Colors.black,
-                  ),
-                ),
-              ),
-              const Icon(Icons.chevron_right_rounded, color: Color(0xFF8E8E93), size: 22),
-            ],
+                const Icon(Icons.chevron_right_rounded, color: Color(0xFF8E8E93), size: 22),
+              ],
+            ),
           ),
         ),
       ),

@@ -22,6 +22,8 @@ import 'screens/report.dart';
 import 'screens/profile_screen.dart';
 import 'controllers/help_video_controller.dart';
 import 'screens/courier_performance_screen.dart';
+import 'screens/picklist_screen.dart';
+import 'screens/general_settings_screen.dart';
 
 void main() {
   
@@ -127,6 +129,8 @@ class MyApp extends StatelessWidget {
         GetPage(name: '/profile', page: () => ProfileScreen()),
         GetPage(name: '/sign-in', page: () => SignInScreen()),
         GetPage(name: '/courier-performance', page: () => CourierPerformanceScreen()),
+        GetPage(name: '/picklist', page: () => PicklistScreen()),
+        GetPage(name: '/general-settings', page: () => GeneralSettingsScreen()),
       ],
       unknownRoute: GetPage(
         name: '/notfound',

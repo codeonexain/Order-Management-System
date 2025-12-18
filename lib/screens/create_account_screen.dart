@@ -176,15 +176,15 @@ class CreateAccountScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(height: blockH * 14),
+                SizedBox(height: blockH * 8),
                 Text(
                   'Create Account',
                   style: GoogleFonts.poppins(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     fontSize: blockW * 8.2, 
                     color: Colors.black,
                   ),
-                  textAlign: TextAlign.center,
+                  textAlign: TextAlign.left,
                 ),
                 SizedBox(height: blockH * 2),
                 Obx(() => _buildTextField(
@@ -352,6 +352,7 @@ class CreateAccountScreen extends StatelessWidget {
                           fontSize: blockW * 3.6, 
                           color: const Color(0xFF007AFF),
                           decoration: TextDecoration.underline,
+                          decorationColor: const Color(0xFF007AFF),
                         ),
                       ),
                     ),
@@ -382,9 +383,12 @@ class CreateAccountScreen extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F3F3),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(blockW * 2), 
-        border: hasError ? Border.all(color: Colors.red, width: 1.5) : null,
+        border: Border.all(
+          color: hasError ? Colors.red : const Color(0xFFE0E0E0),
+          width: 1.2,
+        ),
       ),
       child: TextField(
         controller: controller,

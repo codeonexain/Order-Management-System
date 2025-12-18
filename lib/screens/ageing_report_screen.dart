@@ -748,7 +748,7 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
                                                       child: Padding(
                                                         padding: const EdgeInsets.only(top: 8),
                                                         child: Text(
-                                                          'Order ID: ${order['id'] ?? ''}',
+                                                          (order['id'] ?? '').toString(),
                                                           style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15),
                                                         ),
                                                       ),
@@ -795,18 +795,9 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                                     Expanded(
-                                                      child: Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          SizedBox(
-                                                            width: 100,
-                                                            child: Text('Name', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                          ),
-                                                          const SizedBox(width: 36),
-                                                          Expanded(
-                                                            child: Text((order['consignee_name'] ?? '').isEmpty ? '-' : (order['consignee_name'] ?? ''), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                          ),
-                                                        ],
+                                                      child: Text(
+                                                        (order['consignee_name'] ?? '').isEmpty ? '-' : (order['consignee_name'] ?? ''),
+                                                        style: GoogleFonts.inter(fontWeight: FontWeight.w300),
                                                       ),
                                                     ),
                                                   ],
@@ -816,82 +807,16 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
                                                   crossAxisAlignment: CrossAxisAlignment.start,
                                                   children: [
                                                     Expanded(
-                                                      child: Row(
-                                              crossAxisAlignment: CrossAxisAlignment.center,
-                                              children: [
-                                                SizedBox(
-                                                            width: 100,
-                                                            child: Text(() {
-                                                              final status = (order['status_name']?.toString() ?? order['status']?.toString() ?? '').toLowerCase().trim();
-                                                              return (status == 'booked' || status == 'pickup ready' || status == 'confirmed') ? 'Booking Date' : 'Order Date';
-                                                            }(), style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                ),
-                                                          const SizedBox(width: 36),
-                                                Expanded(
-                                                            child: Text(() {
-                                                              final status = (order['status_name']?.toString() ?? order['status']?.toString() ?? '').toLowerCase().trim();
-                                                              if (status == 'booked' || status == 'pickup ready' || status == 'confirmed') {
-                                                                return (order['shipment_date'] ?? '').isEmpty ? '-' : _formatOrderDate(order['shipment_date']);
-                                                              } else {
-                                                                return (order['order_date'] ?? '').isEmpty ? '-' : _formatOrderDate(order['order_date']);
-                                                              }
-                                                            }(), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                    ),
-                                                        ],
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                                const SizedBox(height: 4),
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Expanded(
-                                                      child: Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          SizedBox(
-                                                            width: 100,
-                                                            child: Text(() {
-                                                              final status = (order['status_name']?.toString() ?? order['status']?.toString() ?? '').toLowerCase().trim();
-                                                              return (status == 'pickup' || status == 'booked' || status == 'confirmed' || status == 'pickup ready') ? 'CN' : 'City';
-                                                            }(), style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                          ),
-                                                          const SizedBox(width: 36),
-                                                          Expanded(
-                                                            child: Text(() {
-                                                              final status = (order['status_name']?.toString() ?? order['status']?.toString() ?? '').toLowerCase().trim();
-                                                              if (status == 'pickup' || status == 'booked' || status == 'confirmed' || status == 'pickup ready') {
-                                                                final consignmentNo = order['consigment_no'] ?? '';
-                                                                return consignmentNo.toString().isEmpty ? '-' : consignmentNo.toString();
-                                                              } else {
-                                                                final cityName = order['city_name'] ?? '';
-                                                                return cityName.toString().isEmpty ? '-' : cityName.toString();
-                                                              }
-                                                            }(), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                          ),
-                                          ],
-                                        ),
-                                      ),
-                                  ],
-                                                ),
-                                                const SizedBox(height: 4),
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Expanded(
-                                                      child: Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          SizedBox(
-                                                            width: 100,
-                                                            child: Text('Order Amount', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                          ),
-                                                          const SizedBox(width: 36),
-                                                          Expanded(
-                                                            child: Text((order['order_amount'] ?? '').toString().isEmpty ? '-' : 'Rs. ${order['order_amount']?.toString() ?? ''}', style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                          ),
-                                                        ],
+                                                      child: Text(
+                                                        () {
+                                                          final status = (order['status_name']?.toString() ?? order['status']?.toString() ?? '').toLowerCase().trim();
+                                                          if (status == 'booked' || status == 'pickup ready' || status == 'confirmed') {
+                                                            return (order['shipment_date'] ?? '').isEmpty ? '-' : _formatOrderDate(order['shipment_date']);
+                                                          } else {
+                                                            return (order['order_date'] ?? '').isEmpty ? '-' : _formatOrderDate(order['order_date']);
+                                                          }
+                                                        }(),
+                                                        style: GoogleFonts.inter(fontWeight: FontWeight.w300),
                                                       ),
                                                     ),
                                                   ],
@@ -901,66 +826,70 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
                                                   crossAxisAlignment: CrossAxisAlignment.start,
                                                   children: [
                                                     Expanded(
-                                                      child: Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          SizedBox(
-                                                                                                                         width: (() {
-                                                               final status = (order['status_name']?.toString() ?? order['status']?.toString() ?? '').toLowerCase().trim();
-                                                               if (status == 'booked' || status == 'pickup ready' || status == 'confirmed') {
-                                                                 return order['courier_name'] != null &&
-                                                                        order['courier_name'].toString().length > 10
-                                                                      ? 113.0
-                                                                      : 98.0;
-                                                               } else {
-                                                                 return 107.0; 
-                                                               }
-                                                             }()),
-                                                            child: Text(() {
-                                                              final status = (order['status_name']?.toString() ?? order['status']?.toString() ?? '').toLowerCase().trim();
-                                                              return (status == 'booked' || status == 'pickup ready' || status == 'confirmed') ? 'Courier' : 'Store';
-                                                            }(), style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                          ),
-                                                                                                                     SizedBox(
-                                                             width: (() {
-                                                               final status = (order['status_name']?.toString() ?? order['status']?.toString() ?? '').toLowerCase().trim();
-                                                               return (status == 'booked' || status == 'pickup ready' || status == 'confirmed') ? 26.0 : 30.0;
-                                                             }()),
-                                                           ),
-                                                          (() {
-                                                            final status = (order['status_name']?.toString() ?? order['status']?.toString() ?? '').toLowerCase().trim();
-                                                            if (status == 'booked' || status == 'pickup ready' || status == 'confirmed') {
-                                                              
-                                                              if (order['courier_name'] != null && order['courier_name'].toString().isNotEmpty) {
-                                                                final pngUrl = order['courier_name'].toString();
-                                                                final isManaged = pngUrl.toLowerCase().trim() == 'managed';
-                                                                final courierId = order['courier_id']?.toString();
-                                                                
-                                                                
-                                                                
-                                                                return CourierLogoWidget(
-                                                                  pngUrl: pngUrl,
-                                                                  courierId: courierId,
-                                                                  accountTitle: order['account_title']?.toString(),
-                                                                  width: 78,
-                                                                  height: 36,
-                                                                  fit: BoxFit.contain,
-                                                                );
-                                                              } else {
-                                                                return const SizedBox(height: 24);
-                                                              }
-                                                                                                                         } else {
-                                                               
-                                                               final storeName = order['store_name'] ?? '';
-                                                               return Expanded(
-                                                                 child: Text(
-                                                                   storeName.toString().isEmpty ? '-' : storeName.toString(),
-                                                                   style: GoogleFonts.inter(fontWeight: FontWeight.w300),
-                                                                 ),
-                                                               );
-                                                             }
-                                                          })(),
-                                                        ],
+                                                      child: Text(
+                                                        () {
+                                                          final status = (order['status_name']?.toString() ?? order['status']?.toString() ?? '').toLowerCase().trim();
+                                                          if (status == 'pickup' || status == 'booked' || status == 'confirmed' || status == 'pickup ready') {
+                                                            final consignmentNo = order['consigment_no'] ?? '';
+                                                            return consignmentNo.toString().isEmpty ? '-' : consignmentNo.toString();
+                                                          } else {
+                                                            final cityName = order['city_name'] ?? '';
+                                                            return cityName.toString().isEmpty ? '-' : cityName.toString();
+                                                          }
+                                                        }(),
+                                                        style: GoogleFonts.inter(fontWeight: FontWeight.w300),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                const SizedBox(height: 4),
+                                                Row(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Expanded(
+                                                      child: Text(
+                                                        (order['order_amount'] ?? '').toString().isEmpty
+                                                            ? '-'
+                                                            : 'Rs. ${order['order_amount']?.toString() ?? ''}',
+                                                        style: GoogleFonts.inter(fontWeight: FontWeight.w300),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                                const SizedBox(height: 4),
+                                                Row(
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    Expanded(
+                                                      child: Align(
+                                                        alignment: Alignment.centerLeft,
+                                                        child: (() {
+                                                          final status = (order['status_name']?.toString() ?? order['status']?.toString() ?? '').toLowerCase().trim();
+                                                          if (status == 'booked' || status == 'pickup ready' || status == 'confirmed') {
+                                                            if (order['courier_name'] != null && order['courier_name'].toString().isNotEmpty) {
+                                                              final pngUrl = order['courier_name'].toString();
+                                                              final isManaged = pngUrl.toLowerCase().trim() == 'managed';
+                                                              final courierId = order['courier_id']?.toString();
+
+                                                              return CourierLogoWidget(
+                                                                pngUrl: pngUrl,
+                                                                courierId: courierId,
+                                                                accountTitle: order['account_title']?.toString(),
+                                                                width: 78,
+                                                                height: 36,
+                                                                fit: BoxFit.contain,
+                                                              );
+                                                            } else {
+                                                              return const SizedBox(height: 24);
+                                                            }
+                                                          } else {
+                                                            final storeName = order['store_name'] ?? '';
+                                                            return Text(
+                                                              storeName.toString().isEmpty ? '-' : storeName.toString(),
+                                                              style: GoogleFonts.inter(fontWeight: FontWeight.w300),
+                                                            );
+                                                          }
+                                                        })(),
                                                       ),
                                                     ),
                                                   ],

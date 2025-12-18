@@ -943,16 +943,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         firstDate: DateTime.now(),
                                         lastDate: DateTime.now().add(const Duration(days: 365 * 10)), // 10 years from now
                                         builder: (context, child) {
-                                          return Theme(
-                                            data: Theme.of(context).copyWith(
-                                              colorScheme: const ColorScheme.light(
-                                                primary: Color(0xFF007AFF),
-                                                onPrimary: Colors.white,
-                                                surface: Colors.white,
-                                                onSurface: Colors.black,
+                                          return SafeArea(
+                                            child: Theme(
+                                              data: Theme.of(context).copyWith(
+                                                colorScheme: const ColorScheme.light(
+                                                  primary: Color(0xFF007AFF),
+                                                  onPrimary: Colors.white,
+                                                  surface: Colors.white,
+                                                  onSurface: Colors.black,
+                                                ),
                                               ),
+                                              child: child!,
                                             ),
-                                            child: child!,
                                           );
                                         },
                                       );

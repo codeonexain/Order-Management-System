@@ -62,9 +62,12 @@ class _CustomDateSelectorState extends State<CustomDateSelector> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => CustomDateSelector(
-        initialStartDate: initialStartDate,
-        initialEndDate: initialEndDate,
+      builder: (context) => SafeArea(
+        top: false,
+        child: CustomDateSelector(
+          initialStartDate: initialStartDate,
+          initialEndDate: initialEndDate,
+        ),
       ),
     );
   }

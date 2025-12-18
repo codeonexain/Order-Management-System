@@ -16,6 +16,7 @@ class DashboardReportingModel {
   final List<String> currentOutstandingGraph;
   final List<CourierPaymentData> paymentCourierPayment;
   final StatusSummary statusSummary;
+  final List<BestSellingProduct> bestSellingProducts;
   final SnakeGraphModel? snakeGraph;
 
   DashboardReportingModel({
@@ -34,6 +35,7 @@ class DashboardReportingModel {
     required this.currentOutstandingGraph,
     required this.paymentCourierPayment,
     required this.statusSummary,
+    required this.bestSellingProducts,
     this.snakeGraph,
   });
 
@@ -63,6 +65,15 @@ class DashboardReportingModel {
       statusSummary = StatusSummary.fromJson(json['status_summary']);
     }
     
+    // Parse best selling products
+    final bestSellingList = <BestSellingProduct>[];
+    if (json['bestselling_products'] != null) {
+      final bestData = json['bestselling_products'] as List;
+      for (var item in bestData) {
+        bestSellingList.add(BestSellingProduct.fromJson(item));
+      }
+    }
+
     // Parse snake graph data
     SnakeGraphModel? snakeGraph;
     if (json['snake_graph'] != null) {
@@ -87,6 +98,7 @@ class DashboardReportingModel {
       currentOutstandingGraph: List<String>.from(json['current_outstanding_graph'] ?? []),
       paymentCourierPayment: courierPaymentList,
       statusSummary: statusSummary,
+      bestSellingProducts: bestSellingList,
       snakeGraph: snakeGraph,
     );
   }
@@ -108,6 +120,7 @@ class DashboardReportingModel {
       'current_outstanding_graph': currentOutstandingGraph,
       'paymentcourierpayment': paymentCourierPayment.map((e) => e.toJson()).toList(),
       'status_summary': statusSummary.toJson(),
+      'bestselling_products': bestSellingProducts.map((e) => e.toJson()).toList(),
       'snake_graph': snakeGraph?.toJson(),
     };
   }
@@ -130,6 +143,42 @@ class DashboardReportingModel {
   
   List<double> get currentOutstandingGraphAsNumbers => 
       currentOutstandingGraph.map((e) => double.tryParse(e) ?? 0.0).toList();
+}
+
+class BestSellingProduct {
+  final String name;
+  final String skuCode;
+  final String variation;
+  final int quantity;
+  final int amount;
+
+  BestSellingProduct({
+    required this.name,
+    required this.skuCode,
+    required this.variation,
+    required this.quantity,
+    required this.amount,
+  });
+
+  factory BestSellingProduct.fromJson(Map<String, dynamic> json) {
+    return BestSellingProduct(
+      name: json['name']?.toString() ?? '',
+      skuCode: json['skucode']?.toString() ?? '',
+      variation: json['variation']?.toString() ?? '',
+      quantity: int.tryParse(json['quantity']?.toString() ?? '0') ?? 0,
+      amount: int.tryParse(json['amount']?.toString() ?? '0') ?? 0,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'name': name,
+      'skucode': skuCode,
+      'variation': variation,
+      'quantity': quantity,
+      'amount': amount,
+    };
+  }
 }
 
 class StatusSummary {
