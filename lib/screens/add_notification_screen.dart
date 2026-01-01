@@ -5,12 +5,9 @@ import '../services/notification_service.dart';
 import '../services/auth_service.dart';
 import '../utils/custom_snackbar.dart';
 import '../utils/Layout/app_bottom_bar.dart';
-import 'notification_screen.dart';
 import 'package:dio/dio.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../config/api_config.dart';
-import 'create_order.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'order_list_screen.dart';
 import 'report.dart' as report;
@@ -633,21 +630,14 @@ class _AddNotificationScreenState extends State<AddNotificationScreen> {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Get.to(() => CreateOrderScreen());
-        },
-        backgroundColor: const Color(0xFF0A253B),
-        elevation: 4,
-        shape: const CircleBorder(),
-          child: SvgPicture.asset(
-  'assets/Create Order.svg',
-  width: 28,
-  height: 28,
-  color: Colors.white,
-),
-      ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: MediaQuery.of(context).viewInsets.bottom == 0
+          ? const LayoutFAB(
+              from: 'add_notification',
+              useNavigatorRemoveUntil: true,
+              horizontalOffset: 8.0,
+            )
+          : null,
       resizeToAvoidBottomInset: false,
                              bottomNavigationBar: AppBottomBar(
                  selectedIndex: 3,

@@ -1,5 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:get/get.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import 'order_list_screen.dart';
+import 'report.dart' as report;
+import '../utils/Layout/app_bottom_bar.dart';
+import '../services/auth_service.dart';
+import '../services/picklist_service.dart';
+import '../services/scan_update_service.dart';
+import '../config/api_config.dart';
+import '../utils/custom_snackbar.dart';
 
 class GeneralSettingsScreen extends StatefulWidget {
   const GeneralSettingsScreen({Key? key}) : super(key: key);
@@ -15,12 +27,201 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
   String _printsPerPage = '1';
   bool _showSkuOnPrint = true;
   String? _selectedStatus;
-  final List<String> _statusOptions = const [
-    'Return_Received',
-    'Out_of_Stock',
-    'Order_Packed',
-  ];
+  int? _settingsId;
+  int? _scanUpdateRecordId;
+  int? _scanUpdateStatusId;
+  List<Map<String, dynamic>> _scanUpdateOptions = [];
+  List<int> _scanUpdateStatusIds = [];
+  List<Map<String, dynamic>> _scanUpdateRows = [];
   final TextEditingController _tagController = TextEditingController();
+  final List<TextEditingController> _tagInputControllers = [];
+  final AuthService _authService = Get.find<AuthService>();
+  final PicklistService _picklistService = PicklistService();
+  final ScanUpdateService _scanUpdateService = ScanUpdateService();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadInitialSettings();
+    _loadScanUpdateSettings();
+    _loadStatusOptions();
+  }
+
+  @override
+  void dispose() {
+    _tagController.dispose();
+    for (final c in _tagInputControllers) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _loadInitialSettings() async {
+    try {
+      final acno = _authService.getCurrentAcno();
+      if (acno == null || acno.isEmpty) {
+        return;
+      }
+
+      final settings = await _picklistService.fetchGeneralSettings(acno: acno);
+      if (settings == null) {
+        return;
+      }
+
+      setState(() {
+        _settingsId = int.tryParse(settings['id']?.toString() ?? '');
+
+        final type = settings['type']?.toString().toUpperCase();
+        _picklistCreation = type == 'P' ? 'products' : 'orders';
+
+        final showProducts = settings['show_products']?.toString();
+        _displayProductDetails = showProducts == '1' ? 'yes' : 'no';
+
+        final skuOnPrint = settings['sku_on_print']?.toString();
+        _showSkuOnPrint = skuOnPrint == '1';
+
+        final printTypeStr = settings['print_type']?.toString() ?? '0';
+        final printType = int.tryParse(printTypeStr) ?? 0;
+        if (printType == 1) {
+          _awbLayout = 'thermal';
+        } else if (printType == 2) {
+          _awbLayout = 'full_page';
+        } else {
+          _awbLayout = 'compact';
+        }
+
+        final printCount = settings['print_count']?.toString();
+        if (printCount == '1' || printCount == '2' || printCount == '3') {
+          _printsPerPage = printCount!;
+        } else {
+          _printsPerPage = '1';
+        }
+      });
+    } catch (_) {
+      // Silently ignore; keep defaults if loading fails
+    }
+  }
+
+  Future<void> _loadScanUpdateSettings() async {
+    try {
+      final acno = _authService.getCurrentAcno();
+      if (acno == null || acno.isEmpty) {
+        return;
+      }
+
+      final settings = await _scanUpdateService.fetchScanUpdateSettings(acno: acno);
+      if (settings.isEmpty) {
+        return;
+      }
+
+      setState(() {
+        _scanUpdateRows = settings
+            .whereType<Map<String, dynamic>>()
+            .map((e) {
+              final row = Map<String, dynamic>.from(e);
+              final existingTags = row['tags']?.toString().trim() ?? '';
+              List<String> tagsList = [];
+              if (existingTags.isNotEmpty) {
+                tagsList = existingTags
+                    .split(',')
+                    .map((t) => t.trim())
+                    .where((t) => t.isNotEmpty)
+                    .toList();
+              }
+              row['tags_list'] = tagsList;
+              return row;
+            })
+            .toList();
+
+        _scanUpdateStatusIds = _scanUpdateRows
+            .map((e) => int.tryParse(e['status_id']?.toString() ?? ''))
+            .whereType<int>()
+            .toList();
+
+        for (final c in _tagInputControllers) {
+          c.dispose();
+        }
+        _tagInputControllers.clear();
+        for (int i = 0; i < _scanUpdateRows.length; i++) {
+          final tagsList = (_scanUpdateRows[i]['tags_list'] as List?)?.cast<String>() ?? <String>[];
+          final String initialText = tagsList.isNotEmpty
+              ? _formatTagForDisplay(tagsList.first)
+              : '';
+          _tagInputControllers.add(TextEditingController(text: initialText));
+        }
+      });
+    } catch (_) {
+      // Ignore errors; leave list empty
+    }
+  }
+
+  Future<void> _loadStatusOptions() async {
+    try {
+      final response = await Dio().post(
+        ApiConfig.getEndpointUrl(ApiConfig.commonStatusEndpoint),
+        data: {
+          'status_type': ['System', 'Rider'],
+        },
+        options: Options(headers: {'Content-Type': 'application/json'}),
+      );
+
+      if (response.statusCode == 200 && response.data != null) {
+        final dynamic raw = response.data;
+        final List<dynamic> dataList = raw is List
+            ? raw
+            : (raw['data'] ?? raw['payload'] ?? []);
+
+        final List<Map<String, dynamic>> allOptions = dataList
+            .map((item) {
+              if (item is! Map) return null;
+              final map = item as Map;
+              final id = int.tryParse(map['id']?.toString() ?? '');
+              final name = (map['name'] ?? map['status_name'] ?? '').toString();
+              if (id == null || name.isEmpty) {
+                return null;
+              }
+              return <String, dynamic>{
+                'id': id,
+                'name': name,
+              };
+            })
+            .whereType<Map<String, dynamic>>()
+            .toList();
+
+        final options = _scanUpdateStatusIds.isNotEmpty
+            ? allOptions
+                .where((opt) => _scanUpdateStatusIds.contains(opt['id'] as int))
+                .toList()
+            : allOptions;
+
+        setState(() {
+          _scanUpdateOptions = options;
+        });
+      }
+    } catch (_) {
+      // Ignore errors; leave list empty
+    }
+  }
+
+  void _removeScanUpdateRow(int index) {
+    if (index < 0 || index >= _scanUpdateRows.length) {
+      return;
+    }
+
+    setState(() {
+      _scanUpdateRows.removeAt(index);
+      if (_tagInputControllers.length > index) {
+        _tagInputControllers[index].dispose();
+        _tagInputControllers.removeAt(index);
+      }
+      _scanUpdateStatusIds = _scanUpdateRows
+          .map((e) => int.tryParse(e['status_id']?.toString() ?? ''))
+          .whereType<int>()
+          .toList();
+    });
+
+    _loadStatusOptions();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,8 +257,8 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
             Text(
               'Picklist and Print Settings',
               style: GoogleFonts.inter(
@@ -201,118 +402,192 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            Text(
-              'Select Status',
-              style: GoogleFonts.inter(
-                fontWeight: FontWeight.w400,
-                fontSize: 13,
-                color: Color(0xFF8E8E93),
-              ),
-            ),
-            const SizedBox(height: 4),
-            GestureDetector(
-              onTap: () async {
-                final selected = await showModalBottomSheet<String>(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (ctx) => _StatusSelectDialog(
-                    items: _statusOptions,
-                    initialValue: _selectedStatus,
-                  ),
-                );
-                if (selected != null) {
-                  setState(() {
-                    _selectedStatus = selected;
-                  });
-                }
-              },
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF5F5F7),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.transparent, width: 1),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.grey.withOpacity(0.08),
-                      blurRadius: 8,
-                      offset: const Offset(0, 2),
+            for (int i = 0; i < _scanUpdateRows.length; i++) ...[
+              if (i > 0) const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Select Status',
+                    style: GoogleFonts.inter(
+                      fontWeight: FontWeight.w400,
+                      fontSize: 13,
+                      color: const Color(0xFF8E8E93),
                     ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        _selectedStatus ?? 'Select Status',
-                        style: GoogleFonts.poppins(
-                          fontSize: 15,
-                          color: _selectedStatus == null ? Colors.grey : Colors.black,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                        maxLines: 1,
+                  ),
+                  if (_scanUpdateRows.length > 1)
+                    GestureDetector(
+                      onTap: () => _removeScanUpdateRow(i),
+                      child: SvgPicture.asset(
+                        'assets/Delete.svg',
+                        width: 20,
+                        height: 20,
+                        color: const Color(0xFF007AFF),
                       ),
                     ),
-                    const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
-                  ],
-                ),
+                ],
               ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Tag',
-              style: GoogleFonts.inter(
-                fontWeight: FontWeight.w400,
-                fontSize: 13,
-                color: const Color(0xFF8E8E93),
-              ),
-            ),
-            const SizedBox(height: 4),
-            TextField(
-              controller: _tagController,
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: Colors.white,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFFE5E5EA)),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Color(0xFF007AFF), width: 1.5),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Container(
-                  width: 28,
-                  height: 28,
+              const SizedBox(height: 4),
+              GestureDetector(
+                onTap: () async {
+                  final row = _scanUpdateRows[i];
+                  final statusId = int.tryParse(row['status_id']?.toString() ?? '');
+                  final currentName = _getStatusNameForId(statusId);
+                  final selected = await showModalBottomSheet<Map<String, dynamic>>(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (ctx) => _StatusSelectDialog(
+                      items: _scanUpdateOptions,
+                      initialValue: currentName,
+                    ),
+                  );
+                  if (selected != null) {
+                    setState(() {
+                      _scanUpdateRows[i]['status_id'] = selected['id'];
+                    });
+                  }
+                },
+                child: Container(
+                  margin: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFF007AFF)),
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.grey.withOpacity(0.08),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
-                  child: const Icon(Icons.add, size: 18, color: Color(0xFF007AFF)),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  'Add More',
-                  style: GoogleFonts.inter(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 14,
-                    color: const Color(0xFF007AFF),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _getStatusNameForId(int.tryParse(_scanUpdateRows[i]['status_id']?.toString() ?? ''))
+                              .isNotEmpty
+                              ? _getStatusNameForId(int.tryParse(_scanUpdateRows[i]['status_id']?.toString() ?? ''))
+                              : 'Select Status',
+                          style: GoogleFonts.poppins(
+                            fontSize: 15,
+                            color: _getStatusNameForId(int.tryParse(_scanUpdateRows[i]['status_id']?.toString() ?? ''))
+                                    .isNotEmpty
+                                ? Colors.black
+                                : Colors.grey,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                        ),
+                      ),
+                      const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
+                    ],
                   ),
                 ),
-              ],
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Tag',
+                style: GoogleFonts.inter(
+                  fontWeight: FontWeight.w400,
+                  fontSize: 13,
+                  color: const Color(0xFF8E8E93),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Builder(
+                builder: (context) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TextField(
+                        controller: _tagInputControllers.length > i
+                            ? _tagInputControllers[i]
+                            : null,
+                        onChanged: (value) => _onTagFieldChanged(i, value),
+                        decoration: InputDecoration(
+                          hintText: 'Add Tag',
+                          hintStyle: GoogleFonts.poppins(
+                            fontSize: 13,
+                            color: const Color(0xFF8E8E93),
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: Color(0xFFE5E5EA)),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: Color(0xFF007AFF), width: 1.5),
+                          ),
+                          filled: true,
+                          fillColor: Colors.white,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          _buildPredefinedVarButton(i, '{{Return_Received}}'),
+                          _buildPredefinedVarButton(i, '{{Out_of_Stock}}'),
+                          _buildPredefinedVarButton(i, '{{Order_Packed}}'),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 12),
+            ],
+            GestureDetector(
+              onTap: () {
+                setState(() {
+                  _scanUpdateRows.add({
+                    'id': null,
+                    'status_id': null,
+                    'tags': '',
+                    'tags_list': <String>[],
+                  });
+                  _tagInputControllers.add(TextEditingController());
+
+                  _scanUpdateStatusIds = _scanUpdateRows
+                      .map((e) => int.tryParse(e['status_id']?.toString() ?? ''))
+                      .whereType<int>()
+                      .toList();
+                });
+              },
+              child: Row(
+                children: [
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: const Color(0xFF007AFF)),
+                    ),
+                    child: const Icon(Icons.add, size: 18, color: Color(0xFF007AFF)),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Add More',
+                    style: GoogleFonts.inter(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14,
+                      color: const Color(0xFF007AFF),
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 12),
             Text(
-              'Tags that will automatically appear in the field of a Tag, You can use these predefined vars: '
-              '{{Return_Received}}, {{Out_of_Stock}}, {{Order_Packed}},',
+              'Tags that will automatically appear in the field of a Tag.',
               style: GoogleFonts.inter(
                 fontWeight: FontWeight.w400,
                 fontSize: 12,
@@ -324,9 +599,7 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
               width: double.infinity,
               height: 48,
               child: ElevatedButton(
-                onPressed: () {
-                  // TODO: Persist settings
-                },
+                onPressed: _saveSettings,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF007AFF),
                   shape: RoundedRectangleBorder(
@@ -348,7 +621,14 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
           ],
         ),
       ),
-    )
+    ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: const LayoutFAB(),
+      bottomNavigationBar: AppBottomBar(
+        selectedIndex: 3,
+        onOrderListTap: () => Get.to(() => const OrderListScreen(from: 'general_settings')),
+        onReportsTap: () => Get.to(() => const report.ReportsScreen(from: 'general_settings')),
+      ),
     );
   }
 
@@ -359,6 +639,124 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
         fontWeight: FontWeight.w600,
         fontSize: 16,
         color: Colors.black,
+      ),
+    );
+  }
+
+  String _getStatusNameForId(int? id) {
+    if (id == null) return '';
+    for (final opt in _scanUpdateOptions) {
+      final optId = opt['id'] as int?;
+      if (optId != null && optId == id) {
+        return opt['name']?.toString() ?? '';
+      }
+    }
+    return '';
+  }
+
+  String _formatTagForDisplay(String tag) {
+    String t = tag.trim();
+    if (t.startsWith('{{') && t.endsWith('}}') && t.length > 4) {
+      t = t.substring(2, t.length - 2);
+    }
+    if (t.isEmpty) return t;
+    return t[0].toUpperCase() + t.substring(1);
+  }
+
+  void _addTagToRow(int index, String tag) {
+    final trimmed = tag.trim();
+    if (trimmed.isEmpty) {
+      return;
+    }
+    final normalized = trimmed.replaceAll('_', ' ');
+    setState(() {
+      _scanUpdateRows[index]['tags_list'] = <String>[normalized];
+      _scanUpdateRows[index]['tags'] = normalized;
+    });
+    if (_tagInputControllers.length > index) {
+      _tagInputControllers[index].text = _formatTagForDisplay(normalized);
+    }
+  }
+
+  void _onTagFieldChanged(int index, String value) {
+    final trimmed = value.trim();
+    final normalized = trimmed.replaceAll('_', ' ');
+    setState(() {
+      if (normalized.isEmpty) {
+        _scanUpdateRows[index]['tags_list'] = <String>[];
+        _scanUpdateRows[index]['tags'] = '';
+      } else {
+        _scanUpdateRows[index]['tags_list'] = <String>[normalized];
+        _scanUpdateRows[index]['tags'] = normalized;
+      }
+    });
+  }
+
+  void _removeTagFromRow(int index, String tag) {
+    final existing = (_scanUpdateRows[index]['tags_list'] as List?)?.cast<String>() ?? <String>[];
+    if (!existing.contains(tag)) {
+      return;
+    }
+
+    setState(() {
+      final updated = List<String>.from(existing)..remove(tag);
+      _scanUpdateRows[index]['tags_list'] = updated;
+      _scanUpdateRows[index]['tags'] = updated.join(',');
+    });
+  }
+
+  Widget _buildTagChipForRow(int index, String tag) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8.0, bottom: 8.0),
+      child: Chip(
+        label: Text(tag),
+        deleteIcon: const Icon(
+          Icons.close,
+          size: 16,
+        ),
+        onDeleted: () => _removeTagFromRow(index, tag),
+      ),
+    );
+  }
+
+  void _setPredefinedTagForRow(int index, String tag) {
+    final normalized = tag
+        .replaceAll('{{', '')
+        .replaceAll('}}', '')
+        .replaceAll('_', ' ')
+        .toLowerCase();
+    setState(() {
+      _scanUpdateRows[index]['tags_list'] = <String>[normalized];
+      _scanUpdateRows[index]['tags'] = normalized;
+      if (_tagInputControllers.length > index) {
+        _tagInputControllers[index].text = _formatTagForDisplay(normalized);
+      }
+    });
+  }
+
+  Widget _buildPredefinedVarButton(int index, String tag) {
+    final tagsList = (_scanUpdateRows[index]['tags_list'] as List?)?.cast<String>() ?? <String>[];
+    final bool isSelected = tagsList.length == 1 && tagsList.first == tag;
+
+    return GestureDetector(
+      onTap: () => _setPredefinedTagForRow(index, tag),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFF007AFF).withOpacity(0.08) : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isSelected ? const Color(0xFF007AFF) : const Color(0xFFE5E5EA),
+          ),
+        ),
+        child: Text(
+          tag,
+          style: GoogleFonts.inter(
+            fontSize: 12,
+            fontWeight: FontWeight.w500,
+            color: isSelected ? const Color(0xFF007AFF) : const Color(0xFF111111),
+          ),
+        ),
       ),
     );
   }
@@ -386,10 +784,77 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
       ),
     );
   }
+
+  Future<void> _saveSettings() async {
+    try {
+      final acno = _authService.getCurrentAcno();
+      if (acno == null || acno.isEmpty) {
+        customSnackBar('Error', 'Account number not found. Please log in again.');
+        return;
+      }
+
+      final picklistType = _picklistCreation == 'orders' ? 'O' : 'P';
+      final showProducts = _displayProductDetails == 'yes' ? '1' : '0';
+
+      int printTypeOptions = 0;
+      if (_awbLayout == 'thermal') {
+        printTypeOptions = 1;
+      } else if (_awbLayout == 'full_page') {
+        printTypeOptions = 2;
+      }
+
+      final printType = int.tryParse(_printsPerPage) ?? 1;
+
+      await _picklistService.saveGeneralSettings(
+        acno: acno,
+        picklistType: picklistType,
+        showProducts: showProducts,
+        skuOnPrint: _showSkuOnPrint ? 1 : 0,
+        printTypeOptions: printTypeOptions,
+        printType: printType,
+        id: _settingsId,
+      );
+
+      // Prepare Scan & Update details
+      final List<String> statusValues = [];
+      final List<String> tagsValues = [];
+      final List<String> scanupdateIds = [];
+
+      for (final row in _scanUpdateRows) {
+        final statusIdStr = row['status_id']?.toString().trim();
+        final tagStr = row['tags']?.toString().trim();
+        final idStr = row['id']?.toString().trim();
+
+        if (statusIdStr == null || statusIdStr.isEmpty) {
+          continue;
+        }
+        if (tagStr == null || tagStr.isEmpty) {
+          continue;
+        }
+
+        statusValues.add(statusIdStr);
+        tagsValues.add(tagStr.toLowerCase());
+        scanupdateIds.add(idStr != null && idStr.isNotEmpty ? idStr : '0');
+      }
+
+      if (statusValues.isNotEmpty && tagsValues.isNotEmpty && scanupdateIds.isNotEmpty) {
+        await _scanUpdateService.updateScanUpdateSettings(
+          acno: acno,
+          statusValues: statusValues,
+          tagsValues: tagsValues,
+          scanupdateIds: scanupdateIds,
+        );
+      }
+
+      customSnackBar('Success', 'Settings saved successfully');
+    } catch (e) {
+      customSnackBar('Error', e.toString());
+    }
+  }
 }
 
 class _StatusSelectDialog extends StatefulWidget {
-  final List<String> items;
+  final List<Map<String, dynamic>> items;
   final String? initialValue;
 
   const _StatusSelectDialog({
@@ -415,8 +880,9 @@ class _StatusSelectDialogState extends State<_StatusSelectDialog> {
   @override
   Widget build(BuildContext context) {
     final filteredItems = widget.items
-        .where((item) => item.toLowerCase().contains(_search.toLowerCase()))
-        .toList();
+      .where((item) => (item['name']?.toString().toLowerCase() ?? '')
+        .contains(_search.toLowerCase()))
+      .toList();
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -475,9 +941,10 @@ class _StatusSelectDialogState extends State<_StatusSelectDialog> {
                           ),
                           itemBuilder: (context, i) {
                             final item = filteredItems[i];
-                            final isSelected = _selected == item;
+                            final label = item['name']?.toString() ?? '';
+                            final isSelected = _selected == label;
                             return ListTile(
-                              title: Text(item),
+                              title: Text(label.isEmpty ? '-' : label),
                               trailing: isSelected
                                   ? const Icon(
                                       Icons.arrow_forward_ios_rounded,
@@ -487,7 +954,7 @@ class _StatusSelectDialogState extends State<_StatusSelectDialog> {
                                   : null,
                               onTap: () {
                                 setState(() {
-                                  _selected = item;
+                                  _selected = label;
                                 });
                                 Navigator.of(context).pop(item);
                               },

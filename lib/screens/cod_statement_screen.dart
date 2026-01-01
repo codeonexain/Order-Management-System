@@ -476,18 +476,30 @@ class _CODStatementScreenState extends State<CODStatementScreen> {
                 context: context,
                 isScrollControlled: true,
                 backgroundColor: Colors.transparent,
-                builder: (context) => Container(
-                  width: MediaQuery.of(context).size.width,
-                  height: MediaQuery.of(context).size.height * 0.6,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                  ),
-                  child: CustomDateSelector(
-                    initialStartDate: _startDate,
-                    initialEndDate: _endDate,
-                  ),
-                ),
+                builder: (context) {
+                  final media = MediaQuery.of(context);
+                  return SafeArea(
+                    top: false,
+                    child: Container(
+                      width: media.size.width,
+                      height: media.size.height * 0.6,
+                      padding: EdgeInsets.only(
+                        bottom: media.viewPadding.bottom > 0
+                            ? media.viewPadding.bottom
+                            : 16,
+                      ),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        borderRadius:
+                            BorderRadius.vertical(top: Radius.circular(20)),
+                      ),
+                      child: CustomDateSelector(
+                        initialStartDate: _startDate,
+                        initialEndDate: _endDate,
+                      ),
+                    ),
+                  );
+                },
               );
               if (picked != null) {
                 setState(() {
@@ -681,24 +693,17 @@ class _CODStatementScreenState extends State<CODStatementScreen> {
                                           else
                                             _CODRow(label: 'Invoice No', value: s.refNo),
                                           _CODRow(label: 'Date', value: _formatDateOnly(s.date)),
-                                          _CODRow(label: 'Account No', value: s.accountNo),
-                                          _CODRow(label: 'Shipments', value: s.shipments.toString()),
+                                          _CODRow(label: 'Account No', value: 'AC ${s.accountNo}'),
+                                          _CODRow(label: 'Shipments', value: 'Shipments ${s.shipments}'),
                                           _CODRow(label: 'COD Amount', value: _formatToTwoDecimals(s.codAmount)),
                                           Row(
                                             crossAxisAlignment: CrossAxisAlignment.center,
                                             children: [
-                                              SizedBox(
-                                                width: s.courier.isNotEmpty && s.courier.length > 10
-                                                         ? 113
-                                                         : 98,
-                                                child: Text('Courier', style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15)),
-                                              ),
-                                                const SizedBox(width: 26), 
-                                                s.courier.isNotEmpty
+                                              s.courier.isNotEmpty
                                                   ? CourierLogoWidget(
                                                       pngUrl: s.courier,
-                                                      accountTitle: s.accountTitle, 
-                                                     courierId: s.courierId,
+                                                      accountTitle: s.accountTitle,
+                                                      courierId: s.courierId,
                                                       width: 78,
                                                       height: 36,
                                                       fit: BoxFit.contain,
@@ -761,12 +766,16 @@ class _CODRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          SizedBox(
-            width: 100,
-            child: Text(label, style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15)),
+          Expanded(
+            child: Text(
+              value,
+              style: GoogleFonts.inter(
+                fontWeight: FontWeight.w400,
+                fontSize: 15,
+              ),
+              textAlign: TextAlign.left,
+            ),
           ),
-          const SizedBox(width: 36), 
-          Expanded(child: Text(value, style: GoogleFonts.inter(fontWeight: FontWeight.w300, fontSize: 15))),
         ],
       ),
     );

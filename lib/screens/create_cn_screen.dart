@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
 import 'order_list_screen.dart';
-import 'create_order.dart';
 import '../utils/Layout/app_bottom_bar.dart';
-import '../services/statement_service.dart';
 import '../services/auth_service.dart';
 import '../services/cities_service.dart';
-import '../services/connectivity_service.dart';
 import '../widgets/connectivity_wrapper.dart';
 import 'package:get/get.dart';
 import 'package:dio/dio.dart';
@@ -1042,19 +1039,19 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF5F5F7),
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: _showValidationErrors && _fieldErrors['account']! 
-                              ? Colors.red 
-                              : Colors.transparent,
-                          width: 2,
+                          color: _showValidationErrors && _fieldErrors['account']!
+                              ? Colors.red
+                              : const Color(0xFFE5E5EA),
+                          width: _showValidationErrors && _fieldErrors['account']! ? 1.5 : 1,
                         ),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.grey.withOpacity(0.08),
                             blurRadius: 8,
-                            offset: Offset(0, 2),
+                            offset: const Offset(0, 2),
                           ),
                         ],
                       ),
@@ -1108,19 +1105,19 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF5F5F7),
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
-                          color: _showValidationErrors && _fieldErrors['pickup']! 
-                              ? Colors.red 
-                              : Colors.transparent,
-                          width: 2,
+                          color: _showValidationErrors && _fieldErrors['pickup']!
+                              ? Colors.red
+                              : const Color(0xFFE5E5EA),
+                          width: _showValidationErrors && _fieldErrors['pickup']! ? 1.5 : 1,
                         ),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.grey.withOpacity(0.08),
                             blurRadius: 8,
-                            offset: Offset(0, 2),
+                            offset: const Offset(0, 2),
                           ),
                         ],
                       ),
@@ -1206,13 +1203,13 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF5F5F7),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: _showValidationErrors && _fieldErrors['serviceCode']! 
-                                  ? Colors.red 
-                                  : Colors.transparent,
-                              width: 2,
+                              color: _showValidationErrors && _fieldErrors['serviceCode']!
+                                  ? Colors.red
+                                  : const Color(0xFFE5E5EA),
+                              width: _showValidationErrors && _fieldErrors['serviceCode']! ? 1.5 : 1,
                             ),
                             boxShadow: [
                               BoxShadow(
@@ -1275,13 +1272,13 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF5F5F7),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: _showValidationErrors && _fieldErrors['fragile']! 
-                                  ? Colors.red 
-                                  : Colors.transparent,
-                              width: 2,
+                              color: _showValidationErrors && _fieldErrors['fragile']!
+                                  ? Colors.red
+                                  : const Color(0xFFE5E5EA),
+                              width: _showValidationErrors && _fieldErrors['fragile']! ? 1.5 : 1,
                             ),
                             boxShadow: [
                               BoxShadow(
@@ -1331,13 +1328,13 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF5F5F7),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: _showValidationErrors && _fieldErrors['insurance']! 
-                                  ? Colors.red 
-                                  : Colors.transparent,
-                              width: 2,
+                              color: _showValidationErrors && _fieldErrors['insurance']!
+                                  ? Colors.red
+                                  : const Color(0xFFE5E5EA),
+                              width: _showValidationErrors && _fieldErrors['insurance']! ? 1.5 : 1,
                             ),
                             boxShadow: [
                               BoxShadow(
@@ -1387,13 +1384,13 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF5F5F7),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: _showValidationErrors && _fieldErrors['parcelType']! 
-                                  ? Colors.red 
-                                  : Colors.transparent,
-                              width: 2,
+                              color: _showValidationErrors && _fieldErrors['parcelType']!
+                                  ? Colors.red
+                                  : const Color(0xFFE5E5EA),
+                              width: _showValidationErrors && _fieldErrors['parcelType']! ? 1.5 : 1,
                             ),
                             boxShadow: [
                               BoxShadow(
@@ -1434,12 +1431,20 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    ...widget.orders.map((order) => Container(
+                      ...widget.orders.map((order) => Container(
                       width: double.infinity,
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF5F5F7),
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.08),
+                            blurRadius: 8,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
                       ),
                       padding: const EdgeInsets.all(12),
                       child: Column(
@@ -1511,13 +1516,13 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                                             margin: const EdgeInsets.only(bottom: 8),
                                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                                             decoration: BoxDecoration(
-                                              color: const Color(0xFFF5F5F7),
+                                              color: Colors.white,
                                               borderRadius: BorderRadius.circular(14),
                                               border: Border.all(
-                                                color: _showValidationErrors && _fieldErrors['city']! 
-                                                    ? Colors.red 
-                                                    : Colors.transparent,
-                                                width: 2,
+                                                color: _showValidationErrors && _fieldErrors['city']!
+                                                    ? Colors.red
+                                                    : const Color(0xFFE5E5EA),
+                                                width: _showValidationErrors && _fieldErrors['city']! ? 1.5 : 1,
                                               ),
                                               boxShadow: [
                                                 BoxShadow(
@@ -1783,22 +1788,15 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
             ),
           ),
         ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: () {
-            Get.to(() => CreateOrderScreen(from: 'create_cn'));
-          },
-          backgroundColor: const Color(0xFF0A253B),
-          elevation: 4,
-          shape: const CircleBorder(),
-           child: SvgPicture.asset(
-    'assets/Create Order.svg',
-    width: 28,
-    height: 28,
-    color: Colors.white,
-),
-        ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-                bottomNavigationBar: const AppBottomBar(selectedIndex: 1),
+        floatingActionButton: MediaQuery.of(context).viewInsets.bottom == 0
+            ? const LayoutFAB(
+                from: 'create_cn',
+                useNavigatorRemoveUntil: true,
+                horizontalOffset: 8.0,
+              )
+            : null,
+        bottomNavigationBar: const AppBottomBar(selectedIndex: 1),
       ),
     );
   }

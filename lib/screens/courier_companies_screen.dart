@@ -3,14 +3,11 @@ import 'package:get/get.dart';
 import '../models/courier_account.dart';
 import '../services/courier_service.dart';
 import '../services/auth_service.dart';
-import '../services/connectivity_service.dart';
 import '../widgets/connectivity_wrapper.dart';
 import 'add_courier_company_screen.dart';
 import '../utils/Layout/app_bottom_bar.dart';
 import '../utils/custom_snackbar.dart';
 import '../widgets/courier_logo_widget.dart';
-import 'dart:convert';
-import 'create_order.dart';
 import 'order_list_screen.dart';
 import 'report.dart' as report;
 import 'package:flutter_svg/flutter_svg.dart';
@@ -568,21 +565,14 @@ class _CourierCompaniesScreenState extends State<CourierCompaniesScreen> {
             ),
           ),
         ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: () {
-            Get.to(() => CreateOrderScreen());
-          },
-          backgroundColor: const Color(0xFF0A253B),
-          elevation: 4,
-          shape: const CircleBorder(),
-          child: SvgPicture.asset(
-            'assets/Create Order.svg',
-            width: 28,
-            height: 28,
-            color: Colors.white,
-          ),
-        ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+        floatingActionButton: MediaQuery.of(context).viewInsets.bottom == 0
+            ? const LayoutFAB(
+                from: 'courier_companies',
+                useNavigatorRemoveUntil: true,
+                horizontalOffset: 8.0,
+              )
+            : null,
         bottomNavigationBar: AppBottomBar(
           selectedIndex: 3,
           onOrderListTap: () => Get.to(() => OrderListScreen(from: 'courier_companies')),

@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'order_list_screen.dart';
-import 'create_order.dart';
 import '../utils/Layout/app_bottom_bar.dart';
 import '../services/cities_service.dart';
 import '../config/api_config.dart';
 import 'package:dio/dio.dart';
 import '../network/order_service.dart';
 import '../utils/custom_snackbar.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 class QuickEditScreen extends StatefulWidget {
   final Map<String, dynamic> order;
@@ -513,9 +510,16 @@ class _QuickEditScreenState extends State<QuickEditScreen> {
                     margin: const EdgeInsets.only(bottom: 8),
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF5F5F7),
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: Colors.transparent, width: 0),
+                      border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.08),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
                     child: Row(
                       children: [
@@ -565,24 +569,15 @@ class _QuickEditScreenState extends State<QuickEditScreen> {
         ),
       ),
       ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: MediaQuery.of(context).viewInsets.bottom == 0
-          ? FloatingActionButton(
-        onPressed: () {
-          Get.to(() => CreateOrderScreen(from: 'quick_edit'));
-        },
-        backgroundColor: const Color(0xFF0A253B),
-        shape: const CircleBorder(),
-              child: SvgPicture.asset(
-                'assets/Create Order.svg',
-                width: 28,
-                height: 28,
-                color: Colors.white,
-              ),
-        elevation: 4,
+          ? const LayoutFAB(
+              from: 'quick_edit',
+              useNavigatorRemoveUntil: true,
+              horizontalOffset: 8.0,
             )
           : null,
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-              bottomNavigationBar: const AppBottomBar(selectedIndex: 1),
+      bottomNavigationBar: const AppBottomBar(selectedIndex: 1),
     );
   }
 
@@ -594,8 +589,16 @@ class _QuickEditScreenState extends State<QuickEditScreen> {
         const SizedBox(height: 6),
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFFF5F5F7),
+            color: Colors.white,
             borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.08),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
           child: Column(
             children: [
@@ -675,11 +678,22 @@ class _QuickEditScreenState extends State<QuickEditScreen> {
           keyboardType: keyboardType,
           decoration: InputDecoration(
             filled: true,
-            fillColor: const Color(0xFFF5F5F7),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+            fillColor: Colors.white,
             isDense: true,
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             hintText: hint,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: const BorderSide(color: Color(0xFF007AFF), width: 2),
+            ),
           ),
           style: const TextStyle(fontSize: 16, color: Colors.black),
         ),

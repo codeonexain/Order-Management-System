@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../services/courier_service.dart';
 import '../services/cities_service.dart';
-import '../services/statement_service.dart';
 import '../services/auth_service.dart';
 import 'package:dio/dio.dart';
-import 'package:multi_select_flutter/multi_select_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import '../config/api_config.dart';
@@ -369,9 +367,9 @@ class _CourierInsightsFilterScreenState extends State<CourierInsightsFilterScree
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF5F5F7),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: Colors.transparent, width: 1),
+                            border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.grey.withOpacity(0.08),
@@ -408,9 +406,9 @@ class _CourierInsightsFilterScreenState extends State<CourierInsightsFilterScree
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF5F5F7),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: Colors.transparent, width: 1),
+                            border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.grey.withOpacity(0.08),
@@ -447,9 +445,9 @@ class _CourierInsightsFilterScreenState extends State<CourierInsightsFilterScree
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF5F5F7),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: Colors.transparent, width: 1),
+                            border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.grey.withOpacity(0.08),
@@ -496,9 +494,9 @@ class _CourierInsightsFilterScreenState extends State<CourierInsightsFilterScree
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF5F5F7),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: Colors.transparent, width: 1),
+                            border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.grey.withOpacity(0.08),
@@ -548,9 +546,9 @@ class _CourierInsightsFilterScreenState extends State<CourierInsightsFilterScree
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF5F5F7),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: Colors.transparent, width: 1),
+                            border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
                             boxShadow: [
                               BoxShadow(
                                 color: Colors.grey.withOpacity(0.08),

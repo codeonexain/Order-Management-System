@@ -369,13 +369,7 @@ class AuthService extends GetxService {
       await prefs.setString('phone_no', user.phoneNo);
       await prefs.setString('otp', user.otp);
       await prefs.setBool('is_logged_in', true);
-      
-      
-      
-      
-      final savedLoginStatus = prefs.getBool('is_logged_in') ?? false;
-      
-    } catch (e) {
+    } catch (_) {
       
     }
   }
@@ -408,8 +402,7 @@ class AuthService extends GetxService {
       
       currentUser.value = user;
       return user;
-    } catch (e) {
-      
+    } catch (_) {
       return null;
     }
   }
@@ -444,7 +437,7 @@ class AuthService extends GetxService {
       DashboardController.clearDashboardCache();
       
       
-    } catch (e) {
+    } catch (_) {
       
     }
   }
@@ -505,7 +498,7 @@ class AuthService extends GetxService {
       await prefs.remove('remember_password');
       await prefs.setBool('remember_me', false);
       await prefs.setBool('is_logged_in', false);
-    } catch (e) {
+    } catch (_) {
       
     }
   }

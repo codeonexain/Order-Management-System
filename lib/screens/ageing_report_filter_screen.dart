@@ -310,9 +310,9 @@ class _AgeingReportFilterScreenState extends State<AgeingReportFilterScreen> {
                         margin: const EdgeInsets.only(bottom: 8),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF5F5F7),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Colors.transparent, width: 1),
+                          border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.grey.withOpacity(0.08),
@@ -510,9 +510,9 @@ class _AgeingReportFilterScreenState extends State<AgeingReportFilterScreen> {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: const Color(0xFFF5F5F7),
+          color: Colors.white,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.transparent, width: 1),
+          border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
           boxShadow: [
             BoxShadow(
               color: Colors.grey.withOpacity(0.08),
@@ -568,9 +568,9 @@ class _AgeingReportFilterScreenState extends State<AgeingReportFilterScreen> {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: const Color(0xFFF5F5F7),
+          color: Colors.white,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.transparent, width: 1),
+          border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
           boxShadow: [
             BoxShadow(
               color: Colors.grey.withOpacity(0.08),

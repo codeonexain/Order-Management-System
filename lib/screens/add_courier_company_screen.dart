@@ -6,8 +6,6 @@ import '../services/auth_service.dart';
 import '../utils/Layout/app_bottom_bar.dart';
 import '../utils/custom_snackbar.dart';
 import 'courier_companies_screen.dart';
-import 'create_order.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import 'order_list_screen.dart';
@@ -234,10 +232,10 @@ class _AddCourierCompanyScreenState extends State<AddCourierCompanyScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF5F5F7),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: _showCourierError ? Colors.red : Colors.transparent, 
+                            color: _showCourierError ? Colors.red : const Color(0xFFE5E5EA), 
                             width: _showCourierError ? 2 : 1
                           ),
                           boxShadow: [
@@ -280,9 +278,16 @@ class _AddCourierCompanyScreenState extends State<AddCourierCompanyScreen> {
                       controller: accountTitleController,
                       decoration: InputDecoration(
                         labelText: 'Account Title',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                        ),
                         filled: true,
-                        fillColor: const Color(0xFFF5F5F7),
+                        fillColor: Colors.white,
                         isDense: true,
                         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         focusedBorder: OutlineInputBorder(
@@ -305,9 +310,16 @@ class _AddCourierCompanyScreenState extends State<AddCourierCompanyScreen> {
                       controller: accountNoController,
                       decoration: InputDecoration(
                         labelText: 'Account No',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                        ),
                         filled: true,
-                        fillColor: const Color(0xFFF5F5F7),
+                        fillColor: Colors.white,
                         isDense: true,
                         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         focusedBorder: OutlineInputBorder(
@@ -330,9 +342,16 @@ class _AddCourierCompanyScreenState extends State<AddCourierCompanyScreen> {
                       controller: userController,
                       decoration: InputDecoration(
                         labelText: 'User',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                        ),
                         filled: true,
-                        fillColor: const Color(0xFFF5F5F7),
+                        fillColor: Colors.white,
                         isDense: true,
                         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         focusedBorder: OutlineInputBorder(
@@ -356,9 +375,16 @@ class _AddCourierCompanyScreenState extends State<AddCourierCompanyScreen> {
                       obscureText: obscurePassword,
                       decoration: InputDecoration(
                         labelText: 'Password',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                        ),
                         filled: true,
-                        fillColor: const Color(0xFFF5F5F7),
+                        fillColor: Colors.white,
                         isDense: true,
                         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         suffixIcon: IconButton(
@@ -393,9 +419,16 @@ class _AddCourierCompanyScreenState extends State<AddCourierCompanyScreen> {
                       obscureText: obscureApiKey,
                       decoration: InputDecoration(
                         labelText: 'API Key',
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                        ),
                         filled: true,
-                        fillColor: const Color(0xFFF5F5F7),
+                        fillColor: Colors.white,
                         isDense: true,
                         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         suffixIcon: IconButton(
@@ -448,10 +481,10 @@ class _AddCourierCompanyScreenState extends State<AddCourierCompanyScreen> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF5F5F7),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: _showStatusError ? Colors.red : Colors.transparent, 
+                              color: _showStatusError ? Colors.red : const Color(0xFFE5E5EA), 
                               width: _showStatusError ? 2 : 1
                             ),
                             boxShadow: [
@@ -533,22 +566,15 @@ class _AddCourierCompanyScreenState extends State<AddCourierCompanyScreen> {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Get.to(() => CreateOrderScreen());
-        },
-        backgroundColor: const Color(0xFF0A253B),
-        elevation: 4,
-        shape: const CircleBorder(),
-          child: SvgPicture.asset(
-  'assets/Create Order.svg',
-  width: 28,
-  height: 28,
-  color: Colors.white,
-),
-      ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-              bottomNavigationBar: AppBottomBar(
+      floatingActionButton: MediaQuery.of(context).viewInsets.bottom == 0
+          ? const LayoutFAB(
+              from: 'add_courier_company',
+              useNavigatorRemoveUntil: true,
+              horizontalOffset: 8.0,
+            )
+          : null,
+      bottomNavigationBar: AppBottomBar(
           selectedIndex: 3,
           onOrderListTap: () => Get.to(() => OrderListScreen(from: 'add_courier_company')),
           onReportsTap: () => Get.to(() => report.ReportsScreen(from: 'add_courier_company')),

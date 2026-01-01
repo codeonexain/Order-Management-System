@@ -152,14 +152,6 @@ class DashboardService {
       if (response.statusCode == 200) {
         final data = response.data is String ? jsonDecode(response.data) : response.data;
         
-        
-        if (data['paymentcourierpayment'] != null) {
-          final courierList = data['paymentcourierpayment'] as List;
-          for (var courier in courierList) {
-            
-          }
-        }
-        
         final courierResponse = CourierPaymentResponse.fromJson(data);
         return courierResponse;
       } else {
@@ -216,8 +208,7 @@ class DashboardService {
       
       final date = DateTime.parse(dateStr);
       return _formatDateToISO(date);
-    } catch (e) {
-      
+    } catch (_) {
       
       return dateStr;
     }

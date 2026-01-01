@@ -6,10 +6,8 @@ import '../widgets/connectivity_wrapper.dart';
 import '../utils/Layout/app_bottom_bar.dart';
 import 'package:youtube_player_flutter/youtube_player_flutter.dart';
 import 'package:flutter/services.dart';
-import 'create_order.dart';
 import 'order_list_screen.dart';
 import 'report.dart' as report;
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../widgets/transition.dart';
 
@@ -297,18 +295,14 @@ class _HelpVideosScreenState extends State<HelpVideosScreen> {
             ],
           ),
         ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         floatingActionButton: MediaQuery.of(context).viewInsets.bottom == 0
-            ? FloatingActionButton(
-          onPressed: () {
-            Get.to(() => CreateOrderScreen());
-          },
-          backgroundColor: const Color(0xFF0A253B),
-          elevation: 4,
-          shape: const CircleBorder(),
-                child: SvgPicture.asset('assets/Create Order.svg', width: 28, height: 28, color: Colors.white),
+            ? const LayoutFAB(
+                from: 'help_videos',
+                useNavigatorRemoveUntil: true,
+                horizontalOffset: 8.0,
               )
             : null,
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         bottomNavigationBar: AppBottomBar(
           selectedIndex: 3,
           onOrderListTap: () => Get.to(() => OrderListScreen(from: 'help_videos')),

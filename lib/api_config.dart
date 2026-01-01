@@ -52,6 +52,7 @@ class ApiConfig {
   static const String shipmentBulkTrackingEndpoint = 'shipment/bulktracking';
   static const String pickupShowEndpoint = 'pickup/show';
   static const String cancelShipmentsEndpoint = 'cancelshipments';
+  static const String settingsScanUpdateGetEndpoint = 'settings/scanupdate_get';
   static const String orderOrder2Endpoint = 'order/order2';
   static const String commonReportSummaryEndpoint = 'common/report_summary';
   static const String reportAgeingReportEndpoint = 'report/ageingreport';
@@ -61,6 +62,10 @@ class ApiConfig {
   static const String banksEndpoint = 'banks';
   static const String productSuggestProductEndpoint = 'product/suggestproduct';
   static const String courierPaymentEndpoint = 'dashboard-reporting/img/shipping-icons/';
+  static const String pickListEndpoint = 'picklist/index';
+  static const String pickListDeleteEndpoint = 'picklist/delete';
+  static const String pickListGeneralSettingsEndpoint = 'picklist/generalsettings';
+  static const String pickListShowManageEndpoint = 'picklist/show_manage';
   
   // Asset URLs
   static const String assetBaseUrl = 'https://oms.getorio.com/assets/img/shipping-icons/';

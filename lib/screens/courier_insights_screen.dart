@@ -630,18 +630,30 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: Colors.transparent,
-                  builder: (context) => Container(
-                    width: MediaQuery.of(context).size.width,
-                    height: MediaQuery.of(context).size.height * 0.6,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                    ),
-                    child: CustomDateSelector(
-                      initialStartDate: _startDate,
-                      initialEndDate: _endDate,
-                    ),
-                  ),
+                  builder: (context) {
+                    final media = MediaQuery.of(context);
+                    return SafeArea(
+                      top: false,
+                      child: Container(
+                        width: media.size.width,
+                        height: media.size.height * 0.6,
+                        padding: EdgeInsets.only(
+                          bottom: media.viewPadding.bottom > 0
+                              ? media.viewPadding.bottom
+                              : 16,
+                        ),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          borderRadius:
+                              BorderRadius.vertical(top: Radius.circular(20)),
+                        ),
+                        child: CustomDateSelector(
+                          initialStartDate: _startDate,
+                          initialEndDate: _endDate,
+                        ),
+                      ),
+                    );
+                  },
                 );
                 if (picked != null) {
                   setState(() {

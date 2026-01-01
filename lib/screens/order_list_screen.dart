@@ -20,7 +20,6 @@ import '../widgets/courier_logo_widget.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
-import 'load_sheet_screen.dart' as load_sheet;
 import 'create_loadsheet_screen.dart';
 import '../config/api_config.dart';
 import '../widgets/tracking_details_dialog.dart';
@@ -989,18 +988,30 @@ class _OrderListScreenState extends State<OrderListScreen> {
                 context: context,
                 isScrollControlled: true,
                 backgroundColor: Colors.transparent,
-                builder: (context) => Container(
-                  width: MediaQuery.of(context).size.width,
-                  height: MediaQuery.of(context).size.height * 0.6,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                  ),
-                  child: CustomDateSelector(
-                    initialStartDate: _startDate,
-                    initialEndDate: _endDate,
-                  ),
-                ),
+                builder: (context) {
+                  final media = MediaQuery.of(context);
+                  return SafeArea(
+                    top: false,
+                    child: Container(
+                      width: media.size.width,
+                      height: media.size.height * 0.6,
+                      padding: EdgeInsets.only(
+                        bottom: media.viewPadding.bottom > 0
+                            ? media.viewPadding.bottom
+                            : 16,
+                      ),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        borderRadius:
+                            BorderRadius.vertical(top: Radius.circular(20)),
+                      ),
+                      child: CustomDateSelector(
+                        initialStartDate: _startDate,
+                        initialEndDate: _endDate,
+                      ),
+                    ),
+                  );
+                },
               );
               if (picked != null) {
                 setState(() {
@@ -1360,6 +1371,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                           if (status == 'delivered') return const Color(0xFF43A047).withOpacity(0.1);
                                                           if (status == 'shipped') return const Color(0xFF4191ff).withOpacity(0.1);
                                                           if (status == 'onroute') return const Color(0xFFf2d016).withOpacity(0.1);
+                                                          if (status == 'confirmed') return const Color(0xFF8e24aa).withOpacity(0.1);
                                                           if (status == 'accepted') return const Color(0xFF9b51e0).withOpacity(0.1);
                                                           if (status == 'rejected') return const Color(0xFFff7400).withOpacity(0.1);
                                                           if (status == 'returned') return const Color(0xFFf83245).withOpacity(0.1);
@@ -1380,10 +1392,11 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                           if (status == 'new') return const Color(0xFF1DA1F2);
                                                           if (status == 'pickup ready') return const Color(0xFF43A047);
                                                           if (status == 'in transit') return const Color(0xFFea7317);
-                                                          if (status == 'out for delivery') return const Color(0xFFf2d016);
+                                                          if (status == 'out for delivery') return Colors.black87;
                                                           if (status == 'delivered') return const Color(0xFF43A047);
                                                           if (status == 'shipped') return const Color(0xFF4191ff);
-                                                          if (status == 'onroute') return const Color(0xFFf2d016);
+                                                          if (status == 'onroute') return Colors.black87;
+                                                          if (status == 'confirmed') return const Color(0xFF8e24aa);
                                                           if (status == 'accepted') return const Color(0xFF9b51e0);
                                                           if (status == 'rejected') return const Color(0xFFff7400);
                                                           if (status == 'returned') return const Color(0xFFf83245);
@@ -1731,20 +1744,13 @@ class _OrderListScreenState extends State<OrderListScreen> {
                 onMenuTap: () => Get.offAll(() => menu.MenuScreen()),
               ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Get.offAll(() => create_order.CreateOrderScreen(from: 'order_list'));
-        },
-        backgroundColor: const Color(0xFF0A253B),
-        elevation: 4,
-        shape: const CircleBorder(),
-         child: SvgPicture.asset(
-  'assets/Create Order.svg',
-  width: 28,
-  height: 28,
-  color: Colors.white,
-),
-      ),
+      floatingActionButton: MediaQuery.of(context).viewInsets.bottom == 0
+          ? const LayoutFAB(
+              from: 'order_list',
+              useNavigatorRemoveUntil: true,
+              horizontalOffset: 8.0,
+            )
+          : null,
     ),
     );
   }
@@ -1811,6 +1817,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                     if (status == 'delivered')  return const Color(0xFF43A047).withOpacity(0.1);
                                     if (status == 'shipped') return const Color(0xFF4191ff).withOpacity(0.1);
                                     if (status == 'onroute') return const Color(0xFFf2d016).withOpacity(0.1);
+                                    if (status == 'confirmed') return const Color(0xFF8e24aa).withOpacity(0.1);
                                     if (status == 'accepted') return const Color(0xFF9b51e0).withOpacity(0.1);
                                     if (status == 'rejected') return const Color(0xFFff7400).withOpacity(0.1);
                                     if (status == 'returned') return const Color(0xFFf83245).withOpacity(0.1);
@@ -1831,10 +1838,11 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                     if (status == 'new') return Color(0xFF1DA1F2); 
                                     if (status == 'pickup ready') return Color(0xFF43A047);
                                     if (status == 'in transit') return const Color(0xFFea7317);
-                                    if (status == 'out for delivery') return const Color(0xFFf2d016);
+                                    if (status == 'out for delivery') return Colors.black87;
                                     if (status == 'delivered')  return Color(0xFF43A047);
                                     if (status == 'shipped') return const Color(0xFF4191ff);
-                                    if (status == 'onroute') return const Color(0xFFf2d016);
+                                    if (status == 'onroute') return Colors.black87;
+                                    if (status == 'confirmed') return const Color(0xFF8e24aa);
                                     if (status == 'accepted') return const Color(0xFF9b51e0);
                                     if (status == 'rejected') return const Color(0xFFff7400);
                                     if (status == 'returned') return const Color(0xFFf83245);

@@ -9,7 +9,6 @@ import '../widgets/custom_date_selector.dart';
 import 'ageing_report_filter_screen.dart';
 import '../utils/custom_snackbar.dart';
 import 'order_list_screen.dart';
-import 'create_order.dart';
 import '../utils/Layout/app_bottom_bar.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../widgets/courier_logo_widget.dart';
@@ -806,33 +805,8 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
                                                     Expanded(
                                                       child: Text(
                                                         () {
-                                                          final status = (order['status_name']?.toString() ?? order['status']?.toString() ?? '').toLowerCase().trim();
-                                                          if (status == 'booked' || status == 'pickup ready' || status == 'confirmed') {
-                                                            return (order['shipment_date'] ?? '').isEmpty ? '-' : _formatOrderDate(order['shipment_date']);
-                                                          } else {
-                                                            return (order['order_date'] ?? '').isEmpty ? '-' : _formatOrderDate(order['order_date']);
-                                                          }
-                                                        }(),
-                                                        style: GoogleFonts.inter(fontWeight: FontWeight.w300),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 4),
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Expanded(
-                                                      child: Text(
-                                                        () {
-                                                          final status = (order['status_name']?.toString() ?? order['status']?.toString() ?? '').toLowerCase().trim();
-                                                          if (status == 'pickup' || status == 'booked' || status == 'confirmed' || status == 'pickup ready') {
-                                                            final consignmentNo = order['consigment_no'] ?? '';
-                                                            return consignmentNo.toString().isEmpty ? '-' : consignmentNo.toString();
-                                                          } else {
-                                                            final cityName = order['city_name'] ?? '';
-                                                            return cityName.toString().isEmpty ? '-' : cityName.toString();
-                                                          }
+                                                          final contact = order['consignee_contact']?.toString() ?? '';
+                                                          return contact.isEmpty ? '-' : contact;
                                                         }(),
                                                         style: GoogleFonts.inter(fontWeight: FontWeight.w300),
                                                       ),
@@ -855,7 +829,7 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
                                                 ),
                                                 const SizedBox(height: 4),
                                                 Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  crossAxisAlignment: CrossAxisAlignment.center,
                                                   children: [
                                                     Expanded(
                                                       child: Align(
@@ -889,23 +863,23 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
                                                         })(),
                                                       ),
                                                     ),
+                                                    GestureDetector(
+                                                      onTap: () {
+                                                        _showAgeingReportDetailsBottomSheet(context, order);
+                                                      },
+                                                      child: Text(
+                                                        'View Details',
+                                                        style: GoogleFonts.inter(
+                                                          color: const Color(0xFF007AFF),
+                                                          fontWeight: FontWeight.w500,
+                                                          fontSize: 14,
+                                                          decoration: TextDecoration.none,
+                                                        ),
+                                                      ),
+                                                    ),
                                                   ],
                                                 ),
                                                 const SizedBox(height: 12),
-                                                GestureDetector(
-                                                  onTap: () {
-                                                    _showAgeingReportDetailsBottomSheet(context, order);
-                                                  },
-                                                  child: Text(
-                                                    'View Details',
-                                                    style: GoogleFonts.inter(
-                                                      color: const Color(0xFF007AFF),
-                                                      fontWeight: FontWeight.w500,
-                                                      fontSize: 14,
-                                                      decoration: TextDecoration.none,
-                                                    ),
-                                                  ),
-                                                ),
                                               ],
                                             ),
                                           ),
@@ -950,30 +924,7 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
     );
   }
 
-  Widget _infoRow(String label, dynamic value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Expanded(
-            flex: 2,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text('$label:', style: const TextStyle(fontWeight: FontWeight.w500)),
-            ),
-          ),
-          Expanded(
-            flex: 3,
-            child: Align(
-              alignment: Alignment.center,
-              child: Text(value?.toString() ?? ''),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+ 
 
   String _getDateRangeFormatted() {
     String format(DateTime d) =>

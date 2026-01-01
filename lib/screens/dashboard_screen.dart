@@ -6,12 +6,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import '../controllers/dashboard_controller.dart';
+import '../models/dashboard_reporting_model.dart';
 
 import '../widgets/connectivity_wrapper.dart';
 import 'menu.dart';
 import 'report.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'create_order.dart';
 import 'order_list_screen.dart';
 import '../widgets/courier_logo_widget.dart';
 import '../widgets/custom_date_selector.dart';
@@ -244,18 +244,30 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: Colors.transparent,
-                  builder: (context) => Container(
-                    width: MediaQuery.of(context).size.width,
-                    height: MediaQuery.of(context).size.height * 0.6,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                    ),
-                    child: CustomDateSelector(
-                      initialStartDate: _currentDateRange.value.start,
-                      initialEndDate: _currentDateRange.value.end,
-                    ),
-                  ),
+                  builder: (context) {
+                    final media = MediaQuery.of(context);
+                    return SafeArea(
+                      top: false,
+                      child: Container(
+                        width: media.size.width,
+                        height: media.size.height * 0.6,
+                        padding: EdgeInsets.only(
+                          bottom: media.viewPadding.bottom > 0
+                              ? media.viewPadding.bottom
+                              : 16,
+                        ),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          borderRadius:
+                              BorderRadius.vertical(top: Radius.circular(20)),
+                        ),
+                        child: CustomDateSelector(
+                          initialStartDate: _currentDateRange.value.start,
+                          initialEndDate: _currentDateRange.value.end,
+                        ),
+                      ),
+                    );
+                  },
                 );
                 if (picked != null) {
                   await _fetchDashboardDataWithRange(picked.start, picked.end);
@@ -671,7 +683,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                                 children: [
                                   Expanded(
                                     child: Obx(() {
-                                      final available = (controller.totalOutstanding.value - controller.totalCurrentOutstanding.value);
+                                      final available = controller.last3DaysOutstanding.value;
                                       final safeAvailable = available < 0 ? 0 : available;
                                       return Text(
                                         'PKR ${_formatNumber(safeAvailable)}',
@@ -1524,13 +1536,35 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                               const SizedBox(height: 8),
                               const Divider(height: 1, color: Color(0xFFE5E5EA)),
                               const SizedBox(height: 8),
-                              _buildCustomerRow('Mubashir', 'Karachi', '26,450', '550'),
-                              const SizedBox(height: 8),
-                              _buildCustomerRow('Khurram', 'Lahore', '1,440', '3,445'),
-                              const SizedBox(height: 8),
-                              _buildCustomerRow('Arsalan', 'Sakar', '600', '1,432'),
-                              const SizedBox(height: 8),
-                              _buildCustomerRow('Zeeshan', 'Islamabad', '180', '550'),
+                              Obx(() {
+                                final customers = controller.topCustomers;
+                                if (customers.isEmpty) {
+                                  return const Text(
+                                    'No data available',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w400,
+                                      color: Color(0xFF8E8E93),
+                                    ),
+                                  );
+                                }
+                                return Column(
+                                  children: List.generate(customers.length, (index) {
+                                    final c = customers[index];
+                                    final orderValue = _formatNumber(c.orderAmount);
+                                    final qty = c.totalOrder.toString();
+                                    return Padding(
+                                      padding: EdgeInsets.only(bottom: index == customers.length - 1 ? 0 : 8),
+                                      child: _buildCustomerRow(
+                                        c.consigneeName,
+                                        c.cityName,
+                                        orderValue,
+                                        qty,
+                                      ),
+                                    );
+                                  }),
+                                );
+                              }),
                             ],
                           ),
                         ),
@@ -1659,131 +1693,28 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                           ),
                         ),
                         SizedBox(height: 12),
-                        Container(
-                          width: MediaQuery.of(context).size.width,
-                          padding: EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: Colors.white, width: 2),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.10),
-                                blurRadius: 20,
-                                offset: Offset(0, 10),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              SizedBox(
-                                width: 220,
-                                height: 220,
-                                child: PieChart(
-                                  PieChartData(
-                                    sectionsSpace: 0,
-                                    centerSpaceRadius: 55,
-                                    borderData: FlBorderData(show: false),
-                                    startDegreeOffset: -90,
-                                    sections: [
-                                      PieChartSectionData(
-                                        color: const Color(0xFF007AFF),
-                                        value: 60,
-                                        showTitle: false,
-                                        radius: 24,
-                                      ),
-                                      PieChartSectionData(
-                                        color: const Color(0xFFFF5A5F),
-                                        value: 20,
-                                        showTitle: false,
-                                        radius: 24,
-                                      ),
-                                      PieChartSectionData(
-                                        color: const Color(0xFFFFC107),
-                                        value: 20,
-                                        showTitle: false,
-                                        radius: 24,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              SvgPicture.asset(
-                                'assets/tcs_logo.svg',
-                                height: 28,
-                              ),
-                              const SizedBox(height: 16),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: const [
-                                  _LegendDot(color: Color(0xFF007AFF)),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    'Delivered',
-                                    style: TextStyle(fontSize: 10, color: Color(0xFF111111)),
-                                  ),
-                                  SizedBox(width: 12),
-                                  _LegendDot(color: Color(0xFFFF5A5F)),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    'Returned to Shipper',
-                                    style: TextStyle(fontSize: 10, color: Color(0xFF111111)),
-                                  ),
-                                  SizedBox(width: 12),
-                                  _LegendDot(color: Color(0xFFFFC107)),
-                                  SizedBox(width: 4),
-                                  Text(
-                                    'In Transit',
-                                    style: TextStyle(fontSize: 10, color: Color(0xFF111111)),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 16),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: const [
-                                  Text(
-                                    'Total Shipments',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: Color(0xFF111111),
-                                    ),
-                                  ),
-                                  SizedBox(height: 4),
-                                  Text(
-                                    '4,300',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: Color(0xFF111111),
-                                    ),
-                                  ),
-                                  SizedBox(height: 8),
-                                  Text(
-                                    'Total Amount',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: Color(0xFF111111),
-                                    ),
-                                  ),
-                                  SizedBox(height: 4),
-                                  Text(
-                                    '24,400',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w600,
-                                      color: Color(0xFF111111),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
+                        Obx(() {
+                          final items = controller.thirdPartyStatuses;
+                          if (items.isEmpty) {
+                            return const _ThirdPartyPlaceholderCard();
+                          }
+
+                          final visibleItems = items.length > 3
+                              ? items.sublist(0, 3)
+                              : items;
+
+                          return SizedBox(
+                            height: 450,
+                            child: ListView.separated(
+                              scrollDirection: Axis.horizontal,
+                              itemCount: visibleItems.length,
+                              separatorBuilder: (_, __) => const SizedBox(width: 16),
+                              itemBuilder: (context, index) {
+                                return _ThirdPartyStatusCard(status: visibleItems[index]);
+                              },
+                            ),
+                          );
+                        }),
                         
                       ],
                     ),
@@ -1860,6 +1791,270 @@ class MetricCard extends StatelessWidget {
               color: Colors.black,
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ThirdPartyStatusCard extends StatelessWidget {
+  final ThirdPartyStatus status;
+
+  const _ThirdPartyStatusCard({Key? key, required this.status}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final delivered = _getShipmentsFor('Delivered');
+    final returned = _getShipmentsFor('Return To Shipper');
+    final inTransit = _getShipmentsFor('In Transit');
+
+    final sections = <PieChartSectionData>[];
+    if (delivered > 0) {
+      sections.add(PieChartSectionData(
+        color: const Color(0xFF007AFF),
+        value: delivered.toDouble(),
+        showTitle: false,
+        radius: 24,
+      ));
+    }
+    if (returned > 0) {
+      sections.add(PieChartSectionData(
+        color: const Color(0xFFFF5A5F),
+        value: returned.toDouble(),
+        showTitle: false,
+        radius: 24,
+      ));
+    }
+    if (inTransit > 0 || sections.isEmpty) {
+      // Always show at least one section so the chart is visible
+      sections.add(PieChartSectionData(
+        color: const Color(0xFFFFC107),
+        value: math.max(inTransit.toDouble(), 1),
+        showTitle: false,
+        radius: 24,
+      ));
+    }
+
+    final cardWidth = MediaQuery.of(context).size.width - 32;
+
+    return Container(
+      width: cardWidth,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white, width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.10),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SizedBox(
+            width: 220,
+            height: 220,
+            child: PieChart(
+              PieChartData(
+                sectionsSpace: 0,
+                centerSpaceRadius: 55,
+                borderData: FlBorderData(show: false),
+                startDegreeOffset: -90,
+                sections: sections,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          if (status.png.isNotEmpty || status.logo.isNotEmpty)
+            SizedBox(
+              height: 28,
+              child: Image.network(
+                status.png.isNotEmpty ? status.png : status.logo,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => Text(
+                  status.courierName,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black,
+                  ),
+                ),
+              ),
+            )
+          else
+            Text(
+              status.courierName,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: Colors.black,
+              ),
+            ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: const [
+              _LegendDot(color: Color(0xFF007AFF)),
+              SizedBox(width: 4),
+              Text(
+                'Delivered',
+                style: TextStyle(fontSize: 10, color: Color(0xFF111111)),
+              ),
+              SizedBox(width: 12),
+              _LegendDot(color: Color(0xFFFF5A5F)),
+              SizedBox(width: 4),
+              Text(
+                'Returned to Shipper',
+                style: TextStyle(fontSize: 10, color: Color(0xFF111111)),
+              ),
+              SizedBox(width: 12),
+              _LegendDot(color: Color(0xFFFFC107)),
+              SizedBox(width: 4),
+              Text(
+                'In Transit',
+                style: TextStyle(fontSize: 10, color: Color(0xFF111111)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                'Total Shipments ${status.totalShipments}',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF111111),
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Total Amount ${status.totalAmount}',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF111111),
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  int _getShipmentsFor(String targetStatus) {
+    final lowerTarget = targetStatus.toLowerCase();
+    for (final d in status.detail) {
+      if (d.statusName.toLowerCase() == lowerTarget) {
+        return d.shipments;
+      }
+    }
+    return 0;
+  }
+}
+
+class _ThirdPartyPlaceholderCard extends StatelessWidget {
+  const _ThirdPartyPlaceholderCard({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final cardWidth = MediaQuery.of(context).size.width - 32;
+
+    return Container(
+      width: cardWidth,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white, width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          const SizedBox(height: 8),
+          // Simple light donut placeholder
+          SizedBox(
+            width: 160,
+            height: 160,
+            child: Center(
+              child: Container(
+                width: 140,
+                height: 140,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFF3F4F6),
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: Container(
+                    width: 80,
+                    height: 80,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 32),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: const [
+              Text(
+                'Total Shipments',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF111827),
+                ),
+              ),
+              SizedBox(height: 4),
+              Text(
+                '0',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF111827),
+                ),
+              ),
+              SizedBox(height: 8),
+              Text(
+                'Total Amount',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF111827),
+                ),
+              ),
+              SizedBox(height: 4),
+              Text(
+                'PKR 0',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: Color(0xFF111827),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
         ],
       ),
     );

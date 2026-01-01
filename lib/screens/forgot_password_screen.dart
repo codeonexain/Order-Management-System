@@ -154,11 +154,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             children: [
                               Container(
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF3F3F3),
+                                  color: Colors.white,
                                   borderRadius: BorderRadius.circular(blockW * 2),
-                                  border: emailError.value
-                                      ? Border.all(color: Colors.red, width: 1.5)
-                                      : null,
+                                  border: Border.all(
+                                    color: emailError.value ? Colors.red : const Color(0xFFE5E5EA),
+                                    width: emailError.value ? 1.5 : 1,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withOpacity(0.08),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
                                 ),
                                 child: TextField(
                                   controller: _emailController,

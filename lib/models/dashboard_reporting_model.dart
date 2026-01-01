@@ -8,6 +8,7 @@ class DashboardReportingModel {
   final int productsold;
   final double totalOutstanding;
   final double totalCurrentOutstanding;
+  final double last3DaysOutstanding;
   final List<String> orderGraph;
   final List<String> revenueGraph;
   final List<String> productsoldGraph;
@@ -15,9 +16,11 @@ class DashboardReportingModel {
   final List<String> outstandingGraph;
   final List<String> currentOutstandingGraph;
   final List<CourierPaymentData> paymentCourierPayment;
+  final List<ThirdPartyStatus> thirdPartyStatus;
   final StatusSummary statusSummary;
   final List<BestSellingProduct> bestSellingProducts;
   final SnakeGraphModel? snakeGraph;
+  final List<TopCustomer> customerReport;
 
   DashboardReportingModel({
     required this.acno,
@@ -27,6 +30,7 @@ class DashboardReportingModel {
     required this.productsold,
     required this.totalOutstanding,
     required this.totalCurrentOutstanding,
+    required this.last3DaysOutstanding,
     required this.orderGraph,
     required this.revenueGraph,
     required this.productsoldGraph,
@@ -34,8 +38,10 @@ class DashboardReportingModel {
     required this.outstandingGraph,
     required this.currentOutstandingGraph,
     required this.paymentCourierPayment,
+    required this.thirdPartyStatus,
     required this.statusSummary,
     required this.bestSellingProducts,
+    required this.customerReport,
     this.snakeGraph,
   });
 
@@ -49,6 +55,7 @@ class DashboardReportingModel {
     final productsold = int.tryParse(json['productsold']?.toString() ?? '0') ?? 0;
     final totalOutstanding = double.tryParse(json['total_outstanding']?.toString() ?? '0') ?? 0.0;
     final totalCurrentOutstanding = double.tryParse(json['total_current_outstanding']?.toString() ?? '0') ?? 0.0;
+    final last3DaysOutstanding = double.tryParse(json['last_3days_outstanding']?.toString() ?? '0') ?? 0.0;
     
     // Parse courier payment data
     final courierPaymentList = <CourierPaymentData>[];
@@ -56,6 +63,15 @@ class DashboardReportingModel {
       final courierData = json['paymentcourierpayment'] as List;
       for (var item in courierData) {
         courierPaymentList.add(CourierPaymentData.fromJson(item));
+      }
+    }
+
+    // Parse 3PL third-party status data
+    final thirdPartyStatusList = <ThirdPartyStatus>[];
+    if (json['thirdparty_status'] != null) {
+      final thirdPartyData = json['thirdparty_status'] as List;
+      for (var item in thirdPartyData) {
+        thirdPartyStatusList.add(ThirdPartyStatus.fromJson(item));
       }
     }
     
@@ -71,6 +87,15 @@ class DashboardReportingModel {
       final bestData = json['bestselling_products'] as List;
       for (var item in bestData) {
         bestSellingList.add(BestSellingProduct.fromJson(item));
+      }
+    }
+
+    // Parse top customers (customer_report)
+    final topCustomersList = <TopCustomer>[];
+    if (json['customer_report'] != null) {
+      final customersData = json['customer_report'] as List;
+      for (var item in customersData) {
+        topCustomersList.add(TopCustomer.fromJson(item));
       }
     }
 
@@ -90,6 +115,7 @@ class DashboardReportingModel {
       productsold: productsold,
       totalOutstanding: totalOutstanding,
       totalCurrentOutstanding: totalCurrentOutstanding,
+      last3DaysOutstanding: last3DaysOutstanding,
       orderGraph: List<String>.from(json['order_graph'] ?? []),
       revenueGraph: List<String>.from(json['revenue_graph'] ?? []),
       productsoldGraph: List<String>.from(json['productsold_graph'] ?? []),
@@ -97,8 +123,10 @@ class DashboardReportingModel {
       outstandingGraph: List<String>.from(json['outstanding_graph'] ?? []),
       currentOutstandingGraph: List<String>.from(json['current_outstanding_graph'] ?? []),
       paymentCourierPayment: courierPaymentList,
+      thirdPartyStatus: thirdPartyStatusList,
       statusSummary: statusSummary,
       bestSellingProducts: bestSellingList,
+      customerReport: topCustomersList,
       snakeGraph: snakeGraph,
     );
   }
@@ -112,6 +140,7 @@ class DashboardReportingModel {
       'productsold': productsold,
       'total_outstanding': totalOutstanding,
       'total_current_outstanding': totalCurrentOutstanding,
+      'last_3days_outstanding': last3DaysOutstanding,
       'order_graph': orderGraph,
       'revenue_graph': revenueGraph,
       'productsold_graph': productsoldGraph,
@@ -119,8 +148,10 @@ class DashboardReportingModel {
       'outstanding_graph': outstandingGraph,
       'current_outstanding_graph': currentOutstandingGraph,
       'paymentcourierpayment': paymentCourierPayment.map((e) => e.toJson()).toList(),
+      'thirdparty_status': thirdPartyStatus.map((e) => e.toJson()).toList(),
       'status_summary': statusSummary.toJson(),
       'bestselling_products': bestSellingProducts.map((e) => e.toJson()).toList(),
+      'customer_report': customerReport.map((e) => e.toJson()).toList(),
       'snake_graph': snakeGraph?.toJson(),
     };
   }
@@ -339,6 +370,153 @@ class CourierPaymentData {
       'shipments': shipments,
       'pending_payment': pendingPayment,
       'status': status,
+    };
+  }
+}
+
+class ThirdPartyStatus {
+  final String courierId;
+  final String customerCourierId;
+  final String courierName;
+  final String accountTitle;
+  final String courierStatus;
+  final String logo;
+  final String png;
+  final String width;
+  final int totalShipments;
+  final String totalAmount;
+  final List<ThirdPartyStatusDetail> detail;
+
+  ThirdPartyStatus({
+    required this.courierId,
+    required this.customerCourierId,
+    required this.courierName,
+    required this.accountTitle,
+    required this.courierStatus,
+    required this.logo,
+    required this.png,
+    required this.width,
+    required this.totalShipments,
+    required this.totalAmount,
+    required this.detail,
+  });
+
+  factory ThirdPartyStatus.fromJson(Map<String, dynamic> json) {
+    final baseUrl = 'https://oms.getorio.com/';
+    final logoPath = json['logo']?.toString() ?? '';
+    final pngPath = json['png']?.toString() ?? '';
+
+    final logoUrl = logoPath.isNotEmpty ? '$baseUrl$logoPath' : '';
+    final pngUrl = pngPath.isNotEmpty ? '$baseUrl$pngPath' : '';
+
+    final detailList = <ThirdPartyStatusDetail>[];
+    if (json['detail'] != null) {
+      final detailData = json['detail'] as List;
+      for (var item in detailData) {
+        detailList.add(ThirdPartyStatusDetail.fromJson(item));
+      }
+    }
+
+    return ThirdPartyStatus(
+      courierId: json['courier_id']?.toString() ?? '',
+      customerCourierId: json['customer_courier_id']?.toString() ?? '',
+      courierName: json['courier_name']?.toString() ?? '',
+      accountTitle: json['account_title']?.toString() ?? '',
+      courierStatus: json['courier_status']?.toString() ?? '',
+      logo: logoUrl,
+      png: pngUrl,
+      width: json['width']?.toString() ?? '60',
+      totalShipments: int.tryParse(json['total_shipments']?.toString() ?? '0') ?? 0,
+      totalAmount: json['total_amount']?.toString() ?? '0',
+      detail: detailList,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'courier_id': courierId,
+      'customer_courier_id': customerCourierId,
+      'courier_name': courierName,
+      'account_title': accountTitle,
+      'courier_status': courierStatus,
+      'logo': logo,
+      'png': png,
+      'width': width,
+      'total_shipments': totalShipments,
+      'total_amount': totalAmount,
+      'detail': detail.map((e) => e.toJson()).toList(),
+    };
+  }
+}
+
+class ThirdPartyStatusDetail {
+  final String statusName;
+  final int shipments;
+
+  ThirdPartyStatusDetail({
+    required this.statusName,
+    required this.shipments,
+  });
+
+  factory ThirdPartyStatusDetail.fromJson(Map<String, dynamic> json) {
+    return ThirdPartyStatusDetail(
+      statusName: json['status_name']?.toString() ?? '',
+      shipments: int.tryParse(json['shipments']?.toString() ?? '0') ?? 0,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'status_name': statusName,
+      'shipments': shipments,
+    };
+  }
+}
+
+class TopCustomer {
+  final String acno;
+  final String consigneeName;
+  final String consigneeEmail;
+  final String consigneeContact;
+  final String destinationCityId;
+  final String cityName;
+  final int totalOrder;
+  final double orderAmount;
+
+  TopCustomer({
+    required this.acno,
+    required this.consigneeName,
+    required this.consigneeEmail,
+    required this.consigneeContact,
+    required this.destinationCityId,
+    required this.cityName,
+    required this.totalOrder,
+    required this.orderAmount,
+  });
+
+  factory TopCustomer.fromJson(Map<String, dynamic> json) {
+    return TopCustomer(
+      acno: json['acno']?.toString() ?? '',
+      consigneeName: json['consignee_name']?.toString() ?? '',
+      consigneeEmail: json['consignee_email']?.toString() ?? '',
+      consigneeContact: json['consignee_contact']?.toString() ?? '',
+      destinationCityId: json['destination_city_id']?.toString() ?? '',
+      cityName: json['city_name']?.toString() ?? '',
+      totalOrder: int.tryParse(json['total_order']?.toString() ?? '0') ?? 0,
+      orderAmount: double.tryParse(json['order_amount']?.toString() ?? '0') ?? 0.0,
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'acno': acno,
+      'consignee_name': consigneeName,
+      'consignee_email': consigneeEmail,
+      'consignee_contact': consigneeContact,
+      'destination_city_id': destinationCityId,
+      'city_name': cityName,
+      'total_order': totalOrder,
+      'order_amount': orderAmount,
     };
   }
 } 

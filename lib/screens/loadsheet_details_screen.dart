@@ -2,18 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../widgets/courier_logo_widget.dart';
 import '../utils/custom_snackbar.dart';
 import '../utils/Layout/app_bottom_bar.dart';
 import 'dashboard_screen.dart' as dash;
 import 'menu.dart' as menu;
 import 'report.dart' as report;
 import 'order_list_screen.dart';
-import 'create_order.dart';
 import 'package:dio/dio.dart';
 import '../config/api_config.dart';
 import '../services/auth_service.dart';
-import 'load_sheet_screen.dart';
 
 class LoadsheetDetailsScreen extends StatefulWidget {
   final List<Map<String, dynamic>> loadsheetDataList;
@@ -283,25 +280,18 @@ class _LoadsheetDetailsScreenState extends State<LoadsheetDetailsScreen> {
     );
   }
 
-    @override
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Get.to(() => const CreateOrderScreen());
-        },
-        backgroundColor: const Color(0xFF0A253B),
-        elevation: 4,
-        shape: const CircleBorder(),
-        child: SvgPicture.asset(
-          'assets/Create Order.svg',
-          width: 28,
-          height: 28,
-          color: Colors.white,
-        ),
-      ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: MediaQuery.of(context).viewInsets.bottom == 0
+          ? const LayoutFAB(
+              from: 'loadsheet_details',
+              useNavigatorRemoveUntil: true,
+              horizontalOffset: 8.0,
+            )
+          : null,
       appBar: AppBar(
         backgroundColor: Colors.white,
         shadowColor: Colors.white,

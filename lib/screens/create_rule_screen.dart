@@ -7,11 +7,7 @@ import '../services/rules_service.dart';
 import '../services/courier_service.dart';
 import '../services/statement_service.dart';
 import '../utils/custom_snackbar.dart';
-import 'create_order.dart';
-import 'rules_screen.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:dio/dio.dart';
-import 'package:multi_select_flutter/multi_select_flutter.dart';
 import '../config/api_config.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 
@@ -711,11 +707,11 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                  margin: const EdgeInsets.only(bottom: 8),
                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
                  decoration: BoxDecoration(
-                   color: const Color(0xFFF5F5F7),
+                   color: Colors.white,
                    borderRadius: BorderRadius.circular(14),
                    border: Border.all(
-                     color: _hasFieldError('rule_title') ? Colors.red : Colors.transparent, 
-                     width: _hasFieldError('rule_title') ? 1.5 : 0
+                     color: _hasFieldError('rule_title') ? Colors.red : const Color(0xFFE5E5EA), 
+                     width: _hasFieldError('rule_title') ? 1.5 : 1
                    ),
                    boxShadow: [
                      BoxShadow(
@@ -760,11 +756,11 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF5F5F7),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: _hasFieldError('statuses') ? Colors.red : Colors.transparent, 
-                    width: _hasFieldError('statuses') ? 1.5 : 0
+                    color: _hasFieldError('statuses') ? Colors.red : const Color(0xFFE5E5EA), 
+                    width: _hasFieldError('statuses') ? 1.5 : 1
                   ),
                   boxShadow: [
                     BoxShadow(
@@ -836,11 +832,11 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF5F5F7),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: _hasFieldError('conditions') ? Colors.red : Colors.transparent, 
-                    width: _hasFieldError('conditions') ? 1.5 : 0
+                    color: _hasFieldError('conditions') ? Colors.red : const Color(0xFFE5E5EA), 
+                    width: _hasFieldError('conditions') ? 1.5 : 1
                   ),
                   boxShadow: [
                     BoxShadow(
@@ -924,11 +920,11 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                         margin: const EdgeInsets.only(bottom: 8),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF5F5F7),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: _hasFieldError('weight_type') ? Colors.red : Colors.transparent, 
-                            width: _hasFieldError('weight_type') ? 1.5 : 0
+                            color: _hasFieldError('weight_type') ? Colors.red : const Color(0xFFE5E5EA), 
+                            width: _hasFieldError('weight_type') ? 1.5 : 1
                           ),
                           boxShadow: [
                             BoxShadow(
@@ -993,11 +989,11 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF5F5F7),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: _hasFieldError('weight_value') ? Colors.red : Colors.transparent, 
-                            width: _hasFieldError('weight_value') ? 1.5 : 0
+                            color: _hasFieldError('weight_value') ? Colors.red : const Color(0xFFE5E5EA), 
+                            width: _hasFieldError('weight_value') ? 1.5 : 1
                           ),
                           boxShadow: [
                             BoxShadow(
@@ -1060,11 +1056,11 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF5F5F7),
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: _hasFieldError('payment_method') ? Colors.red : Colors.transparent, 
-                      width: _hasFieldError('payment_method') ? 1.5 : 0
+                      color: _hasFieldError('payment_method') ? Colors.red : const Color(0xFFE5E5EA),
+                      width: _hasFieldError('payment_method') ? 1.5 : 1,
                     ),
                     boxShadow: [
                       BoxShadow(
@@ -1136,9 +1132,9 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                       margin: const EdgeInsets.only(bottom: 8),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF5F5F7),
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.transparent, width: 0),
+                        border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.grey.withOpacity(0.08),
@@ -1159,14 +1155,14 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                         ],
                       ),
                     )
-                  : cities.isEmpty
+                    : cities.isEmpty
                     ? Container(
                         margin: const EdgeInsets.only(bottom: 8),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF5F5F7),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Colors.transparent, width: 0),
+                          border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.grey.withOpacity(0.08),
@@ -1181,11 +1177,11 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                         margin: const EdgeInsets.only(bottom: 8),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF5F5F7),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: _hasFieldError('city_list') ? Colors.red : Colors.transparent, 
-                            width: _hasFieldError('city_list') ? 1.5 : 0
+                            color: _hasFieldError('city_list') ? Colors.red : const Color(0xFFE5E5EA),
+                            width: _hasFieldError('city_list') ? 1.5 : 1,
                           ),
                           boxShadow: [
                             BoxShadow(
@@ -1260,11 +1256,11 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                         margin: const EdgeInsets.only(bottom: 8),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF5F5F7),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: _hasFieldError('order_type') ? Colors.red : Colors.transparent, 
-                            width: _hasFieldError('order_type') ? 1.5 : 0
+                            color: _hasFieldError('order_type') ? Colors.red : const Color(0xFFE5E5EA),
+                            width: _hasFieldError('order_type') ? 1.5 : 1,
                           ),
                           boxShadow: [
                             BoxShadow(
@@ -1329,11 +1325,11 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF5F5F7),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: _hasFieldError('order_value') ? Colors.red : Colors.transparent, 
-                            width: _hasFieldError('order_value') ? 1.5 : 0
+                            color: _hasFieldError('order_value') ? Colors.red : const Color(0xFFE5E5EA),
+                            width: _hasFieldError('order_value') ? 1.5 : 1,
                           ),
                           boxShadow: [
                             BoxShadow(
@@ -1396,9 +1392,9 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                   ? Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF5F5F7),
+                        color: Colors.white,
                         borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: Colors.transparent, width: 0),
+                        border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.grey.withOpacity(0.08),
@@ -1423,9 +1419,9 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                     ? Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF5F5F7),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: Colors.transparent, width: 0),
+                          border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.grey.withOpacity(0.08),
@@ -1440,11 +1436,11 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                         margin: const EdgeInsets.only(bottom: 8),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF5F5F7),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: _hasFieldError('platform_type') ? Colors.red : Colors.transparent, 
-                            width: _hasFieldError('platform_type') ? 1.5 : 0
+                            color: _hasFieldError('platform_type') ? Colors.red : const Color(0xFFE5E5EA),
+                            width: _hasFieldError('platform_type') ? 1.5 : 1,
                           ),
                           boxShadow: [
                             BoxShadow(
@@ -1519,9 +1515,9 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                         ? Container(
                             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF5F5F7),
+                              color: Colors.white,
                               borderRadius: BorderRadius.circular(14),
-                              border: Border.all(color: Colors.transparent, width: 0),
+                              border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
                               boxShadow: [
                                 BoxShadow(
                                   color: Colors.grey.withOpacity(0.08),
@@ -1546,9 +1542,9 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                           ? Container(
                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF5F5F7),
+                                color: Colors.white,
                                 borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: Colors.transparent, width: 0),
+                                border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
                                 boxShadow: [
                                   BoxShadow(
                                     color: Colors.grey.withOpacity(0.08),
@@ -1563,11 +1559,11 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                               margin: const EdgeInsets.only(bottom: 8),
                               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF5F5F7),
+                                color: Colors.white,
                                 borderRadius: BorderRadius.circular(14),
                                 border: Border.all(
-                                  color: _hasFieldError('is_contain') ? Colors.red : Colors.transparent, 
-                                  width: _hasFieldError('is_contain') ? 1.5 : 0
+                                  color: _hasFieldError('is_contain') ? Colors.red : const Color(0xFFE5E5EA),
+                                  width: _hasFieldError('is_contain') ? 1.5 : 1,
                                 ),
                                 boxShadow: [
                                   BoxShadow(
@@ -1627,11 +1623,11 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                         margin: const EdgeInsets.only(bottom: 8),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF5F5F7),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: _hasFieldError('address_keyword') ? Colors.red : Colors.transparent, 
-                            width: _hasFieldError('address_keyword') ? 1.5 : 0
+                            color: _hasFieldError('address_keyword') ? Colors.red : const Color(0xFFE5E5EA),
+                            width: _hasFieldError('address_keyword') ? 1.5 : 1,
                           ),
                           boxShadow: [
                             BoxShadow(
@@ -1733,11 +1729,11 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                 margin: const EdgeInsets.only(bottom: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF5F5F7),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: _hasFieldError('three_pl') ? Colors.red : Colors.transparent, 
-                    width: _hasFieldError('three_pl') ? 1.5 : 0
+                    color: _hasFieldError('three_pl') ? Colors.red : const Color(0xFFE5E5EA),
+                    width: _hasFieldError('three_pl') ? 1.5 : 1,
                   ),
                   boxShadow: [
                     BoxShadow(
@@ -1807,11 +1803,11 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                  margin: const EdgeInsets.only(bottom: 8),
                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                  decoration: BoxDecoration(
-                   color: const Color(0xFFF5F5F7),
+                   color: Colors.white,
                    borderRadius: BorderRadius.circular(14),
                    border: Border.all(
-                     color: _hasFieldError('courier') ? Colors.red : Colors.transparent, 
-                     width: _hasFieldError('courier') ? 1.5 : 0
+                     color: _hasFieldError('courier') ? Colors.red : const Color(0xFFE5E5EA),
+                     width: _hasFieldError('courier') ? 1.5 : 1,
                    ),
                    boxShadow: [
                      BoxShadow(
@@ -1910,11 +1906,11 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF5F5F7),
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: _hasFieldError('pickup') ? Colors.red : Colors.transparent, 
-                      width: _hasFieldError('pickup') ? 1.5 : 0
+                      color: _hasFieldError('pickup') ? Colors.red : const Color(0xFFE5E5EA),
+                      width: _hasFieldError('pickup') ? 1.5 : 1,
                     ),
                     boxShadow: [
                       BoxShadow(
@@ -2003,11 +1999,11 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                   margin: const EdgeInsets.only(bottom: 8),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF5F5F7),
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: _hasFieldError('service_code') ? Colors.red : Colors.transparent, 
-                      width: _hasFieldError('service_code') ? 1.5 : 0
+                      color: _hasFieldError('service_code') ? Colors.red : const Color(0xFFE5E5EA),
+                      width: _hasFieldError('service_code') ? 1.5 : 1,
                     ),
                     boxShadow: [
                       BoxShadow(
@@ -2163,19 +2159,10 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       floatingActionButton: MediaQuery.of(context).viewInsets.bottom == 0
-          ? FloatingActionButton(
-              onPressed: () {
-                Get.to(() => CreateOrderScreen());
-              },
-              backgroundColor: const Color(0xFF0A253B),
-              elevation: 4,
-              shape: const CircleBorder(),
-              child: SvgPicture.asset(
-                'assets/Create Order.svg',
-                width: 28,
-                height: 28,
-                color: Colors.white,
-              ),
+          ? const LayoutFAB(
+              from: 'rules',
+              useNavigatorRemoveUntil: true,
+              horizontalOffset: 8.0,
             )
           : null,
       bottomNavigationBar: const AppBottomBar(selectedIndex: 2),
@@ -2214,9 +2201,12 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: const Color(0xFFF5F5F7),
+          color: Colors.white,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.transparent, width: 0),
+          border: Border.all(
+            color: hasError ? Colors.red : const Color(0xFFE5E5EA),
+            width: hasError ? 1.5 : 1,
+          ),
           boxShadow: [
             BoxShadow(
               color: Colors.grey.withOpacity(0.08),
@@ -2278,9 +2268,12 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: const Color(0xFFF5F5F7),
+          color: Colors.white,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Colors.transparent, width: 0),
+          border: Border.all(
+            color: hasError ? Colors.red : const Color(0xFFE5E5EA),
+            width: hasError ? 1.5 : 1,
+          ),
           boxShadow: [
             BoxShadow(
               color: Colors.grey.withOpacity(0.08),

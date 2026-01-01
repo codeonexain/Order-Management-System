@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'dart:math' as math;
+import 'package:fl_chart/fl_chart.dart';
 import '../controllers/courier_performance_controller.dart';
 import '../models/courier_performance_model.dart';
 import '../widgets/connectivity_wrapper.dart';
@@ -45,6 +47,26 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
     } catch (_) {
       return '0.00';
     }
+  }
+
+  String _formatAmountWithCommas(double amount) {
+    final safeAmount = amount.isFinite ? amount : 0.0;
+    final parts = safeAmount.toStringAsFixed(2).split('.');
+    String intPart = parts[0];
+
+    final buffer = StringBuffer();
+    int count = 0;
+    for (int i = intPart.length - 1; i >= 0; i--) {
+      buffer.write(intPart[i]);
+      count++;
+      if (count == 3 && i != 0) {
+        buffer.write(',');
+        count = 0;
+      }
+    }
+
+    final reversedInt = buffer.toString().split('').reversed.join();
+    return '${reversedInt}.${parts[1]}';
   }
 
   @override
@@ -195,18 +217,32 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                       context: context,
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
-                      builder: (context) => Container(
-                        width: MediaQuery.of(context).size.width,
-                        height: MediaQuery.of(context).size.height * 0.6,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-                        ),
-                        child: CustomDateSelector(
-                          initialStartDate: DateTime.parse(controller.selectedStartDate.value),
-                          initialEndDate: DateTime.parse(controller.selectedEndDate.value),
-                        ),
-                      ),
+                      builder: (context) {
+                        final media = MediaQuery.of(context);
+                        return SafeArea(
+                          top: false,
+                          child: Container(
+                            width: media.size.width,
+                            height: media.size.height * 0.6,
+                            padding: EdgeInsets.only(
+                              bottom: media.viewPadding.bottom > 0
+                                  ? media.viewPadding.bottom
+                                  : 16,
+                            ),
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              borderRadius:
+                                  BorderRadius.vertical(top: Radius.circular(20)),
+                            ),
+                            child: CustomDateSelector(
+                              initialStartDate:
+                                  DateTime.parse(controller.selectedStartDate.value),
+                              initialEndDate:
+                                  DateTime.parse(controller.selectedEndDate.value),
+                            ),
+                          ),
+                        );
+                      },
                     );
                     if (picked != null) {
                       final start = '${picked.start.year}-${picked.start.month.toString().padLeft(2, '0')}-${picked.start.day.toString().padLeft(2, '0')}';
@@ -279,6 +315,10 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                           ),
                         ),
                       ),
+                      _buildTopKpiCards(controller),
+                      _buildSuccessRateByCourierChart(controller),
+                      _buildAvgDeliveryTimeByCourierChart(controller),
+                      _buildInProcessRateByCourierChart(controller),
                                                                     _buildSummaryCards(controller),
                        const SizedBox(height: 20),
                        _buildCourierWiseTable(controller),
@@ -286,7 +326,8 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                        _buildProvinceWiseTable(controller),
                        const SizedBox(height: 20),
                        _buildCodAmountSummary(controller),
-                      const SizedBox(height: 120), 
+                       _buildOverallTotalsCard(controller),
+                      const SizedBox(height: 170), 
                     ],
                   ),
                       )),
@@ -491,6 +532,631 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
     );
   }
 
+  Widget _buildTopKpiCards(CourierPerformanceController controller) {
+    final summary = controller.courierwiseSummary;
+    if (summary.isEmpty) return const SizedBox.shrink();
+
+    int totalBooked = 0;
+    int totalArrived = 0;
+    int totalDelivered = 0;
+    int totalFailed = 0;
+    double weightedDeliveryDaysSum = 0;
+
+    for (var item in summary) {
+      final booked = int.tryParse(item.bookedOrders) ?? 0;
+      final arrived = int.tryParse(item.arrivedOrders) ?? 0;
+      final delivered = int.tryParse(item.deliveredOrders) ?? 0;
+      final failed = int.tryParse(item.failedOrders) ?? 0;
+      final avgDays = double.tryParse(item.avgDeliveryDays) ?? 0.0;
+
+      totalBooked += booked;
+      totalArrived += arrived;
+      totalDelivered += delivered;
+      totalFailed += failed;
+      // Weight average delivery days by delivered orders to better reflect volume
+      weightedDeliveryDaysSum += avgDays * delivered;
+    }
+
+    final arrivedRatio = totalBooked > 0 ? totalArrived / totalBooked : 0.0;
+    final successRatio = totalBooked > 0 ? totalDelivered / totalBooked : 0.0;
+
+    // Prefer API-provided overall avg_delivery_days (e.g., "2.57") if present
+    String? overallAvgDaysStr;
+    final perf = controller.performanceData.value;
+    if (perf != null && perf.payload.courierwiseSummary.isNotEmpty) {
+      overallAvgDaysStr = perf.payload.courierwiseSummary.first.avgDeliveryDays;
+    }
+
+    double avgDeliveryDays;
+    if (overallAvgDaysStr != null && overallAvgDaysStr.isNotEmpty) {
+      avgDeliveryDays = double.tryParse(overallAvgDaysStr.replaceAll(',', '')) ?? 0.0;
+    } else {
+      // Fallback: compute weighted average from courier-wise data
+      avgDeliveryDays = totalDelivered > 0
+          ? (weightedDeliveryDaysSum / totalDelivered)
+          : 0.0;
+    }
+
+    final String avgDaysDisplay =
+        (overallAvgDaysStr != null && overallAvgDaysStr.isNotEmpty)
+            ? overallAvgDaysStr
+            : avgDeliveryDays.toStringAsFixed(2);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _ArrivedKpiCard(
+          totalArrived: totalArrived,
+          totalBooked: totalBooked,
+          summary: summary,
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: _KpiCard(
+                title: 'Avg Time Delivery',
+                value: avgDaysDisplay,
+                subtitle: 'Days (avg)',
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _SuccessRateCard(
+                successRatio: successRatio,
+                totalDelivered: totalDelivered,
+                totalBooked: totalBooked,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+      ],
+    );
+  }
+
+  Widget _buildSuccessRateByCourierChart(CourierPerformanceController controller) {
+    final summary = controller.courierwiseSummary;
+    if (summary.isEmpty) return const SizedBox.shrink();
+
+    final items = summary.take(4).toList();
+
+    final groups = <BarChartGroupData>[];
+    for (int i = 0; i < items.length; i++) {
+      final success = double.tryParse(items[i].successRate) ?? 0;
+      final failed = double.tryParse(items[i].failedRate) ?? 0;
+
+      groups.add(
+        BarChartGroupData(
+          x: i,
+          barsSpace: 4,
+          barRods: [
+            BarChartRodData(
+              toY: success,
+              color: const Color(0xFF34C759),
+              width: 8,
+              borderRadius: BorderRadius.circular(2),
+            ),
+            BarChartRodData(
+              toY: failed,
+              color: const Color(0xFFFF3B30),
+              width: 8,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(top: 10, bottom: 10),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(color: const Color(0xFFE5E5EA)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: const [
+              Text(
+                'Success Rate By Courier',
+                style: TextStyle(
+                  fontFamily: 'SF Pro Display',
+                  fontWeight: FontWeight.w600,
+                  fontSize: 14,
+                  color: Colors.black,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: const [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _LegendDot(color: Color(0xFF34C759)),
+                  SizedBox(height: 2),
+                  Text(
+                    'Success Rate (%)',
+                    style: TextStyle(fontSize: 10, color: Colors.black87),
+                  ),
+                ],
+              ),
+              SizedBox(width: 10),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _LegendDot(color: Color(0xFFFF3B30)),
+                  SizedBox(height: 2),
+                  Text(
+                    'Failure Attempt (%)',
+                    style: TextStyle(fontSize: 10, color: Colors.black87),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 180,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                RotatedBox(
+                  quarterTurns: 3,
+                  child: const Text(
+                    'Percentage',
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: Colors.black54,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: BarChart(
+                    BarChartData(
+                      maxY: 100,
+                      barGroups: groups,
+                      gridData: FlGridData(
+                        show: true,
+                        drawHorizontalLine: true,
+                        horizontalInterval: 10,
+                        getDrawingHorizontalLine: (value) => FlLine(
+                          color: const Color(0xFFE5E5EA),
+                          strokeWidth: 1,
+                        ),
+                        drawVerticalLine: false,
+                      ),
+                      borderData: FlBorderData(
+                        show: true,
+                        border: const Border(
+                          left: BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                          bottom: BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                          right: BorderSide(color: Colors.transparent, width: 0),
+                          top: BorderSide(color: Colors.transparent, width: 0),
+                        ),
+                      ),
+                      titlesData: FlTitlesData(
+                        leftTitles: AxisTitles(
+                          sideTitles: SideTitles(
+                            showTitles: true,
+                            interval: 10,
+                            reservedSize: 24,
+                            getTitlesWidget: (value, meta) => Text(
+                              value.toInt().toString(),
+                              style: const TextStyle(
+                                fontSize: 10,
+                                color: Colors.black54,
+                              ),
+                            ),
+                          ),
+                        ),
+                        bottomTitles: AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                        rightTitles: AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                        topTitles: AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                      ),
+                      barTouchData: BarTouchData(enabled: false),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const SizedBox(width: 24),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: items.map((item) {
+                    return SizedBox(
+                      width: 50,
+                      height: 24,
+                      child: CourierLogoWidget(
+                        pngUrl: item.courierName,
+                        courierId: null,
+                        accountTitle: null,
+                        width: 50,
+                        height: 24,
+                        fit: BoxFit.contain,
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAvgDeliveryTimeByCourierChart(CourierPerformanceController controller) {
+    final avgGraph = controller.avgDeliveryGraph;
+    if (avgGraph.isEmpty) return const SizedBox.shrink();
+
+    final entries = avgGraph.entries.toList();
+    entries.sort((a, b) => a.key.compareTo(b.key));
+    final items = entries.take(4).toList();
+
+    double maxDays = 0;
+    final groups = <BarChartGroupData>[];
+
+    for (int i = 0; i < items.length; i++) {
+      final days = (items[i].value.avgDays).toDouble();
+      if (days > maxDays) maxDays = days;
+
+      groups.add(
+        BarChartGroupData(
+          x: i,
+          barRods: [
+            BarChartRodData(
+              toY: days,
+              color: const Color(0xFF007AFF),
+              width: 10,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ],
+        ),
+      );
+    }
+
+    if (maxDays <= 0) {
+      maxDays = 1;
+    }
+    // Fixed Y-axis range from 0 to 4.0 with 0.5 step as requested
+    const double maxY = 4.0;
+
+    return Container(
+      margin: const EdgeInsets.only(top: 10, bottom: 10),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(color: const Color(0xFFE5E5EA)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Average Delivery Time By Courier',
+            style: TextStyle(
+              fontFamily: 'SF Pro Display',
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              color: Colors.black,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: const [
+              _LegendDot(color: Color(0xFF007AFF)),
+              SizedBox(width: 4),
+              Text(
+                'Average Delivery Time (Days)',
+                style: TextStyle(fontSize: 10, color: Colors.black87),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 180,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                RotatedBox(
+                  quarterTurns: 3,
+                  child: const Text(
+                    'Days',
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: Colors.black54,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: BarChart(
+                    BarChartData(
+                      maxY: maxY,
+                      barGroups: groups,
+                      gridData: FlGridData(
+                        show: true,
+                        drawHorizontalLine: true,
+                        horizontalInterval: 0.5,
+                        getDrawingHorizontalLine: (value) => FlLine(
+                          color: const Color(0xFFE5E5EA),
+                          strokeWidth: 1,
+                        ),
+                        drawVerticalLine: false,
+                      ),
+                      borderData: FlBorderData(
+                        show: true,
+                        border: const Border(
+                          left: BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                          bottom: BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                          right: BorderSide(color: Colors.transparent, width: 0),
+                          top: BorderSide(color: Colors.transparent, width: 0),
+                        ),
+                      ),
+                      titlesData: FlTitlesData(
+                        leftTitles: AxisTitles(
+                          sideTitles: SideTitles(
+                            showTitles: true,
+                            interval: 0.5,
+                            reservedSize: 24,
+                            getTitlesWidget: (value, meta) => Text(
+                              value.toStringAsFixed(1),
+                              style: const TextStyle(
+                                fontSize: 10,
+                                color: Colors.black54,
+                              ),
+                            ),
+                          ),
+                        ),
+                        bottomTitles: AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                        rightTitles: AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                        topTitles: AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                      ),
+                      barTouchData: BarTouchData(enabled: false),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const SizedBox(width: 24),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: items.map((entry) {
+                    final courierName = entry.key;
+                    return SizedBox(
+                      width: 50,
+                      height: 24,
+                      child: CourierLogoWidget(
+                        pngUrl: courierName,
+                        courierId: null,
+                        accountTitle: null,
+                        width: 50,
+                        height: 24,
+                        fit: BoxFit.contain,
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildInProcessRateByCourierChart(CourierPerformanceController controller) {
+    final rateGraph = controller.rateGraph;
+    if (rateGraph.isEmpty) return const SizedBox.shrink();
+
+    final entries = rateGraph.entries.toList();
+    entries.sort((a, b) => a.key.compareTo(b.key));
+    final items = entries.take(4).toList();
+
+    final groups = <BarChartGroupData>[];
+    for (int i = 0; i < items.length; i++) {
+      final inprocess = (items[i].value.inprocessRate).toDouble();
+
+      groups.add(
+        BarChartGroupData(
+          x: i,
+          barRods: [
+            BarChartRodData(
+              toY: inprocess,
+              color: const Color(0xFFFF9500),
+              width: 10,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(top: 10, bottom: 10),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(color: const Color(0xFFE5E5EA)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Success Rate By Courier',
+            style: TextStyle(
+              fontFamily: 'SF Pro Display',
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              color: Colors.black,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Row(
+            children: const [
+              _LegendDot(color: Color(0xFFFF9500)),
+              SizedBox(width: 4),
+              Text(
+                'In-Process Rate (%)',
+                style: TextStyle(fontSize: 10, color: Colors.black87),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 180,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                RotatedBox(
+                  quarterTurns: 3,
+                  child: const Text(
+                    'Percentage',
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: Colors.black54,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: BarChart(
+                    BarChartData(
+                      maxY: 100,
+                      barGroups: groups,
+                      gridData: FlGridData(
+                        show: true,
+                        drawHorizontalLine: true,
+                        horizontalInterval: 10,
+                        getDrawingHorizontalLine: (value) => FlLine(
+                          color: const Color(0xFFE5E5EA),
+                          strokeWidth: 1,
+                        ),
+                        drawVerticalLine: false,
+                      ),
+                      borderData: FlBorderData(
+                        show: true,
+                        border: const Border(
+                          left: BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                          bottom: BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                          right: BorderSide(color: Colors.transparent, width: 0),
+                          top: BorderSide(color: Colors.transparent, width: 0),
+                        ),
+                      ),
+                      titlesData: FlTitlesData(
+                        leftTitles: AxisTitles(
+                          sideTitles: SideTitles(
+                            showTitles: true,
+                            interval: 10,
+                            reservedSize: 24,
+                            getTitlesWidget: (value, meta) => Text(
+                              value.toInt().toString(),
+                              style: const TextStyle(
+                                fontSize: 10,
+                                color: Colors.black54,
+                              ),
+                            ),
+                          ),
+                        ),
+                        bottomTitles: AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                        rightTitles: AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                        topTitles: AxisTitles(
+                          sideTitles: SideTitles(showTitles: false),
+                        ),
+                      ),
+                      barTouchData: BarTouchData(enabled: false),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const SizedBox(width: 24),
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: items.map((entry) {
+                    final courierName = entry.key;
+                    return SizedBox(
+                      width: 50,
+                      height: 24,
+                      child: CourierLogoWidget(
+                        pngUrl: courierName,
+                        courierId: null,
+                        accountTitle: null,
+                        width: 50,
+                        height: 24,
+                        fit: BoxFit.contain,
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildCodAmountSummary(CourierPerformanceController controller) {
     final summary = controller.courierwiseSummary;
     if (summary.isEmpty) return const SizedBox.shrink();
@@ -671,6 +1337,92 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildOverallTotalsCard(CourierPerformanceController controller) {
+    final summary = controller.courierwiseSummary;
+    if (summary.isEmpty) return const SizedBox.shrink();
+
+    int totalBookedOrders = 0;
+    int totalArrivedOrders = 0;
+    int totalInprocessOrders = 0;
+    int totalFailedOrders = 0;
+    int totalDeliveredOrders = 0;
+    int totalReturnedOrders = 0;
+
+    double totalBookedAmount = 0;
+    double totalArrivedAmount = 0;
+    double totalInprocessAmount = 0;
+    double totalFailedAmount = 0;
+    double totalDeliveredAmount = 0;
+    double totalReturnedAmount = 0;
+
+    for (final item in summary) {
+      totalBookedOrders += int.tryParse(item.bookedOrders) ?? 0;
+      totalArrivedOrders += int.tryParse(item.arrivedOrders) ?? 0;
+      totalInprocessOrders += int.tryParse(item.inprocessOrders) ?? 0;
+      totalFailedOrders += int.tryParse(item.failedOrders) ?? 0;
+      totalDeliveredOrders += int.tryParse(item.deliveredOrders) ?? 0;
+      totalReturnedOrders += int.tryParse(item.returnedOrders) ?? 0;
+
+      totalBookedAmount += double.tryParse(item.bookedAmount.replaceAll(',', '')) ?? 0;
+      totalArrivedAmount += double.tryParse((item.arrivedAmount ?? '0').replaceAll(',', '')) ?? 0;
+      totalInprocessAmount += double.tryParse((item.inprocessAmount ?? '0').replaceAll(',', '')) ?? 0;
+      totalFailedAmount += double.tryParse((item.failedAmount ?? '0').replaceAll(',', '')) ?? 0;
+      totalDeliveredAmount += double.tryParse((item.deliveredAmount ?? '0').replaceAll(',', '')) ?? 0;
+      totalReturnedAmount += double.tryParse((item.returnedAmount ?? '0').replaceAll(',', '')) ?? 0;
+    }
+
+    Widget buildRow(String label, int count, double amount) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(
+                fontFamily: 'SF Pro Display',
+                fontWeight: FontWeight.w500,
+                fontSize: 13,
+                color: Colors.black,
+              ),
+            ),
+            Text(
+              '${count.toString()} (${_formatAmountWithCommas(amount)})',
+              style: const TextStyle(
+                fontFamily: 'SF Pro Display',
+                fontWeight: FontWeight.w600,
+                fontSize: 13,
+                color: Colors.black,
+              ),
+              textAlign: TextAlign.right,
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE6F1FF),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          buildRow('Total Booked', totalBookedOrders, totalBookedAmount),
+          buildRow('Total Arrived', totalArrivedOrders, totalArrivedAmount),
+          buildRow('Total Inprocess', totalInprocessOrders, totalInprocessAmount),
+          buildRow('Total Failed Attempt', totalFailedOrders, totalFailedAmount),
+          buildRow('Total Delivered', totalDeliveredOrders, totalDeliveredAmount),
+          buildRow('Total Return', totalReturnedOrders, totalReturnedAmount),
+        ],
+      ),
     );
   }
 
@@ -1068,4 +1820,314 @@ class _SummaryColumn extends StatelessWidget {
       ],
     );
   }
-} 
+}
+
+class _KpiCard extends StatelessWidget {
+  final String title;
+  final String value;
+  final String subtitle;
+
+  const _KpiCard({
+    required this.title,
+    required this.value,
+    required this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      constraints: const BoxConstraints(minHeight: 90),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(color: const Color(0xFFE5E5EA)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              fontFamily: 'SF Pro Display',
+              fontWeight: FontWeight.w500,
+              fontSize: 12,
+              color: Color(0xFF8E8E93),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(
+              fontFamily: 'SF Pro Display',
+              fontWeight: FontWeight.w700,
+              fontSize: 18,
+              color: Colors.black,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            subtitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontFamily: 'SF Pro Display',
+              fontWeight: FontWeight.w400,
+              fontSize: 11,
+              color: Color(0xFF8E8E93),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ArrivedKpiCard extends StatelessWidget {
+  final int totalArrived;
+  final int totalBooked;
+  final List<CourierWiseSummary> summary;
+
+  const _ArrivedKpiCard({
+    required this.totalArrived,
+    required this.totalBooked,
+    required this.summary,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final data = summary.take(10).toList();
+    final spots = <FlSpot>[];
+
+    for (var entry in data.asMap().entries) {
+      final index = entry.key;
+      final item = entry.value;
+      final y = double.tryParse(item.arrivedOrders) ?? 0.0;
+      spots.add(FlSpot(index.toDouble(), y));
+    }
+
+    if (spots.isEmpty) {
+      spots.add(const FlSpot(0, 0));
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      constraints: const BoxConstraints(minHeight: 90),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(color: const Color(0xFFE5E5EA)),
+      ),
+      child: Row(
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Arrived Shipment',
+                style: TextStyle(
+                  fontFamily: 'SF Pro Display',
+                  fontWeight: FontWeight.w500,
+                  fontSize: 12,
+                  color: Color(0xFF8E8E93),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                totalArrived.toString(),
+                style: const TextStyle(
+                  fontFamily: 'SF Pro Display',
+                  fontWeight: FontWeight.w700,
+                  fontSize: 20,
+                  color: Colors.black,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: SizedBox(
+              height: 40,
+              child: LineChart(
+                LineChartData(
+                  gridData: FlGridData(show: false),
+                  titlesData: FlTitlesData(show: false),
+                  borderData: FlBorderData(show: false),
+                  lineTouchData: LineTouchData(enabled: false),
+                  minX: 0,
+                  maxX: spots.length > 1 ? spots.length - 1 : 1,
+                  lineBarsData: [
+                    LineChartBarData(
+                      spots: spots,
+                      isCurved: true,
+                      color: const Color(0xFF007AFF),
+                      barWidth: 2,
+                      dotData: FlDotData(show: false),
+                      belowBarData: BarAreaData(
+                        show: true,
+                        color: const Color(0xFF007AFF).withOpacity(0.18),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SuccessRateCard extends StatelessWidget {
+  final double successRatio;
+  final int totalDelivered;
+  final int totalBooked;
+
+  const _SuccessRateCard({
+    required this.successRatio,
+    required this.totalDelivered,
+    required this.totalBooked,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final percentage = (successRatio * 100).clamp(0.0, 100.0);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      constraints: const BoxConstraints(minHeight: 90),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+        border: Border.all(color: const Color(0xFFE5E5EA)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Success Rate',
+            style: TextStyle(
+              fontFamily: 'SF Pro Display',
+              fontWeight: FontWeight.w500,
+              fontSize: 12,
+              color: Color(0xFF8E8E93),
+            ),
+          ),
+          const SizedBox(height: 4),
+          _SuccessGauge(percentage: percentage / 100),
+        ],
+      ),
+    );
+  }
+}
+
+class _SuccessGauge extends StatelessWidget {
+  final double percentage; // 0.0 - 1.0
+
+  const _SuccessGauge({required this.percentage});
+
+  @override
+  Widget build(BuildContext context) {
+    final clamped = percentage.clamp(0.0, 1.0);
+
+    return SizedBox(
+      height: 50,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          CustomPaint(
+            size: const Size(double.infinity, double.infinity),
+            painter: _SuccessGaugePainter(percentage: clamped),
+          ),
+          Text(
+            '${(clamped * 100).toStringAsFixed(0)}%',
+            style: const TextStyle(
+              fontFamily: 'SF Pro Display',
+              fontWeight: FontWeight.w700,
+              fontSize: 16,
+              color: Colors.black,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SuccessGaugePainter extends CustomPainter {
+  final double percentage; // 0.0 - 1.0
+
+  _SuccessGaugePainter({required this.percentage});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height);
+    final radius = math.min(size.width, size.height * 2) / 2 - 4;
+
+    final basePaint = Paint()
+      ..color = const Color(0xFFF2F2F7)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 8
+      ..strokeCap = StrokeCap.round;
+
+    final progressPaint = Paint()
+      ..color = const Color(0xFF34C759)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 8
+      ..strokeCap = StrokeCap.round;
+
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    const startAngle = math.pi; // 180 degrees
+    const sweepAngle = math.pi; // full semi-circle
+
+    canvas.drawArc(rect, startAngle, sweepAngle, false, basePaint);
+
+    final progressSweep = sweepAngle * percentage;
+    canvas.drawArc(rect, startAngle, progressSweep, false, progressPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _SuccessGaugePainter oldDelegate) {
+    return oldDelegate.percentage != percentage;
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  final Color color;
+  const _LegendDot({required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 10,
+      height: 10,
+      decoration: BoxDecoration(
+        color: color,
+        shape: BoxShape.circle,
+      ),
+    );
+  }
+}

@@ -268,7 +268,10 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                   decoration: InputDecoration(
                                     hintText: 'Search',
                                     prefixIcon: const Icon(Icons.search_rounded, color: Colors.black),
-                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: const BorderSide(color: Color(0xFFE0E0E0), width: 1.2),
+                                    ),
                                   ),
                                   onChanged: (val) {
                                     setState(() {
@@ -990,10 +993,12 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                   child: OutlinedButton(
                                     onPressed: () => _showSelectPlatformDialog(context),
                                     style: OutlinedButton.styleFrom(
-                                      backgroundColor: const Color(0xFFF5F5F7),
-                                      side: BorderSide.none,
+                                      backgroundColor: Colors.white,
+                                      side: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                       padding: const EdgeInsets.symmetric(vertical: 12),
+                                      shadowColor: Colors.grey.withOpacity(0.08),
+                                      elevation: 2,
                                     ),
                                     child: Row(
                                       mainAxisAlignment: MainAxisAlignment.center,
@@ -1079,21 +1084,38 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                       elevation: 0,
                                       shadowColor: Colors.transparent,
                                       borderRadius: BorderRadius.circular(12),
-                                      child: TextFormField(
-                                        enabled: false,
-                                        controller: TextEditingController(text: selectedCountry),
-                                        style: GoogleFonts.poppins(fontSize: 13, color: Colors.black), 
-                                        decoration: InputDecoration(
-                                          labelText: 'Country',
-                                          labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w500, fontSize: 13, color: Colors.grey[700]),
-                                          filled: true,
-                                          fillColor: Colors.white,
-                                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-                                          border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(12),
-                                            borderSide: const BorderSide(color: Colors.black, width: 0.8),
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: Colors.white,
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(
+                                            color: const Color(0xFFE5E5EA),
+                                            width: 1,
                                           ),
-                                          isDense: true,
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color: Colors.grey.withOpacity(0.08),
+                                              blurRadius: 8,
+                                              offset: const Offset(0, 2),
+                                            ),
+                                          ],
+                                        ),
+                                        child: TextFormField(
+                                          enabled: false,
+                                          controller: TextEditingController(text: selectedCountry),
+                                          style: GoogleFonts.poppins(fontSize: 13, color: Colors.black), 
+                                          decoration: InputDecoration(
+                                            labelText: 'Country',
+                                            labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w500, fontSize: 13, color: Colors.grey[700]),
+                                            filled: true,
+                                            fillColor: Colors.white,
+                                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                                            border: InputBorder.none,
+                                            enabledBorder: InputBorder.none,
+                                            focusedBorder: InputBorder.none,
+                                            disabledBorder: InputBorder.none,
+                                            isDense: true,
+                                          ),
                                         ),
                                       ),
                                     ),
@@ -1122,7 +1144,14 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                             decoration: BoxDecoration(
                                               color: Colors.white,
                                               borderRadius: BorderRadius.circular(14),
-                                              border: Border.all(color: Colors.black, width: 0.8), 
+                                              border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.grey.withOpacity(0.08),
+                                                  blurRadius: 8,
+                                                  offset: const Offset(0, 2),
+                                                ),
+                                              ],
                                             ),
                                             child: Row(
                                               children: [
@@ -1173,7 +1202,14 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                       decoration: BoxDecoration(
                                         color: Colors.white,
                                         borderRadius: BorderRadius.circular(14),
-                                        border: Border.all(color: Colors.black, width: 0.8), 
+                                        border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.grey.withOpacity(0.08),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 2),
+                                          ),
+                                        ],
                                       ),
                                       child: Row(
                                         children: [
@@ -1279,21 +1315,14 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
           },
         ),
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          
-        },
-        backgroundColor: const Color(0xFF0A253B),
-        elevation: 4,
-        shape: const CircleBorder(),
-        child: SvgPicture.asset(
-          'assets/Create Order.svg',
-          width: 28,
-          height: 28,
-          color: Colors.white,
-        ),
-      ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: MediaQuery.of(context).viewInsets.bottom == 0
+          ? const LayoutFAB(
+              from: 'create_order',
+              useNavigatorRemoveUntil: true,
+              horizontalOffset: 8.0,
+            )
+          : null,
       bottomNavigationBar: _isDialogOpen ? null : AppBottomBar(
         selectedIndex: 1,
         onHomeTap: () {
@@ -1588,46 +1617,48 @@ class _OrderFieldState extends State<_OrderField> {
             elevation: 0,
             shadowColor: Colors.transparent,
             borderRadius: BorderRadius.circular(12),
-            child: TextFormField(
-              controller: _controller,
-              keyboardType: widget.keyboardType,
-              enabled: widget.enabled,
-              style: GoogleFonts.poppins(fontSize: 13, color: widget.enabled ? Colors.black : Colors.grey[600]), 
-              decoration: InputDecoration(
-                labelText: widget.isRequired ? widget.hint + ' *' : widget.hint,
-                labelStyle: GoogleFonts.poppins(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 13,
-                  color: widget.showRedBorderAndLabel ? Colors.red : (widget.enabled ? Colors.grey[700] : Colors.grey[500]),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: widget.showRedBorderAndLabel || _showError
+                      ? Colors.red
+                      : const Color(0xFFE5E5EA),
+                  width: widget.showRedBorderAndLabel || _showError ? 1.5 : 1,
                 ),
-                filled: true,
-                fillColor: Colors.white,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: widget.showRedBorderAndLabel
-                        ? Colors.red
-                        : (_showError ? Colors.red : Colors.black),
-                    width: widget.showRedBorderAndLabel || _showError ? 1.2 : 0.8,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withOpacity(0.08),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
                   ),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(
-                    color: widget.showRedBorderAndLabel
-                        ? Colors.red
-                        : (_showError ? Colors.red : Colors.black),
-                    width: 1.3,
-                  ),
-                ),
-                disabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Colors.black, width: 0.8),
-                ),
+                ],
               ),
-              autovalidateMode: AutovalidateMode.onUserInteraction,
-              
+              child: TextFormField(
+                controller: _controller,
+                keyboardType: widget.keyboardType,
+                enabled: widget.enabled,
+                style: GoogleFonts.poppins(fontSize: 13, color: widget.enabled ? Colors.black : Colors.grey[600]), 
+                decoration: InputDecoration(
+                  labelText: widget.isRequired ? widget.hint + ' *' : widget.hint,
+                  labelStyle: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 13,
+                    color: widget.showRedBorderAndLabel
+                        ? Colors.red
+                        : (widget.enabled ? Colors.grey[700] : Colors.grey[500]),
+                  ),
+                  filled: true,
+                  fillColor: Colors.white,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  disabledBorder: InputBorder.none,
+                ),
+                autovalidateMode: AutovalidateMode.onUserInteraction,
+              ),
             ),
           ),
           if (_showError)
@@ -1660,38 +1691,44 @@ class _OrderDropdownField extends StatelessWidget {
         elevation: 0,
         shadowColor: Colors.transparent,
         borderRadius: BorderRadius.circular(12),
-        child: DropdownButtonFormField<String>(
-          value: value,
-          items: items.map((e) => DropdownMenuItem(
-            value: e,
-            child: Text(e, style: GoogleFonts.poppins(fontSize: 13)), 
-          )).toList(),
-          onChanged: onChanged,
-          decoration: InputDecoration(
-            labelText: hint,
-            labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w500, fontSize: 13, color: Colors.grey[700]),
-            prefixIcon: prefixIcon != null ? Icon(prefixIcon, color: Colors.grey[600]) : null,
-            filled: true,
-            fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10), 
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.black, width: 0.8),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: const Color(0xFFE5E5EA),
+              width: 1,
             ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.black, width: 1.3),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.red, width: 1.2),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Colors.red, width: 1.6),
-            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.08),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
           ),
-          icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
+          child: DropdownButtonFormField<String>(
+            value: value,
+            items: items.map((e) => DropdownMenuItem(
+              value: e,
+              child: Text(e, style: GoogleFonts.poppins(fontSize: 13)), 
+            )).toList(),
+            onChanged: onChanged,
+            decoration: InputDecoration(
+              labelText: hint,
+              labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w500, fontSize: 13, color: Colors.grey[700]),
+              prefixIcon: prefixIcon != null ? Icon(prefixIcon, color: Colors.grey[600]) : null,
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10), 
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              errorBorder: InputBorder.none,
+              focusedErrorBorder: InputBorder.none,
+            ),
+            icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
+          ),
         ),
       ),
     );
@@ -1811,7 +1848,10 @@ class _CitySearchDialogState extends State<_CitySearchDialog> {
                           decoration: InputDecoration(
                             hintText: 'Search',
                             prefixIcon: const Icon(Icons.search_rounded, color: Colors.black),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: const BorderSide(color: Color(0xFFE0E0E0), width: 1.2),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -1944,7 +1984,10 @@ class _PaymentTypeDialogState extends State<_PaymentTypeDialog> {
                           decoration: InputDecoration(
                             hintText: 'Search',
                             prefixIcon: const Icon(Icons.search_rounded, color: Colors.black),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: const BorderSide(color: Color(0xFFE0E0E0), width: 1.2),
+                            ),
                           ),
                         ),
                         const SizedBox(height: 12),

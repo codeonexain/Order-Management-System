@@ -13,7 +13,6 @@ import '../utils/custom_snackbar.dart';
 import '../config/api_config.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
-import 'create_order.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/transition.dart';
@@ -167,19 +166,40 @@ Widget _profileField(String label, TextEditingController controller, bool isEdit
       Container(
         margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
-          color: const Color(0xFFF5F5F7),
+          color: Colors.white,
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: Colors.transparent,
-            width: 1,
-          ),
+          border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.grey.withOpacity(0.08),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
         ),
         child: TextField(
           enabled: isEditing,
           controller: controller,
-          decoration: const InputDecoration(
-            border: InputBorder.none,
-            contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: InputDecoration(
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(
+                color: hasError ? Colors.red : const Color(0xFFE5E5EA),
+                width: hasError ? 2 : 1,
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(
+                color: hasError ? Colors.red : const Color(0xFFE5E5EA),
+                width: hasError ? 2 : 1,
+              ),
+            ),
+            focusedBorder: const OutlineInputBorder(
+              borderRadius: BorderRadius.all(Radius.circular(10)),
+              borderSide: BorderSide(color: Color(0xFF007AFF), width: 2),
+            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           ),
           style: TextStyle(
             fontFamily: 'SF Pro Display',
@@ -792,8 +812,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ? const Center(child: CircularProgressIndicator(color: Color(0xFF007AFF)))
           : error != null
               ? Center(child: Text(error!))
-              : SingleChildScrollView(
-                  padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 80),
+                : SingleChildScrollView(
+                  padding: const EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 150),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -816,12 +836,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Container(
                             margin: const EdgeInsets.only(bottom: 8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF5F5F7),
+                              color: Colors.white,
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: Colors.transparent,
-                                width: 1,
-                              ),
+                              border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.08),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
                             child: TextField(
                               enabled: false, // Always disabled
@@ -830,7 +854,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 border: InputBorder.none,
                                 contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                               ),
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontFamily: 'SF Pro Display',
                                 fontWeight: FontWeight.w400,
                                 fontSize: 15,
@@ -857,12 +881,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Container(
                             margin: const EdgeInsets.only(bottom: 8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF5F5F7),
+                              color: Colors.white,
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: Colors.transparent,
-                                width: 1,
-                              ),
+                              border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.08),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
                             child: TextField(
                               enabled: false, // Always disabled
@@ -871,7 +899,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 border: InputBorder.none,
                                 contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                               ),
-                              style: TextStyle(
+                              style: const TextStyle(
                                 fontFamily: 'SF Pro Display',
                                 fontWeight: FontWeight.w400,
                                 fontSize: 15,
@@ -901,12 +929,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Container(
                             margin: const EdgeInsets.only(bottom: 8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF5F5F7),
+                              color: Colors.white,
                               borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: Colors.transparent,
-                                width: 1,
-                              ),
+                              border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.08),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
                             child: Row(
                               children: [
@@ -915,9 +947,30 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     enabled: isEditing,
                                     controller: cnicExpiryController,
                                     readOnly: isEditing, // Make it read-only when editing to show date picker
-                                    decoration: const InputDecoration(
-                                      border: InputBorder.none,
-                                      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                    decoration: InputDecoration(
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                        borderSide: BorderSide(
+                                          color: fieldErrors['CNIC Expiry Date'] == true
+                                              ? Colors.red
+                                              : const Color(0xFFE5E5EA),
+                                          width: fieldErrors['CNIC Expiry Date'] == true ? 2 : 1,
+                                        ),
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                        borderSide: BorderSide(
+                                          color: fieldErrors['CNIC Expiry Date'] == true
+                                              ? Colors.red
+                                              : const Color(0xFFE5E5EA),
+                                          width: fieldErrors['CNIC Expiry Date'] == true ? 2 : 1,
+                                        ),
+                                      ),
+                                      focusedBorder: const OutlineInputBorder(
+                                        borderRadius: BorderRadius.all(Radius.circular(10)),
+                                        borderSide: BorderSide(color: Color(0xFF007AFF), width: 2),
+                                      ),
+                                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                                       hintText: 'Select expiry date',
                                     ),
                                     style: TextStyle(

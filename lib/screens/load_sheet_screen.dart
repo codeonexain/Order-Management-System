@@ -2,24 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'report.dart' as report;
-import 'dashboard_screen.dart' as dash;
-import 'menu.dart' as menu;
 import 'order_list_screen.dart' as order_list;
-import 'report.dart' as report;
 import '../utils/Layout/app_bottom_bar.dart';
 import '../services/load_sheet_service.dart';
 import '../services/auth_service.dart';
-import '../services/connectivity_service.dart';
 import '../widgets/connectivity_wrapper.dart';
 import '../models/load_sheet_model.dart';
-import '../models/load_sheet_detail_model.dart';
 import '../utils/custom_snackbar.dart';
 import '../widgets/custom_date_selector.dart';
 import '../widgets/courier_logo_widget.dart';
-import 'create_order.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../services/courier_service.dart';
-import 'package:collection/collection.dart'; 
 import '../models/courier_account.dart';
 import 'package:dio/dio.dart'; 
 import '../config/api_config.dart';
@@ -696,25 +689,14 @@ class _LoadSheetScreenState extends State<LoadSheetScreen> {
                 onOrderListTap: () => Get.to(() => order_list.OrderListScreen(from: 'loadsheet')),
                 onReportsTap: () => Get.to(() => report.ReportsScreen(from: 'loadsheet')),
               ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => const CreateOrderScreen(),
-            ),
-          );
-        },
-        backgroundColor: const Color(0xFF0A253B),
-        elevation: 4,
-        shape: const CircleBorder(),
-        child: SvgPicture.asset(
-          'assets/Create Order.svg',
-          width: 28,
-          height: 28,
-          color: Colors.white,
-        ),
-      ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: MediaQuery.of(context).viewInsets.bottom == 0
+          ? const LayoutFAB(
+              from: 'loadsheet',
+              useNavigatorRemoveUntil: true,
+              horizontalOffset: 8.0,
+            )
+          : null,
     ),
   );
   }
@@ -797,26 +779,17 @@ class _LoadSheetScreenState extends State<LoadSheetScreen> {
                       _defListRow('Shipments', sheet.shipmentCount),
                       SizedBox(height: 4),
                       _defListRow('Account', sheet.accountTitle),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            width: sheet.courierName != null &&
-                                   sheet.courierName.toString().length > 10
-                                 ? 113
-                                 : 98,
-                            child: Text('Courier', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                          ),
-                          const SizedBox(width: 26), 
-                          CourierLogoWidget(
-                            pngUrl: sheet.courierName,
-                            courierId: sheet.courierId,
-                            accountTitle: sheet.accountTitle,
-                            width: 78,
-                            height: 36,
-                            fit: BoxFit.contain,
-                          ),
-                        ],
+                      const SizedBox(height: 4),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: CourierLogoWidget(
+                          pngUrl: sheet.courierName,
+                          courierId: sheet.courierId,
+                          accountTitle: sheet.accountTitle,
+                          width: 78,
+                          height: 36,
+                          fit: BoxFit.contain,
+                        ),
                       ),
                       if (sheet.consignmentNo != null && sheet.consignmentNo!.isNotEmpty) ...[
                         SizedBox(height: 4),
@@ -2027,9 +2000,9 @@ class _LoadSheetFilterScreenState extends State<LoadSheetFilterScreen> {
                     margin: const EdgeInsets.only(bottom: 16),
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF5F5F7),
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: Colors.transparent, width: 1),
+                      border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.grey.withOpacity(0.08),
@@ -2228,11 +2201,6 @@ Widget _defListRow(String label, String value) {
   return Row(
     crossAxisAlignment: CrossAxisAlignment.center,
     children: [
-      SizedBox(
-        width: 100,
-        child: Text(label, style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-      ),
-      const SizedBox(width: 36),
       Expanded(
         child: Text(
           value.isEmpty ? '-' : value,

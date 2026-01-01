@@ -204,17 +204,23 @@ class CourierWiseSummary {
 }
 
 class CourierAvgDeliveryGraph {
-  final int avgDays;
+  final double avgDays;
 
   CourierAvgDeliveryGraph({
     required this.avgDays,
   });
 
   factory CourierAvgDeliveryGraph.fromJson(Map<String, dynamic> json) {
+    final raw = json['avg_days'];
+    double value;
+    if (raw is num) {
+      value = raw.toDouble();
+    } else {
+      value = double.tryParse(raw?.toString() ?? '') ?? 0.0;
+    }
+
     return CourierAvgDeliveryGraph(
-      avgDays: (json['avg_days'] is double) 
-          ? (json['avg_days'] as double).round()
-          : (json['avg_days'] as int?) ?? 0,
+      avgDays: value,
     );
   }
 }

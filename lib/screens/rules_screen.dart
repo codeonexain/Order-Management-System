@@ -14,7 +14,6 @@ import 'create_rule_screen.dart';
 import 'edit_rule_screen.dart';
 import '../widgets/courier_logo_widget.dart';
 import '../utils/custom_snackbar.dart';
-import 'create_order.dart';
 import 'order_list_screen.dart';
 import 'report.dart' as report;
 import 'package:flutter_svg/flutter_svg.dart';
@@ -526,21 +525,14 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
             ),
           ),
         ),
-        floatingActionButton: FloatingActionButton(
-          onPressed: () {
-            Get.to(() => CreateOrderScreen());
-          },
-          backgroundColor: const Color(0xFF0A253B),
-          elevation: 4,
-          shape: const CircleBorder(),
-          child: SvgPicture.asset(
-            'assets/Create Order.svg',
-            width: 28,
-            height: 28,
-            color: Colors.white,
-          ),
-        ),
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+        floatingActionButton: MediaQuery.of(context).viewInsets.bottom == 0
+            ? const LayoutFAB(
+                from: 'rules',
+                useNavigatorRemoveUntil: true,
+                horizontalOffset: 8.0,
+              )
+            : null,
         bottomNavigationBar: AppBottomBar(
           selectedIndex: 3,
           onOrderListTap: () => Get.to(() => OrderListScreen(from: 'rules')),
