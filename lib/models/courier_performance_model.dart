@@ -10,10 +10,22 @@ class CourierPerformanceModel {
   });
 
   factory CourierPerformanceModel.fromJson(Map<String, dynamic> json) {
+    final rawPayload = json['payload'];
+    Map<String, dynamic> payloadMap;
+
+    if (rawPayload is Map<String, dynamic>) {
+      payloadMap = rawPayload;
+    } else if (rawPayload is List) {
+      // Some responses return payload as a bare list of summaries
+      payloadMap = {'provincewise_summary': rawPayload};
+    } else {
+      payloadMap = {};
+    }
+
     return CourierPerformanceModel(
       status: json['status'] ?? 0,
       message: json['message'] ?? '',
-      payload: CourierPerformancePayload.fromJson(json['payload'] ?? {}),
+      payload: CourierPerformancePayload.fromJson(payloadMap),
     );
   }
 }
@@ -33,18 +45,27 @@ class CourierPerformancePayload {
 
   factory CourierPerformancePayload.fromJson(Map<String, dynamic> json) {
     return CourierPerformancePayload(
-      provincewiseSummary: (json['provincewise_summary'] as List?)
-          ?.map((e) => ProvinceWiseSummary.fromJson(e))
-          .toList() ?? [],
-      courierwiseSummary: (json['courierwise_summary'] as List?)
-          ?.map((e) => CourierWiseSummary.fromJson(e))
-          .toList() ?? [],
-      courierAvgdeliveryGraph: (json['courier_avgdelivery_graph'] as Map<String, dynamic>?)
-          ?.map((key, value) => MapEntry(key, CourierAvgDeliveryGraph.fromJson(value)))
-          ?? {},
-      courierRateGraph: (json['courier_rate_graph'] as Map<String, dynamic>?)
-          ?.map((key, value) => MapEntry(key, CourierRateGraph.fromJson(value)))
-          ?? {},
+      provincewiseSummary:
+          (json['provincewise_summary'] as List?)
+              ?.map((e) => ProvinceWiseSummary.fromJson(e))
+              .toList() ??
+          [],
+      courierwiseSummary:
+          (json['courierwise_summary'] as List?)
+              ?.map((e) => CourierWiseSummary.fromJson(e))
+              .toList() ??
+          [],
+      courierAvgdeliveryGraph:
+          (json['courier_avgdelivery_graph'] as Map<String, dynamic>?)?.map(
+            (key, value) =>
+                MapEntry(key, CourierAvgDeliveryGraph.fromJson(value)),
+          ) ??
+          {},
+      courierRateGraph:
+          (json['courier_rate_graph'] as Map<String, dynamic>?)?.map(
+            (key, value) => MapEntry(key, CourierRateGraph.fromJson(value)),
+          ) ??
+          {},
     );
   }
 }
@@ -206,9 +227,7 @@ class CourierWiseSummary {
 class CourierAvgDeliveryGraph {
   final double avgDays;
 
-  CourierAvgDeliveryGraph({
-    required this.avgDays,
-  });
+  CourierAvgDeliveryGraph({required this.avgDays});
 
   factory CourierAvgDeliveryGraph.fromJson(Map<String, dynamic> json) {
     final raw = json['avg_days'];
@@ -219,9 +238,7 @@ class CourierAvgDeliveryGraph {
       value = double.tryParse(raw?.toString() ?? '') ?? 0.0;
     }
 
-    return CourierAvgDeliveryGraph(
-      avgDays: value,
-    );
+    return CourierAvgDeliveryGraph(avgDays: value);
   }
 }
 
@@ -238,15 +255,15 @@ class CourierRateGraph {
 
   factory CourierRateGraph.fromJson(Map<String, dynamic> json) {
     return CourierRateGraph(
-      successRate: (json['success_rate'] is double) 
+      successRate: (json['success_rate'] is double)
           ? (json['success_rate'] as double).round()
           : (json['success_rate'] as int?) ?? 0,
-      failedRate: (json['failed_rate'] is double) 
+      failedRate: (json['failed_rate'] is double)
           ? (json['failed_rate'] as double).round()
           : (json['failed_rate'] as int?) ?? 0,
-      inprocessRate: (json['inprocess_rate'] is double) 
+      inprocessRate: (json['inprocess_rate'] is double)
           ? (json['inprocess_rate'] as double).round()
           : (json['inprocess_rate'] as int?) ?? 0,
     );
   }
-} 
+}

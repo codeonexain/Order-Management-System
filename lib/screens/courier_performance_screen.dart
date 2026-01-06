@@ -17,23 +17,22 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter/widgets.dart';
 import 'load_sheet_screen.dart';
 
-
-
-
 class CourierPerformanceScreen extends StatefulWidget {
   const CourierPerformanceScreen({Key? key}) : super(key: key);
 
   @override
-  State<CourierPerformanceScreen> createState() => _CourierPerformanceScreenState();
+  State<CourierPerformanceScreen> createState() =>
+      _CourierPerformanceScreenState();
 }
 
 class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
-  final CourierPerformanceController controller = Get.put(CourierPerformanceController());
+  final CourierPerformanceController controller = Get.put(
+    CourierPerformanceController(),
+  );
   bool _isRefreshing = false;
   String _errorMessage = '';
   Map<String, String?>? _activeFilters;
 
-  
   static Map<String, dynamic>? _lastParams;
   static CourierPerformanceModel? _cachedPerformanceData;
 
@@ -72,20 +71,18 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
   @override
   void initState() {
     super.initState();
-    _fetchPerformance();
   }
 
   Future<void> _fetchPerformance() async {
-    
     final params = {
       'courierId': _activeFilters?['courier_id'],
       'customerCourierId': _activeFilters?['customer_courier_id'],
     };
-    
-    if (_lastParams != null && _cachedPerformanceData != null &&
+
+    if (_lastParams != null &&
+        _cachedPerformanceData != null &&
         _lastParams!['courierId'] == params['courierId'] &&
         _lastParams!['customerCourierId'] == params['customerCourierId']) {
-      
       controller.performanceData.value = _cachedPerformanceData;
       controller.errorMessage.value = '';
       controller.isLoading.value = false;
@@ -99,7 +96,6 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
       _errorMessage = '';
     });
     try {
-      
       String? courierId;
       String? customerCourierId;
       if (_activeFilters != null) {
@@ -111,11 +107,10 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
         courierId: courierId,
         customerCourierId: customerCourierId,
       );
-      
-      
+
       _lastParams = params;
       _cachedPerformanceData = controller.performanceData.value;
-      
+
       setState(() {
         _errorMessage = controller.errorMessage.value;
       });
@@ -134,214 +129,278 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    SystemChrome.setEnabledSystemUIMode(SystemUiMode.manual, overlays: [SystemUiOverlay.top, SystemUiOverlay.bottom]);
+    SystemChrome.setEnabledSystemUIMode(
+      SystemUiMode.manual,
+      overlays: [SystemUiOverlay.top, SystemUiOverlay.bottom],
+    );
 
-        return ConnectivityWrapper(
-          showOfflineUI: true,
-          child: AnnotatedRegion<SystemUiOverlayStyle>(
-            value: const SystemUiOverlayStyle(
-              statusBarColor: Colors.white,
-              statusBarIconBrightness: Brightness.dark,
-              statusBarBrightness: Brightness.light,
-              systemNavigationBarColor: Colors.white,
-              systemNavigationBarIconBrightness: Brightness.dark,
-            ),
-            child: Scaffold(
+    return ConnectivityWrapper(
+      showOfflineUI: true,
+      child: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: const SystemUiOverlayStyle(
+          statusBarColor: Colors.white,
+          statusBarIconBrightness: Brightness.dark,
+          statusBarBrightness: Brightness.light,
+          systemNavigationBarColor: Colors.white,
+          systemNavigationBarIconBrightness: Brightness.dark,
+        ),
+        child: Scaffold(
+          backgroundColor: Colors.white,
+          extendBody: true,
+          appBar: AppBar(
             backgroundColor: Colors.white,
-            extendBody: true,
-            appBar: AppBar(
-              backgroundColor: Colors.white,
-             
-              foregroundColor: Colors.black,
-              surfaceTintColor: Colors.white,
-              elevation: 0,
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back_rounded, color: Colors.black, size: 22),
-                onPressed: () => Get.offAll(() => ReportsScreen()),
+
+            foregroundColor: Colors.black,
+            surfaceTintColor: Colors.white,
+            elevation: 0,
+            leading: IconButton(
+              icon: const Icon(
+                Icons.arrow_back_rounded,
+                color: Colors.black,
+                size: 22,
               ),
-              title: const Text(
-                'Courier Performance',
-                style: TextStyle(
-                  fontFamily: 'SF Pro Display',
-                  fontWeight: FontWeight.w600,
-                  fontSize: 20,
+              onPressed: () => Get.offAll(() => ReportsScreen()),
+            ),
+            title: const Text(
+              'Courier Performance',
+              style: TextStyle(
+                fontFamily: 'SF Pro Display',
+                fontWeight: FontWeight.w600,
+                fontSize: 20,
+                color: Colors.black,
+              ),
+            ),
+            centerTitle: false,
+            bottom: PreferredSize(
+              preferredSize: Size.fromHeight(1),
+              child: Container(height: 1, color: Colors.grey[300]),
+            ),
+            actions: [
+              IconButton(
+                icon: SvgPicture.asset(
+                  'assets/Filter.svg',
+                  width: 24,
+                  height: 24,
                   color: Colors.black,
                 ),
-              ),
-              centerTitle: false,
-              bottom: PreferredSize(
-                preferredSize: Size.fromHeight(1),
-                child: Container(
-                  height: 1,
-                  color: Colors.grey[300],
-                ),
-              ),
-              actions: [
-                IconButton(
-              icon: SvgPicture.asset('assets/Filter.svg', width: 24, height: 24, color: Colors.black),
-              onPressed: () async {
-                final result = await Navigator.push<Map<String, String?>>(
-                  context,
-                  MaterialPageRoute(
-                    fullscreenDialog: true,
-                    builder: (context) => LoadSheetFilterScreen(
-                      initialCourier: _activeFilters == null ? null : Map<String, String?>.from(_activeFilters!),
-                      onApply: (courier) {
-                        setState(() {
-                          _activeFilters = courier;
-                        });
-                        _fetchPerformance();
-                      },
-                      onReset: () {
-                        setState(() {
-                          _activeFilters = null;
-                        });
-                        _fetchPerformance();
-                        customSnackBar('Success', 'Filters cleared');
-                      },
+                onPressed: () async {
+                  final result = await Navigator.push<Map<String, String?>>(
+                    context,
+                    MaterialPageRoute(
+                      fullscreenDialog: true,
+                      builder: (context) => LoadSheetFilterScreen(
+                        initialCourier: _activeFilters == null
+                            ? null
+                            : Map<String, String?>.from(_activeFilters!),
+                        onApply: (courier) {
+                          setState(() {
+                            _activeFilters = courier;
+                          });
+                          _fetchPerformance();
+                        },
+                        onReset: () {
+                          setState(() {
+                            _activeFilters = null;
+                          });
+                          _fetchPerformance();
+                          customSnackBar('Success', 'Filters cleared');
+                        },
+                      ),
                     ),
-                  ),
-                );
-                if (result != null) {
-                  setState(() {
-                    _activeFilters = result;
-                  });
-                  await _fetchPerformance();
-                }
-              },
-            ),
-            IconButton(
-              icon: SvgPicture.asset('assets/Calender.svg', width: 24, height: 24),
-                  onPressed: () async {
-                    final picked = await showModalBottomSheet<DateTimeRange>(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (context) {
-                        final media = MediaQuery.of(context);
-                        return SafeArea(
-                          top: false,
-                          child: Container(
-                            width: media.size.width,
-                            height: media.size.height * 0.6,
-                            padding: EdgeInsets.only(
-                              bottom: media.viewPadding.bottom > 0
-                                  ? media.viewPadding.bottom
-                                  : 16,
-                            ),
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
-                              borderRadius:
-                                  BorderRadius.vertical(top: Radius.circular(20)),
-                            ),
-                            child: CustomDateSelector(
-                              initialStartDate:
-                                  DateTime.parse(controller.selectedStartDate.value),
-                              initialEndDate:
-                                  DateTime.parse(controller.selectedEndDate.value),
+                  );
+                  if (result != null) {
+                    setState(() {
+                      _activeFilters = result;
+                    });
+                    await _fetchPerformance();
+                  }
+                },
+              ),
+              IconButton(
+                icon: SvgPicture.asset(
+                  'assets/Calender.svg',
+                  width: 24,
+                  height: 24,
+                ),
+                onPressed: () async {
+                  final picked = await showModalBottomSheet<DateTimeRange>(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) {
+                      final media = MediaQuery.of(context);
+                      return SafeArea(
+                        top: false,
+                        child: Container(
+                          width: media.size.width,
+                          height: media.size.height * 0.6,
+                          padding: EdgeInsets.only(
+                            bottom: media.viewPadding.bottom > 0
+                                ? media.viewPadding.bottom
+                                : 16,
+                          ),
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.vertical(
+                              top: Radius.circular(20),
                             ),
                           ),
-                        );
-                      },
-                    );
-                    if (picked != null) {
-                      final start = '${picked.start.year}-${picked.start.month.toString().padLeft(2, '0')}-${picked.start.day.toString().padLeft(2, '0')}';
-                      final end = '${picked.end.year}-${picked.end.month.toString().padLeft(2, '0')}-${picked.end.day.toString().padLeft(2, '0')}';
-                      controller.updateDateRange(start, end);
-                  await _fetchPerformance();
-                    }
-                  },
-                ),
-              ],
-            ),
-        body: Obx(() => controller.isLoading.value && !_isRefreshing
-            ? const Center(child: CircularProgressIndicator(color: Color(0xFF007AFF)))
-            : _isRefreshing
-                ? const Center(child: CircularProgressIndicator(color: Color(0xFF007AFF)))
-                : _errorMessage.isNotEmpty
-                    ? const Center(child: Text('No performance data found.'))
-                    : SingleChildScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        padding: const EdgeInsets.all(11),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                            
-                            if (_activeFilters != null && (_activeFilters!['courier_name']?.toString().isNotEmpty ?? false)) ...[
-                              const SizedBox(height: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: Colors.blue.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(8),
-                                  border: Border.all(color: Colors.blue.withOpacity(0.3)),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.filter_list_rounded, size: 16, color: Colors.blue[700]),
-                                    const SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        'Courier: ${_activeFilters!['courier_name']}',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.blue[700],
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                      ),
-                                    ),
-                                    GestureDetector(
-                                      onTap: () {
-                                        setState(() {
-                                          _activeFilters = null;
-                                        });
-                                        _fetchPerformance();
-                                        customSnackBar('Success', 'Filters cleared');
-                                      },
-                                      child: Icon(Icons.clear_rounded, size: 16, color: Colors.blue[700]),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 2, top: 2),
-                        child: Text(
-                          _getDateRangeFormatted(controller),
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w400,
-                            color: Colors.grey,
+                          child: CustomDateSelector(
+                            initialStartDate: DateTime.parse(
+                              controller.selectedStartDate.value,
+                            ),
+                            initialEndDate: DateTime.parse(
+                              controller.selectedEndDate.value,
+                            ),
                           ),
                         ),
-                      ),
-                      _buildTopKpiCards(controller),
-                      _buildSuccessRateByCourierChart(controller),
-                      _buildAvgDeliveryTimeByCourierChart(controller),
-                      _buildInProcessRateByCourierChart(controller),
-                                                                    _buildSummaryCards(controller),
-                       const SizedBox(height: 20),
-                       _buildCourierWiseTable(controller),
-                       const SizedBox(height: 20),
-                       _buildProvinceWiseTable(controller),
-                       const SizedBox(height: 20),
-                       _buildCodAmountSummary(controller),
-                       _buildOverallTotalsCard(controller),
-                      const SizedBox(height: 170), 
-                    ],
-                  ),
-                      )),
-            bottomNavigationBar: AppBottomBar(
-              selectedIndex: 2,
-              onOrderListTap: () => Get.to(() => OrderListScreen(from: 'courier_performance')),
-            ),
-            floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-            floatingActionButton: const LayoutFAB(
-              from: 'courier_performance',
-              horizontalOffset: 8.0,
-            ),
+                      );
+                    },
+                  );
+                  if (picked != null) {
+                    final start =
+                        '${picked.start.year}-${picked.start.month.toString().padLeft(2, '0')}-${picked.start.day.toString().padLeft(2, '0')}';
+                    final end =
+                        '${picked.end.year}-${picked.end.month.toString().padLeft(2, '0')}-${picked.end.day.toString().padLeft(2, '0')}';
+                    controller.updateDateRange(start, end);
+                    await _fetchPerformance();
+                  }
+                },
+              ),
+            ],
+          ),
+          body: Obx(
+            () {
+              final bool hasData = controller.courierwiseSummary.isNotEmpty;
+
+              if (controller.isLoading.value && !_isRefreshing) {
+                return const Center(
+                  child: CircularProgressIndicator(color: Color(0xFF007AFF)),
+                );
+              }
+
+              if (_isRefreshing) {
+                return const Center(
+                  child: CircularProgressIndicator(color: Color(0xFF007AFF)),
+                );
+              }
+
+              if (_errorMessage.isNotEmpty) {
+                return const Center(child: Text('No performance data found.'));
+              }
+
+              if (!hasData) {
+                return const Center(
+                  child: Text('No data available in courier performance'),
+                );
+              }
+
+              return SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(11),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (_activeFilters != null &&
+                            (_activeFilters!['courier_name']
+                                    ?.toString()
+                                    .isNotEmpty ??
+                                false)) ...[
+                          const SizedBox(height: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.blue.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: Colors.blue.withOpacity(0.3),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.filter_list_rounded,
+                                  size: 16,
+                                  color: Colors.blue[700],
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    'Courier: ${_activeFilters!['courier_name']}',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.blue[700],
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ),
+                                GestureDetector(
+                                  onTap: () {
+                                    setState(() {
+                                      _activeFilters = null;
+                                    });
+                                    _fetchPerformance();
+                                    customSnackBar(
+                                      'Success',
+                                      'Filters cleared',
+                                    );
+                                  },
+                                  child: Icon(
+                                    Icons.clear_rounded,
+                                    size: 16,
+                                    color: Colors.blue[700],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 2, top: 2),
+                          child: Text(
+                            _getDateRangeFormatted(controller),
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w400,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ),
+                        _buildTopKpiCards(controller),
+                        _buildSuccessRateByCourierChart(controller),
+                        _buildAvgDeliveryTimeByCourierChart(controller),
+                        _buildInProcessRateByCourierChart(controller),
+                        const SizedBox(height: 20),
+                        _buildCourierWiseTable(controller),
+                        _buildCourierPerformanceSummary(controller),
+                        const SizedBox(height: 20),
+                        _buildProvinceWiseTable(controller),
+                        _buildRegionalPerformanceSummary(controller),
+                        const SizedBox(height: 20),
+                        _buildCodAmountSummary(controller),
+                        _buildCodAmountSummaryTotals(controller),
+                        const SizedBox(height: 170),
+                      ],
+                    ),
+                  );
+            },
+          ),
+          bottomNavigationBar: AppBottomBar(
+            selectedIndex: 2,
+            onOrderListTap: () =>
+                Get.to(() => OrderListScreen(from: 'courier_performance')),
+          ),
+          floatingActionButtonLocation:
+              FloatingActionButtonLocation.centerDocked,
+          floatingActionButton: const LayoutFAB(
+            from: 'courier_performance',
+            horizontalOffset: 8.0,
           ),
         ),
+      ),
     );
   }
 
@@ -353,6 +412,7 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
       }
       return d;
     }
+
     return '${format(controller.selectedStartDate.value)} to ${format(controller.selectedEndDate.value)}';
   }
 
@@ -383,7 +443,9 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                   onTap: () async {
                     final date = await showDatePicker(
                       context: Get.context!,
-                      initialDate: DateTime.parse(controller.selectedStartDate.value),
+                      initialDate: DateTime.parse(
+                        controller.selectedStartDate.value,
+                      ),
                       firstDate: DateTime(2020),
                       lastDate: DateTime.now(),
                       builder: (context, child) {
@@ -393,8 +455,12 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                       },
                     );
                     if (date != null) {
-                      final formattedDate = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-                      controller.updateDateRange(formattedDate, controller.selectedEndDate.value);
+                      final formattedDate =
+                          '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+                      controller.updateDateRange(
+                        formattedDate,
+                        controller.selectedEndDate.value,
+                      );
                     }
                   },
                   child: Container(
@@ -432,7 +498,9 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                   onTap: () async {
                     final date = await showDatePicker(
                       context: Get.context!,
-                      initialDate: DateTime.parse(controller.selectedEndDate.value),
+                      initialDate: DateTime.parse(
+                        controller.selectedEndDate.value,
+                      ),
                       firstDate: DateTime(2020),
                       lastDate: DateTime.now(),
                       builder: (context, child) {
@@ -442,8 +510,12 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                       },
                     );
                     if (date != null) {
-                      final formattedDate = '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-                      controller.updateDateRange(controller.selectedStartDate.value, formattedDate);
+                      final formattedDate =
+                          '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+                      controller.updateDateRange(
+                        controller.selectedStartDate.value,
+                        formattedDate,
+                      );
                     }
                   },
                   child: Container(
@@ -482,53 +554,45 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
     );
   }
 
-  Widget _buildSummaryCards(CourierPerformanceController controller) {
+  Widget _buildCourierPerformanceSummary(CourierPerformanceController controller) {
     final summary = controller.courierwiseSummary;
     if (summary.isEmpty) return const SizedBox.shrink();
 
     int totalBooked = 0;
+    int totalArrived = 0;
+    int totalInProcess = 0;
+    int totalFailedAttempt = 0;
     int totalDelivered = 0;
-    int totalFailed = 0;
-    double totalAmount = 0;
+    int totalReturn = 0;
 
     for (var item in summary) {
       totalBooked += int.tryParse(item.bookedOrders) ?? 0;
+      totalArrived += int.tryParse(item.arrivedOrders) ?? 0;
+      totalInProcess += int.tryParse(item.inprocessOrders) ?? 0;
+      totalFailedAttempt += int.tryParse(item.failedOrders) ?? 0;
       totalDelivered += int.tryParse(item.deliveredOrders) ?? 0;
-      totalFailed += int.tryParse(item.failedOrders) ?? 0;
-      totalAmount += double.tryParse(item.bookedAmount.replaceAll(',', '')) ?? 0;
+      totalReturn += int.tryParse(item.returnedOrders) ?? 0;
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Summary',
-          style: GoogleFonts.inter(
-            fontWeight: FontWeight.w600,
-            fontSize: 18,
-            color: Colors.black,
-          ),
-        ),
-        const SizedBox(height: 6),
-        Container(
-          width: double.infinity,
-          margin: const EdgeInsets.only(top: 6, bottom: 6),
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
-                     decoration: BoxDecoration(
-             color: const Color(0xFFE6F1FF),
-             borderRadius: BorderRadius.circular(12),
-           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              _SummaryColumn(label: 'Total Orders', value: totalBooked.toString()),
-              _SummaryColumn(label: 'Delivered', value: totalDelivered.toString()),
-              _SummaryColumn(label: 'Failed', value: totalFailed.toString()),
-              _SummaryColumn(label: 'Amount', value: 'Rs. ${totalAmount.toStringAsFixed(2)}'),
-            ],
-          ),
-        ),
-      ],
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE6F1FF),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSummaryRow('Total Booked', totalBooked.toString()),
+          _buildSummaryRow('Total Arrived', totalArrived.toString()),
+          _buildSummaryRow('Total In-Process', totalInProcess.toString()),
+          _buildSummaryRow('Total Failed Attempt', totalFailedAttempt.toString()),
+          _buildSummaryRow('Total Delivered', totalDelivered.toString()),
+          _buildSummaryRow('Total Return', totalReturn.toString()),
+        ],
+      ),
     );
   }
 
@@ -569,7 +633,8 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
 
     double avgDeliveryDays;
     if (overallAvgDaysStr != null && overallAvgDaysStr.isNotEmpty) {
-      avgDeliveryDays = double.tryParse(overallAvgDaysStr.replaceAll(',', '')) ?? 0.0;
+      avgDeliveryDays =
+          double.tryParse(overallAvgDaysStr.replaceAll(',', '')) ?? 0.0;
     } else {
       // Fallback: compute weighted average from courier-wise data
       avgDeliveryDays = totalDelivered > 0
@@ -579,8 +644,8 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
 
     final String avgDaysDisplay =
         (overallAvgDaysStr != null && overallAvgDaysStr.isNotEmpty)
-            ? overallAvgDaysStr
-            : avgDeliveryDays.toStringAsFixed(2);
+        ? overallAvgDaysStr
+        : avgDeliveryDays.toStringAsFixed(2);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -615,7 +680,9 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
     );
   }
 
-  Widget _buildSuccessRateByCourierChart(CourierPerformanceController controller) {
+  Widget _buildSuccessRateByCourierChart(
+    CourierPerformanceController controller,
+  ) {
     final summary = controller.courierwiseSummary;
     if (summary.isEmpty) return const SizedBox.shrink();
 
@@ -652,7 +719,7 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
       margin: const EdgeInsets.only(top: 10, bottom: 10),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFFF5F5F7),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -717,10 +784,7 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                   quarterTurns: 3,
                   child: const Text(
                     'Percentage',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Colors.black54,
-                    ),
+                    style: TextStyle(fontSize: 10, color: Colors.black54),
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -743,8 +807,14 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                         show: true,
                         border: const Border(
                           left: BorderSide(color: Color(0xFFE5E5EA), width: 1),
-                          bottom: BorderSide(color: Color(0xFFE5E5EA), width: 1),
-                          right: BorderSide(color: Colors.transparent, width: 0),
+                          bottom: BorderSide(
+                            color: Color(0xFFE5E5EA),
+                            width: 1,
+                          ),
+                          right: BorderSide(
+                            color: Colors.transparent,
+                            width: 0,
+                          ),
                           top: BorderSide(color: Colors.transparent, width: 0),
                         ),
                       ),
@@ -810,7 +880,9 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
     );
   }
 
-  Widget _buildAvgDeliveryTimeByCourierChart(CourierPerformanceController controller) {
+  Widget _buildAvgDeliveryTimeByCourierChart(
+    CourierPerformanceController controller,
+  ) {
     final avgGraph = controller.avgDeliveryGraph;
     if (avgGraph.isEmpty) return const SizedBox.shrink();
 
@@ -850,7 +922,7 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
       margin: const EdgeInsets.only(top: 10, bottom: 10),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFFF5F5F7),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -894,10 +966,7 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                   quarterTurns: 3,
                   child: const Text(
                     'Days',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Colors.black54,
-                    ),
+                    style: TextStyle(fontSize: 10, color: Colors.black54),
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -920,8 +989,14 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                         show: true,
                         border: const Border(
                           left: BorderSide(color: Color(0xFFE5E5EA), width: 1),
-                          bottom: BorderSide(color: Color(0xFFE5E5EA), width: 1),
-                          right: BorderSide(color: Colors.transparent, width: 0),
+                          bottom: BorderSide(
+                            color: Color(0xFFE5E5EA),
+                            width: 1,
+                          ),
+                          right: BorderSide(
+                            color: Colors.transparent,
+                            width: 0,
+                          ),
                           top: BorderSide(color: Colors.transparent, width: 0),
                         ),
                       ),
@@ -988,7 +1063,9 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
     );
   }
 
-  Widget _buildInProcessRateByCourierChart(CourierPerformanceController controller) {
+  Widget _buildInProcessRateByCourierChart(
+    CourierPerformanceController controller,
+  ) {
     final rateGraph = controller.rateGraph;
     if (rateGraph.isEmpty) return const SizedBox.shrink();
 
@@ -1019,7 +1096,7 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
       margin: const EdgeInsets.only(top: 10, bottom: 10),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFFF5F5F7),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -1063,10 +1140,7 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                   quarterTurns: 3,
                   child: const Text(
                     'Percentage',
-                    style: TextStyle(
-                      fontSize: 10,
-                      color: Colors.black54,
-                    ),
+                    style: TextStyle(fontSize: 10, color: Colors.black54),
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -1089,8 +1163,14 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                         show: true,
                         border: const Border(
                           left: BorderSide(color: Color(0xFFE5E5EA), width: 1),
-                          bottom: BorderSide(color: Color(0xFFE5E5EA), width: 1),
-                          right: BorderSide(color: Colors.transparent, width: 0),
+                          bottom: BorderSide(
+                            color: Color(0xFFE5E5EA),
+                            width: 1,
+                          ),
+                          right: BorderSide(
+                            color: Colors.transparent,
+                            width: 0,
+                          ),
                           top: BorderSide(color: Colors.transparent, width: 0),
                         ),
                       ),
@@ -1173,174 +1253,91 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey[300]!),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-                         child: DataTable(
-               columnSpacing: 16,
-               headingRowColor: MaterialStateProperty.all(const Color(0xFFE6F1FF)),
-               columns: const [
-                 DataColumn(label: Text('COURIER')),
-                 DataColumn(label: Text('BOOKED')),
-                 DataColumn(label: Text('ARRIVED')),
-                 DataColumn(label: Text('INPROCESS')),
-                 DataColumn(label: Text('FAILED ATTEMPT')),
-                 DataColumn(label: Text('DELIVERED')),
-                 DataColumn(label: Text('RETURN')),
-               ],
-              rows: summary.map((item) {
-                return DataRow(
-                  cells: [
-                    DataCell(
-                      _buildCourierIcon(item.courierName),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: summary
+                .map(
+                  (item) => Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: SizedBox(
+                      width: 260,
+                      child: _buildCodSummaryCard(item),
                     ),
-                    DataCell(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            item.bookedOrders,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                          ),
-                          Text(
-                            '(${_formatToTwoDecimals(item.bookedAmount)})',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    DataCell(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            item.arrivedOrders,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                          ),
-                          Text(
-                            '(${_formatToTwoDecimals(item.arrivedAmount ?? '0.00')})',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    DataCell(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            item.inprocessOrders,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                          ),
-                          Text(
-                            '(${_formatToTwoDecimals(item.inprocessAmount ?? '0.00')})',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    DataCell(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            item.failedOrders,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                          ),
-                          Text(
-                            '(${_formatToTwoDecimals(item.failedAmount ?? '0.00')})',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    DataCell(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            item.deliveredOrders,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                          ),
-                          Text(
-                            '(${_formatToTwoDecimals(item.deliveredAmount ?? '0.00')})',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    DataCell(
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            item.returnedOrders,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              fontSize: 14,
-                            ),
-                          ),
-                          Text(
-                            '(${_formatToTwoDecimals(item.returnedAmount ?? '0.00')})',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                );
-              }).toList(),
-            ),
+                  ),
+                )
+                .toList(),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildOverallTotalsCard(CourierPerformanceController controller) {
+  Widget _buildCodSummaryCard(CourierWiseSummary item) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF5F5F7),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE5E5EA)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Courier: ${item.courierName}',
+            style: const TextStyle(
+              fontFamily: 'SF Pro Display',
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              color: Colors.black,
+            ),
+          ),
+          const SizedBox(height: 8),
+          _CourierStatRow(
+            label: 'Booked',
+            value:
+                '${item.bookedOrders} (${_formatToTwoDecimals(item.bookedAmount)})',
+          ),
+          _CourierStatRow(
+            label: 'Arrived',
+            value:
+                '${item.arrivedOrders} (${_formatToTwoDecimals(item.arrivedAmount ?? '0.00')})',
+          ),
+          _CourierStatRow(
+            label: 'In-Process',
+            value:
+                '${item.inprocessOrders} (${_formatToTwoDecimals(item.inprocessAmount ?? '0.00')})',
+          ),
+          _CourierStatRow(
+            label: 'Failed Attempt',
+            value:
+                '${item.failedOrders} (${_formatToTwoDecimals(item.failedAmount ?? '0.00')})',
+          ),
+          _CourierStatRow(
+            label: 'Delivered',
+            value:
+                '${item.deliveredOrders} (${_formatToTwoDecimals(item.deliveredAmount ?? '0.00')})',
+          ),
+          _CourierStatRow(
+            label: 'Return',
+            value:
+                '${item.returnedOrders} (${_formatToTwoDecimals(item.returnedAmount ?? '0.00')})',
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCodAmountSummaryTotals(CourierPerformanceController controller) {
     final summary = controller.courierwiseSummary;
     if (summary.isEmpty) return const SizedBox.shrink();
 
@@ -1366,12 +1363,21 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
       totalDeliveredOrders += int.tryParse(item.deliveredOrders) ?? 0;
       totalReturnedOrders += int.tryParse(item.returnedOrders) ?? 0;
 
-      totalBookedAmount += double.tryParse(item.bookedAmount.replaceAll(',', '')) ?? 0;
-      totalArrivedAmount += double.tryParse((item.arrivedAmount ?? '0').replaceAll(',', '')) ?? 0;
-      totalInprocessAmount += double.tryParse((item.inprocessAmount ?? '0').replaceAll(',', '')) ?? 0;
-      totalFailedAmount += double.tryParse((item.failedAmount ?? '0').replaceAll(',', '')) ?? 0;
-      totalDeliveredAmount += double.tryParse((item.deliveredAmount ?? '0').replaceAll(',', '')) ?? 0;
-      totalReturnedAmount += double.tryParse((item.returnedAmount ?? '0').replaceAll(',', '')) ?? 0;
+      totalBookedAmount +=
+          double.tryParse(item.bookedAmount.replaceAll(',', '')) ?? 0;
+      totalArrivedAmount +=
+          double.tryParse((item.arrivedAmount ?? '0').replaceAll(',', '')) ?? 0;
+      totalInprocessAmount +=
+          double.tryParse((item.inprocessAmount ?? '0').replaceAll(',', '')) ??
+          0;
+      totalFailedAmount +=
+          double.tryParse((item.failedAmount ?? '0').replaceAll(',', '')) ?? 0;
+      totalDeliveredAmount +=
+          double.tryParse((item.deliveredAmount ?? '0').replaceAll(',', '')) ??
+          0;
+      totalReturnedAmount +=
+          double.tryParse((item.returnedAmount ?? '0').replaceAll(',', '')) ??
+          0;
     }
 
     Widget buildRow(String label, int count, double amount) {
@@ -1390,7 +1396,7 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
               ),
             ),
             Text(
-              '${count.toString()} (${_formatAmountWithCommas(amount)})',
+              '${count.toString()}',
               style: const TextStyle(
                 fontFamily: 'SF Pro Display',
                 fontWeight: FontWeight.w600,
@@ -1406,8 +1412,8 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
 
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
         color: const Color(0xFFE6F1FF),
         borderRadius: BorderRadius.circular(12),
@@ -1417,10 +1423,52 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
         children: [
           buildRow('Total Booked', totalBookedOrders, totalBookedAmount),
           buildRow('Total Arrived', totalArrivedOrders, totalArrivedAmount),
-          buildRow('Total Inprocess', totalInprocessOrders, totalInprocessAmount),
-          buildRow('Total Failed Attempt', totalFailedOrders, totalFailedAmount),
-          buildRow('Total Delivered', totalDeliveredOrders, totalDeliveredAmount),
+          buildRow(
+            'Total In-Process',
+            totalInprocessOrders,
+            totalInprocessAmount,
+          ),
+          buildRow(
+            'Total Failed Attempt',
+            totalFailedOrders,
+            totalFailedAmount,
+          ),
+          buildRow(
+            'Total Delivered',
+            totalDeliveredOrders,
+            totalDeliveredAmount,
+          ),
           buildRow('Total Return', totalReturnedOrders, totalReturnedAmount),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSummaryRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontFamily: 'SF Pro Display',
+              fontWeight: FontWeight.w500,
+              fontSize: 13,
+              color: Colors.black,
+            ),
+          ),
+          Text(
+            value,
+            style: const TextStyle(
+              fontFamily: 'SF Pro Display',
+              fontWeight: FontWeight.w600,
+              fontSize: 13,
+              color: Colors.black,
+            ),
+            textAlign: TextAlign.right,
+          ),
         ],
       ),
     );
@@ -1442,66 +1490,20 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey[300]!),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-                         child: DataTable(
-               columnSpacing: 20,
-               headingRowColor: MaterialStateProperty.all(const Color(0xFFE6F1FF)),
-               columns: const [
-                 DataColumn(label: Text('Courier')),
-                 DataColumn(label: Text('Booked')),
-                 DataColumn(label: Text('Arrived')),
-                 DataColumn(label: Text('Delivered')),
-                 DataColumn(label: Text('Failed')),
-                 DataColumn(label: Text('In Process')),
-                 DataColumn(label: Text('Returned')),
-                 DataColumn(label: Text('Success %')),
-                 DataColumn(label: Text('Failed %')),
-                 DataColumn(label: Text('In Process %')),
-                 DataColumn(label: Text('Avg Days')),
-               ],
-              rows: summary.map((item) {
-                return DataRow(
-                  cells: [
-                    DataCell(
-                      _buildCourierIcon(item.courierName),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: summary
+                .map(
+                  (item) => Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: SizedBox(
+                      width: 260,
+                      child: _CourierPerformanceCard(item: item),
                     ),
-                    DataCell(Text(item.bookedOrders)),
-                    DataCell(Text(item.arrivedOrders)),
-                    DataCell(Text(item.deliveredOrders)),
-                    DataCell(Text(item.failedOrders)),
-                    DataCell(Text(item.inprocessOrders)),
-                    DataCell(Text(item.returnedOrders)),
-                    DataCell(
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: (double.tryParse(item.successRate) ?? 0) >= 80 ? Colors.green[100] : 
-                                 (double.tryParse(item.successRate) ?? 0) >= 60 ? Colors.orange[100] : Colors.red[100],
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          '${item.successRate}%',
-                          style: TextStyle(
-                            color: (double.tryParse(item.successRate) ?? 0) >= 80 ? Colors.green[700] : 
-                                   (double.tryParse(item.successRate) ?? 0) >= 60 ? Colors.orange[700] : Colors.red[700],
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ),
-                    DataCell(Text('${item.failedRate}%')),
-                    DataCell(Text('${item.inprocessRate}%')),
-                    DataCell(Text('${item.avgDeliveryDays} days')),
-                  ],
-                );
-              }).toList(),
-            ),
+                  ),
+                )
+                .toList(),
           ),
         ),
       ],
@@ -1535,34 +1537,43 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
             children: avgDeliveryGraph.entries.map((entry) {
               final courierName = entry.key;
               final avgDays = entry.value.avgDays;
-              
-                             return Padding(
-                 padding: const EdgeInsets.symmetric(vertical: 4),
-                 child: Row(
-                   children: [
-                     _buildCourierIconLarge(courierName),
-                     const SizedBox(width: 12),
-                     Expanded(
-                       child: Container(
-                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                         decoration: BoxDecoration(
-                           color: avgDays <= 2 ? Colors.green[100] : 
-                                  avgDays <= 4 ? Colors.orange[100] : Colors.red[100],
-                           borderRadius: BorderRadius.circular(16),
-                         ),
-                         child: Text(
-                           '$avgDays days',
-                           style: TextStyle(
-                             color: avgDays <= 2 ? Colors.green[700] : 
-                                    avgDays <= 4 ? Colors.orange[700] : Colors.red[700],
-                             fontWeight: FontWeight.w600,
-                           ),
-                         ),
-                       ),
-                     ),
-                   ],
-                 ),
-               );
+
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  children: [
+                    _buildCourierIconLarge(courierName),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: avgDays <= 2
+                              ? Colors.green[100]
+                              : avgDays <= 4
+                              ? Colors.orange[100]
+                              : Colors.red[100],
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Text(
+                          '$avgDays days',
+                          style: TextStyle(
+                            color: avgDays <= 2
+                                ? Colors.green[700]
+                                : avgDays <= 4
+                                ? Colors.orange[700]
+                                : Colors.red[700],
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
             }).toList(),
           ),
         ),
@@ -1597,30 +1608,38 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
             children: rateGraph.entries.map((entry) {
               final courierName = entry.key;
               final rates = entry.value;
-              
+
               return Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        _buildCourierIconLarge(courierName),
-                      ],
-                    ),
+                    Row(children: [_buildCourierIconLarge(courierName)]),
                     const SizedBox(height: 8),
                     Row(
                       children: [
                         Expanded(
-                          child: _buildProgressBar('Success', rates.successRate, Colors.green),
+                          child: _buildProgressBar(
+                            'Success',
+                            rates.successRate,
+                            Colors.green,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: _buildProgressBar('Failed', rates.failedRate, Colors.red),
+                          child: _buildProgressBar(
+                            'Failed',
+                            rates.failedRate,
+                            Colors.red,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
-                          child: _buildProgressBar('In Process', rates.inprocessRate, Colors.orange),
+                          child: _buildProgressBar(
+                            'In Process',
+                            rates.inprocessRate,
+                            Colors.orange,
+                          ),
                         ),
                       ],
                     ),
@@ -1638,13 +1657,7 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey[600],
-          ),
-        ),
+        Text(label, style: TextStyle(fontSize: 12, color: Colors.grey[600])),
         const SizedBox(height: 4),
         Container(
           height: 8,
@@ -1692,79 +1705,73 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        Container(
-          decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey[300]!),
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-                         child: DataTable(
-               columnSpacing: 16,
-               headingRowColor: MaterialStateProperty.all(const Color(0xFFE6F1FF)),
-               columns: const [
-                 DataColumn(label: Text('Courier')),
-                 DataColumn(label: Text('Province')),
-                 DataColumn(label: Text('Booked')),
-                 DataColumn(label: Text('Arrived')),
-                 DataColumn(label: Text('Delivered')),
-                 DataColumn(label: Text('Failed')),
-                 DataColumn(label: Text('In Process')),
-                 DataColumn(label: Text('Returned')),
-                 DataColumn(label: Text('Success %')),
-                 DataColumn(label: Text('Failed %')),
-                 DataColumn(label: Text('In Process %')),
-                 DataColumn(label: Text('Avg Days')),
-               ],
-              rows: summary.map((item) {
-                return DataRow(
-                  cells: [
-                    DataCell(
-                      _buildCourierIcon(item.courierName),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: summary
+                .map(
+                  (item) => Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: SizedBox(
+                      width: 260,
+                      child: _ProvincePerformanceCard(item: item),
                     ),
-                    DataCell(Text(item.provinceName)),
-                    DataCell(Text(item.bookedOrders)),
-                    DataCell(Text(item.arrivedOrders)),
-                    DataCell(Text(item.deliveredOrders)),
-                    DataCell(Text(item.failedOrders)),
-                    DataCell(Text(item.inprocessOrders)),
-                    DataCell(Text(item.returnedOrders)),
-                    DataCell(
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: (double.tryParse(item.successRate ?? '0') ?? 0) >= 80 ? Colors.green[100] : 
-                                 (double.tryParse(item.successRate ?? '0') ?? 0) >= 60 ? Colors.orange[100] : Colors.red[100],
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          item.successRate ?? '0%',
-                          style: TextStyle(
-                            color: (double.tryParse(item.successRate ?? '0') ?? 0) >= 80 ? Colors.green[700] : 
-                                   (double.tryParse(item.successRate ?? '0') ?? 0) >= 60 ? Colors.orange[700] : Colors.red[700],
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ),
-                    DataCell(Text(item.failedRate ?? '0%')),
-                    DataCell(Text(item.inprocessRate ?? '0%')),
-                    DataCell(Text(item.avgDeliveryDays ?? '0 days')),
-                  ],
-                );
-              }).toList(),
-            ),
+                  ),
+                )
+                .toList(),
           ),
         ),
       ],
     );
   }
 
+  Widget _buildRegionalPerformanceSummary(CourierPerformanceController controller) {
+    final summary = controller.provincewiseSummary;
+    if (summary.isEmpty) return const SizedBox.shrink();
+
+    int totalBooked = 0;
+    int totalArrived = 0;
+    int totalInProcess = 0;
+    int totalFailedAttempt = 0;
+    int totalDelivered = 0;
+    int totalReturn = 0;
+
+    for (var item in summary) {
+      totalBooked += int.tryParse(item.bookedOrders) ?? 0;
+      totalArrived += int.tryParse(item.arrivedOrders) ?? 0;
+      totalInProcess += int.tryParse(item.inprocessOrders) ?? 0;
+      totalFailedAttempt += int.tryParse(item.failedOrders) ?? 0;
+      totalDelivered += int.tryParse(item.deliveredOrders) ?? 0;
+      totalReturn += int.tryParse(item.returnedOrders) ?? 0;
+    }
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE6F1FF),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildSummaryRow('Total Booked', totalBooked.toString()),
+          _buildSummaryRow('Total Arrived', totalArrived.toString()),
+          _buildSummaryRow('Total In-Process', totalInProcess.toString()),
+          _buildSummaryRow('Total Failed Attempt', totalFailedAttempt.toString()),
+          _buildSummaryRow('Total Delivered', totalDelivered.toString()),
+          _buildSummaryRow('Total Return', totalReturn.toString()),
+        ],
+      ),
+    );
+  }
+
   Widget _buildCourierIcon(String courierName) {
     return CourierLogoWidget(
       pngUrl: courierName,
-      courierId: null, 
-      accountTitle: null, 
+      courierId: null,
+      accountTitle: null,
       width: 48,
       height: 48,
       fit: BoxFit.contain,
@@ -1774,15 +1781,14 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
   Widget _buildCourierIconLarge(String courierName) {
     return CourierLogoWidget(
       pngUrl: courierName,
-      courierId: null, 
-      accountTitle: null, 
+      courierId: null,
+      accountTitle: null,
       width: 64,
       height: 64,
       fit: BoxFit.contain,
     );
   }
 
-  
   static void clearAllCourierPerformanceCaches() {
     _CourierPerformanceScreenState._lastParams = null;
     _CourierPerformanceScreenState._cachedPerformanceData = null;
@@ -1799,25 +1805,217 @@ class _SummaryColumn extends StatelessWidget {
     return Column(
       children: [
         Text(
-          value, 
+          value,
           style: const TextStyle(
-            fontFamily: 'SF Pro Display', 
-            fontWeight: FontWeight.w700, 
-            fontSize: 16, 
-            color: Colors.black
-          )
+            fontFamily: 'SF Pro Display',
+            fontWeight: FontWeight.w700,
+            fontSize: 16,
+            color: Colors.black,
+          ),
         ),
         const SizedBox(height: 2),
         Text(
-          label, 
+          label,
           style: const TextStyle(
-            fontFamily: 'SF Pro Display', 
-            fontWeight: FontWeight.w400, 
-            fontSize: 13, 
-            color: Color(0xFF8E8E93)
-          )
+            fontFamily: 'SF Pro Display',
+            fontWeight: FontWeight.w400,
+            fontSize: 13,
+            color: Color(0xFF8E8E93),
+          ),
         ),
       ],
+    );
+  }
+}
+
+class _CourierPerformanceCard extends StatelessWidget {
+  final CourierWiseSummary item;
+
+  const _CourierPerformanceCard({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF5F5F7),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE5E5EA)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Courier: ${item.courierName}',
+            style: const TextStyle(
+              fontFamily: 'SF Pro Display',
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              color: Colors.black,
+            ),
+          ),
+          const SizedBox(height: 8),
+          _CourierStatRow(label: 'Booked', value: item.bookedOrders),
+          _CourierStatRow(label: 'Arrived', value: item.arrivedOrders),
+          _CourierStatRow(label: 'In-Process', value: item.inprocessOrders),
+          _CourierStatRow(label: 'Failed Attempt', value: item.failedOrders),
+          _CourierStatRow(label: 'Delivered', value: item.deliveredOrders),
+          _CourierStatRow(label: 'Return', value: item.returnedOrders),
+          _CourierStatRow(
+            label: 'Success Rate (%)',
+            value: '${item.successRate}',
+          ),
+          _CourierStatRow(
+            label: 'Avg. Delivery Time (days)',
+            value: item.avgDeliveryDays,
+          ),
+          _CourierStatRow(
+            label: 'Within 1 Day',
+            value: item.deliveredWithin1Day,
+          ),
+          _CourierStatRow(
+            label: 'Within 2 Days',
+            value: item.deliveredWithin2Days,
+          ),
+          _CourierStatRow(
+            label: 'Within 3 Days',
+            value: item.deliveredWithin3Days,
+          ),
+          _CourierStatRow(
+            label: 'After 3 Days',
+            value: item.deliveredAfter3Days,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CourierStatRow extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _CourierStatRow({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: const TextStyle(
+                fontFamily: 'SF Pro Display',
+                fontWeight: FontWeight.w400,
+                fontSize: 12,
+                color: Color(0xFF444444),
+              ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            value,
+            style: const TextStyle(
+              fontFamily: 'SF Pro Display',
+              fontWeight: FontWeight.w600,
+              fontSize: 12,
+              color: Colors.black,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProvincePerformanceCard extends StatelessWidget {
+  final ProvinceWiseSummary item;
+
+  const _ProvincePerformanceCard({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF5F5F7),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE5E5EA)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Courier: ${item.courierName}',
+            style: const TextStyle(
+              fontFamily: 'SF Pro Display',
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
+              color: Colors.black,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'Province: ${item.provinceName}',
+            style: const TextStyle(
+              fontFamily: 'SF Pro Display',
+              fontWeight: FontWeight.w400,
+              fontSize: 12,
+              color: Color(0xFF666666),
+            ),
+          ),
+          const SizedBox(height: 8),
+          _CourierStatRow(label: 'Booked', value: item.bookedOrders),
+          _CourierStatRow(label: 'Arrived', value: item.arrivedOrders),
+          _CourierStatRow(label: 'In-Process', value: item.inprocessOrders),
+          _CourierStatRow(label: 'Failed Attempt', value: item.failedOrders),
+          _CourierStatRow(label: 'Delivered', value: item.deliveredOrders),
+          _CourierStatRow(label: 'Return', value: item.returnedOrders),
+          _CourierStatRow(
+            label: 'Success Rate (%)',
+            value: item.successRate ?? '0',
+          ),
+          _CourierStatRow(
+            label: 'Avg. Delivery Time (days)',
+            value: item.avgDeliveryDays ?? '0',
+          ),
+          _CourierStatRow(
+            label: 'Within 1 Day',
+            value: item.deliveredWithin1Day,
+          ),
+          _CourierStatRow(
+            label: 'Within 2 Days',
+            value: item.deliveredWithin2Days,
+          ),
+          _CourierStatRow(
+            label: 'Within 3 Days',
+            value: item.deliveredWithin3Days,
+          ),
+          _CourierStatRow(
+            label: 'After 3 Days',
+            value: item.deliveredAfter3Days,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1839,7 +2037,7 @@ class _KpiCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       constraints: const BoxConstraints(minHeight: 90),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFFF5F5F7),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -1922,7 +2120,7 @@ class _ArrivedKpiCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       constraints: const BoxConstraints(minHeight: 90),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFFF5F5F7),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -2013,7 +2211,7 @@ class _SuccessRateCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       constraints: const BoxConstraints(minHeight: 90),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFFF5F5F7),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -2124,10 +2322,7 @@ class _LegendDot extends StatelessWidget {
     return Container(
       width: 10,
       height: 10,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }

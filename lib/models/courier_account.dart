@@ -10,6 +10,7 @@ class CourierAccount {
   final String status;
   final String isDefault;
   final String courierName;
+  final String isOexCondition;
 
   CourierAccount({
     required this.id,
@@ -23,6 +24,7 @@ class CourierAccount {
     required this.status,
     required this.isDefault,
     required this.courierName,
+    required this.isOexCondition,
   });
 
   factory CourierAccount.fromJson(Map<String, dynamic> json) {
@@ -38,6 +40,7 @@ class CourierAccount {
       status: json['status'] ?? '',
       isDefault: json['default'] ?? '',
       courierName: json['courier_name'] ?? '',
+      isOexCondition: json['is_oex_condition']?.toString() ?? '0',
     );
   }
 } 

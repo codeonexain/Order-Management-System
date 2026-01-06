@@ -24,7 +24,7 @@ class ApiConfig {
   static const String loadSheetDeleteEndpoint = 'loadsheet/delete';
   static const String loadSheetSingleEndpoint = 'loadsheet/single';
   static const String loadSheetCreateEndpoint = 'loadsheet/create';
-  static const String courierAccountsEndpoint = 'courier/detail';
+  static const String courierAccountsEndpoint = 'courier/getcourieraccounts';
   static const String courierDetailEndpoint = 'courier/getDetailbyId';
   static const String courierDeleteEndpoint = 'courier/delete';
   static const String courierUpdateEndpoint = 'courier/update';

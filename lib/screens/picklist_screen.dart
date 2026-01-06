@@ -103,7 +103,9 @@ class _PicklistScreenState extends State<PicklistScreen> {
       'endDate': _endDate.toIso8601String().split('T')[0],
     };
 
-    if (!force && _lastParams != null && _cachedPicklists != null &&
+    if (!force &&
+        _lastParams != null &&
+        _cachedPicklists != null &&
         _lastParams.toString() == params.toString()) {
       setState(() {
         _picklists = List<Map<String, dynamic>>.from(_cachedPicklists!);
@@ -160,18 +162,29 @@ class _PicklistScreenState extends State<PicklistScreen> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => Container(
-        width: MediaQuery.of(context).size.width,
-        height: MediaQuery.of(context).size.height * 0.6,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        child: CustomDateSelector(
-          initialStartDate: _startDate,
-          initialEndDate: _endDate,
-        ),
-      ),
+      builder: (context) {
+        final media = MediaQuery.of(context);
+        return SafeArea(
+          top: false,
+          child: Container(
+            width: media.size.width,
+            height: media.size.height * 0.6,
+            padding: EdgeInsets.only(
+              bottom: media.viewPadding.bottom > 0
+                  ? media.viewPadding.bottom
+                  : 16,
+            ),
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            ),
+            child: CustomDateSelector(
+              initialStartDate: _startDate,
+              initialEndDate: _endDate,
+            ),
+          ),
+        );
+      },
     );
 
     if (picked != null) {
@@ -201,8 +214,18 @@ class _PicklistScreenState extends State<PicklistScreen> {
 
   String _formatDisplayDate(DateTime dt) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     final day = dt.day.toString().padLeft(1, '0');
     final month = months[dt.month - 1];
@@ -234,7 +257,11 @@ class _PicklistScreenState extends State<PicklistScreen> {
           surfaceTintColor: Colors.white,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded, color: Colors.black, size: 22),
+            icon: const Icon(
+              Icons.arrow_back_rounded,
+              color: Colors.black,
+              size: 22,
+            ),
             onPressed: () => Navigator.of(context).maybePop(),
           ),
           title: const Text(
@@ -249,10 +276,7 @@ class _PicklistScreenState extends State<PicklistScreen> {
           centerTitle: false,
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(1),
-            child: Container(
-              height: 1,
-              color: Colors.grey[300],
-            ),
+            child: Container(height: 1, color: Colors.grey[300]),
           ),
           actions: [
             if (_searchQuery != null && _searchQuery!.isNotEmpty)
@@ -278,7 +302,9 @@ class _PicklistScreenState extends State<PicklistScreen> {
           ],
         ),
         body: _isLoading
-            ? const Center(child: CircularProgressIndicator(color: Color(0xFF007AFF)))
+            ? const Center(
+                child: CircularProgressIndicator(color: Color(0xFF007AFF)),
+              )
             : GestureDetector(
                 behavior: HitTestBehavior.translucent,
                 onTap: () => FocusScope.of(context).unfocus(),
@@ -325,10 +351,16 @@ class _PicklistScreenState extends State<PicklistScreen> {
                             ),
                             filled: true,
                             fillColor: const Color(0xFFF5F5F7),
-                            contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 14),
+                            contentPadding: const EdgeInsets.symmetric(
+                              vertical: 0,
+                              horizontal: 14,
+                            ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
-                              borderSide: const BorderSide(color: Color(0xFF007AFF), width: 2),
+                              borderSide: const BorderSide(
+                                color: Color(0xFF007AFF),
+                                width: 2,
+                              ),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -344,8 +376,10 @@ class _PicklistScreenState extends State<PicklistScreen> {
               ),
         bottomNavigationBar: AppBottomBar(
           selectedIndex: 3,
-          onOrderListTap: () => Get.to(() => order_list.OrderListScreen(from: 'picklist')),
-          onReportsTap: () => Get.to(() => report.ReportsScreen(from: 'picklist')),
+          onOrderListTap: () =>
+              Get.to(() => order_list.OrderListScreen(from: 'picklist')),
+          onReportsTap: () =>
+              Get.to(() => report.ReportsScreen(from: 'picklist')),
         ),
         floatingActionButton: const LayoutFAB(from: 'picklist'),
         floatingActionButtonLocation: const OffsetCenterDockedFabLocation(0),
@@ -355,7 +389,9 @@ class _PicklistScreenState extends State<PicklistScreen> {
 
   Widget _buildBody() {
     if (_isRefreshing) {
-      return const Center(child: CircularProgressIndicator(color: Color(0xFF007AFF)));
+      return const Center(
+        child: CircularProgressIndicator(color: Color(0xFF007AFF)),
+      );
     }
 
     final list = (_searchQuery != null && _searchQuery!.isNotEmpty)
@@ -382,7 +418,8 @@ class _PicklistScreenState extends State<PicklistScreen> {
           final item = list[i];
           final name = (item['picklist_name'] ?? '').toString();
           final rawType = (item['type'] ?? '').toString();
-          final rawIsDelete = (item['is_delete'] ?? item['is_deleted'] ?? '').toString();
+          final rawIsDelete = (item['is_delete'] ?? item['is_deleted'] ?? '')
+              .toString();
           final createdAtRaw = (item['created_at'] ?? '').toString();
 
           String typeLabel;
@@ -407,7 +444,10 @@ class _PicklistScreenState extends State<PicklistScreen> {
             }
           }
 
-          final isDeletable = rawIsDelete == '0' || rawIsDelete == 'false' || rawIsDelete.isEmpty;
+          final isDeletable =
+              rawIsDelete == '0' ||
+              rawIsDelete == 'false' ||
+              rawIsDelete.isEmpty;
 
           return Container(
             padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
@@ -425,17 +465,27 @@ class _PicklistScreenState extends State<PicklistScreen> {
                     children: [
                       Text(
                         name.isEmpty ? '-' : name,
-                        style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 15),
+                        style: GoogleFonts.inter(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         typeLabel,
-                        style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 13, color: Colors.grey[800]),
+                        style: GoogleFonts.inter(
+                          fontWeight: FontWeight.w400,
+                          fontSize: 13,
+                          color: Colors.grey[800],
+                        ),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         dateLine,
-                        style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 13),
+                        style: GoogleFonts.inter(
+                          fontWeight: FontWeight.w400,
+                          fontSize: 13,
+                        ),
                       ),
                       if (timeLine.isNotEmpty) ...[
                         const SizedBox(height: 2),
@@ -489,6 +539,7 @@ class _PicklistScreenState extends State<PicklistScreen> {
       ),
     );
   }
+
   Future<void> _confirmDelete(Map<String, dynamic> item) async {
     final idStr = (item['id'] ?? item['picklist_id'])?.toString();
     final picklistId = int.tryParse(idStr ?? '');
@@ -573,12 +624,20 @@ class _PicklistDeleteConfirmationBottomSheet extends StatelessWidget {
             const SizedBox(height: 24),
             const Text(
               'Are you Sure?',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 22, color: Colors.black),
+              style: TextStyle(
+                fontWeight: FontWeight.w700,
+                fontSize: 22,
+                color: Colors.black,
+              ),
             ),
             const SizedBox(height: 8),
             const Text(
               'You want to delete this picklist',
-              style: TextStyle(fontWeight: FontWeight.w400, fontSize: 15, color: Color(0xFF8E8E93)),
+              style: TextStyle(
+                fontWeight: FontWeight.w400,
+                fontSize: 15,
+                color: Color(0xFF8E8E93),
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 28),
@@ -591,10 +650,18 @@ class _PicklistDeleteConfirmationBottomSheet extends StatelessWidget {
                       backgroundColor: const Color(0xFFF3F4F6),
                       foregroundColor: const Color(0xFF111827),
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
-                    child: const Text('Cancel', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 15)),
+                    child: const Text(
+                      'Cancel',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        fontSize: 15,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -604,10 +671,19 @@ class _PicklistDeleteConfirmationBottomSheet extends StatelessWidget {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF007AFF),
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
-                    child: const Text('Delete', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 15, color: Colors.white)),
+                    child: const Text(
+                      'Delete',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        fontSize: 15,
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ),
               ],

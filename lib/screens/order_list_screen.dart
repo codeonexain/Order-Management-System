@@ -198,11 +198,11 @@ class _OrderListScreenState extends State<OrderListScreen> {
     if (_activeFilters != null) {
       tempOrders = tempOrders.where((order) {
         
-        if (_activeFilters!['status'] != null && (_activeFilters!['status'] as List).isNotEmpty) {
-          final status = (order['status']?.toString() ?? '').toLowerCase().trim();
-          final statusFilters = (_activeFilters!['status'] as List).map((s) => s.toString().toLowerCase().trim()).toList();
+        if (_activeFilters!['parent_status'] != null && (_activeFilters!['parent_status'] as List).isNotEmpty) {
+          final parent_status = (order['parent_status']?.toString() ?? '').toLowerCase().trim();
+          final statusFilters = (_activeFilters!['parent_status'] as List).map((s) => s.toString().toLowerCase().trim()).toList();
           
-          if (!statusFilters.any((filter) => status.contains(filter) || filter.contains(status))) {
+          if (!statusFilters.any((filter) => parent_status.contains(filter) || filter.contains(parent_status))) {
             return false;
           }
         }
@@ -580,7 +580,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
           },
           options: Options(headers: {'Content-Type': 'application/json'}),
         );
-        if (response.statusCode == 200 && (response.data['status'] == 1 || response.data['success'] == true)) {
+        if (response.statusCode == 200 && (response.data['parent_status'] == 1 || response.data['success'] == true)) {
           
           customSnackBar('Success', 'Shipment cancelled successfully!');
           await fetchOrders(reset: true);
@@ -602,7 +602,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
             "acno": actualAcno,
             
             "orders": [actualOrderId],
-            "status": "active",
+            "parent_status": "active",
           },
           options: Options(
             headers: {
@@ -611,7 +611,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
             },
           ),
         );
-        if (response.statusCode == 200 && (response.data['status'] == 1 || response.data['success'] == true)) {
+        if (response.statusCode == 200 && (response.data['parent_status'] == 1 || response.data['success'] == true)) {
           customSnackBar('Success', 'Order deleted successfully!');
           
           _cachedOrderList = null;
@@ -633,7 +633,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
         data: {
           "acno": acno,
           "orders": [orderId],
-          "status": "inactive",
+          "parent_status": "inactive",
         },
         options: Options(
           headers: {
@@ -642,7 +642,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
           },
         ),
       );
-      if (response.statusCode == 200 && (response.data['status'] == 1 || response.data['success'] == true)) {
+      if (response.statusCode == 200 && (response.data['parent_status'] == 1 || response.data['success'] == true)) {
         customSnackBar('Success', 'Order deleted successfully!');
         
         _cachedOrderList = null;
@@ -780,8 +780,8 @@ class _OrderListScreenState extends State<OrderListScreen> {
     if (_activeFilters == null) return '';
     final summary = <String>[];
     
-    if (_activeFilters!['status'] != null && (_activeFilters!['status'] is List)) {
-      final statusList = _activeFilters!['status'] as List;
+    if (_activeFilters!['parent_status'] != null && (_activeFilters!['parent_status'] is List)) {
+      final statusList = _activeFilters!['parent_status'] as List;
       if (statusList.isNotEmpty && statusList.first is Map) {
         summary.add(statusList.map((e) => e['name']).join(", "));
       } else {
@@ -1162,8 +1162,8 @@ class _OrderListScreenState extends State<OrderListScreen> {
                             if (val == true) {
                               selectedOrders.clear();
                               for (int i = 0; i < currentList.length; i++) {
-                                final status = (currentList[i]['status']?.toString().toLowerCase().trim() ?? '');
-                                if (status != 'cancelled') {
+                                final parent_status = (currentList[i]['parent_status']?.toString().toLowerCase().trim() ?? '');
+                                if (parent_status != 'cancelled') {
                                   selectedOrders.add(i);
                                 }
                               }
@@ -1188,7 +1188,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                               return;
                             }
                             bool anyBooked = selectedOrders.any((idx) =>
-                              (currentList[idx]['status']?.toString().toLowerCase() == 'booked')
+                              (currentList[idx]['parent_status']?.toString().toLowerCase() == 'booked')
                             );
                             if (anyBooked) {
                               customSnackBar('Error', 'The order is already booked, please try another CN.');
@@ -1323,7 +1323,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                             Row(
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
-                                                if ((order['status']?.toString().toLowerCase().trim() ?? '') != 'cancelled')
+                                                if ((order['parent_status']?.toString().toLowerCase().trim() ?? '') != 'cancelled')
                                                   Transform.translate(
                                                     offset: Offset(-8, 0), 
                                                     child: Checkbox(
@@ -1361,47 +1361,48 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                                       decoration: BoxDecoration(
                                                         color: () {
-                                                          final status = order['status']?.toString().toLowerCase().trim();
-                                                          if (status == 'cancelled') return Colors.red.withOpacity(0.1);
-                                                          if (status == 'booked') return const Color(0xFF8e24aa).withOpacity(0.1);
-                                                          if (status == 'new') return const Color(0xFF1DA1F2).withOpacity(0.1);
-                                                          if (status == 'pickup ready') return const Color(0xFF43A047).withOpacity(0.1);
-                                                          if (status == 'in transit') return const Color(0xFFea7317).withOpacity(0.1);
-                                                          if (status == 'out for delivery') return const Color(0xFFf2d016).withOpacity(0.1);
-                                                          if (status == 'delivered') return const Color(0xFF43A047).withOpacity(0.1);
-                                                          if (status == 'shipped') return const Color(0xFF4191ff).withOpacity(0.1);
-                                                          if (status == 'onroute') return const Color(0xFFf2d016).withOpacity(0.1);
-                                                          if (status == 'confirmed') return const Color(0xFF8e24aa).withOpacity(0.1);
-                                                          if (status == 'accepted') return const Color(0xFF9b51e0).withOpacity(0.1);
-                                                          if (status == 'rejected') return const Color(0xFFff7400).withOpacity(0.1);
-                                                          if (status == 'returned') return const Color(0xFFf83245).withOpacity(0.1);
-                                                          if (status == 'replacement') return const Color(0xFF66cccc).withOpacity(0.1);
-                                                          if (status == 'error' || status == 'badge-error') return const Color(0xFFf64e60).withOpacity(0.1);
+                                                          final parent_status = order['parent_status']?.toString().toLowerCase().trim();
+                                                          if (parent_status == 'cancelled') return Colors.red.withOpacity(0.1);
+                                                          if (parent_status == 'booked') return const Color(0xFF8e24aa).withOpacity(0.1);
+                                                          if (parent_status == 'new') return const Color(0xFF1DA1F2).withOpacity(0.1);
+                                                          if (parent_status == 'pickup ready') return const Color(0xFF43A047).withOpacity(0.1);
+                                                          if (parent_status == 'in transit') return const Color(0xFFea7317).withOpacity(0.1);
+                                                          if (parent_status == 'out for delivery') return const Color(0xFFf2d016).withOpacity(0.1);
+                                                          if (parent_status == 'delivered') return const Color(0xFF43A047).withOpacity(0.1);
+                                                          if (parent_status == 'shipped') return const Color(0xFF4191ff).withOpacity(0.1);
+                                                          if (parent_status == 'onroute') return const Color(0xFFf2d016).withOpacity(0.1);
+                                                          if (parent_status == 'confirmed')return const Color.fromARGB(255, 36, 101, 170).withOpacity(0.1);
+                                                          if (parent_status == 'accepted') return const Color(0xFF9b51e0).withOpacity(0.1);
+                                                          if (parent_status == 'rejected') return const Color(0xFFff7400).withOpacity(0.1);
+                                                          if (parent_status == 'returned') return const Color(0xFFf83245).withOpacity(0.1);
+                                                          if (parent_status == 'replacement') return const Color(0xFF66cccc).withOpacity(0.1);
+                                                          if (parent_status == 'error' || parent_status == 'badge-error') return const Color(0xFFf64e60).withOpacity(0.1);
                                                           return const Color(0xFF1DA1F2).withOpacity(0.1);
                                                         }(),
                                                         borderRadius: BorderRadius.circular(16),
                                                       ),
                                                       alignment: Alignment.center,
                                                       child: Text(
-                                                        order['status']?.toString().capitalize ?? '',
+                                                        order['parent_status']?.toString().capitalize ?? '',
                                                         style: GoogleFonts.inter(
                                                         color: () {
-                                                          final status = order['status']?.toString().toLowerCase().trim();
-                                                          if (status == 'cancelled') return Colors.red;
-                                                          if (status == 'booked') return const Color(0xFF8e24aa);
-                                                          if (status == 'new') return const Color(0xFF1DA1F2);
-                                                          if (status == 'pickup ready') return const Color(0xFF43A047);
-                                                          if (status == 'in transit') return const Color(0xFFea7317);
-                                                          if (status == 'out for delivery') return Colors.black87;
-                                                          if (status == 'delivered') return const Color(0xFF43A047);
-                                                          if (status == 'shipped') return const Color(0xFF4191ff);
-                                                          if (status == 'onroute') return Colors.black87;
-                                                          if (status == 'confirmed') return const Color(0xFF8e24aa);
-                                                          if (status == 'accepted') return const Color(0xFF9b51e0);
-                                                          if (status == 'rejected') return const Color(0xFFff7400);
-                                                          if (status == 'returned') return const Color(0xFFf83245);
-                                                          if (status == 'replacement') return const Color(0xFF66cccc);
-                                                          if (status == 'error' || status == 'badge-error') return const Color(0xFFf64e60);
+                                                          final parent_status = order['parent_status']?.toString().toLowerCase().trim();
+                                                          if (parent_status == 'cancelled') return Colors.red;
+                                                          if (parent_status == 'booked') return const Color(0xFF8e24aa);
+                                                          if (parent_status == 'new') return const Color(0xFF1DA1F2);
+                                                          if (parent_status == 'pickup ready') return const Color(0xFF43A047);
+                                                          if (parent_status == 'in transit') return const Color(0xFFea7317);
+                                                          if (parent_status == 'out for delivery') return Colors.black87;
+                                                          if (parent_status == 'delivered') return const Color(0xFF43A047);
+                                                          if (parent_status == 'shipped') return const Color(0xFF4191ff);
+                                                          if (parent_status == 'onroute') return Colors.black87;
+                                                          if (parent_status == 'confirmed')return const Color(0xFF1DA1F2);
+                                                  
+                                                          if (parent_status == 'accepted') return const Color(0xFF9b51e0);
+                                                          if (parent_status == 'rejected') return const Color(0xFFff7400);
+                                                          if (parent_status == 'returned') return const Color(0xFFf83245);
+                                                          if (parent_status == 'replacement') return const Color(0xFF66cccc);
+                                                          if (parent_status == 'error' || parent_status == 'badge-error') return const Color(0xFFf64e60);
                                                           return const Color(0xFF1DA1F2);
                                                         }(),
                                                           fontWeight: FontWeight.w500, 
@@ -1628,8 +1629,8 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                   child: Row(
                                                     crossAxisAlignment: CrossAxisAlignment.center,
                                                     children: [
-                                                      if ((order['is_shipment'] != '1' && (order['status']?.toString().toLowerCase() != 'cancelled')) || 
-                                                          (order['is_shipment'] == '1' && (order['status']?.toString().toLowerCase() != 'cancelled')))
+                                                      if ((order['is_shipment'] != '1' && (order['parent_status']?.toString().toLowerCase() != 'cancelled')) || 
+                                                          (order['is_shipment'] == '1' && (order['parent_status']?.toString().toLowerCase() != 'cancelled')))
                                                         Row(
                                                           crossAxisAlignment: CrossAxisAlignment.center,
                                                           children: [
@@ -1807,47 +1808,47 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                 decoration: BoxDecoration(
                                   color: () {
-                                    final status = order['status']?.toString().toLowerCase().trim();
-                                    if (status == 'cancelled') return Colors.red.withOpacity(0.1);
-                                    if (status == 'booked') return const Color(0xFF8e24aa).withOpacity(0.1);
-                                    if (status == 'new') return const Color(0xFF1DA1F2).withOpacity(0.1);
-                                    if (status == 'pickup ready') return const Color(0xFF43A047).withOpacity(0.1);
-                                    if (status == 'in transit') return const Color(0xFFea7317).withOpacity(0.1);
-                                    if (status == 'out for delivery') return const Color(0xFFf2d016).withOpacity(0.1);
-                                    if (status == 'delivered')  return const Color(0xFF43A047).withOpacity(0.1);
-                                    if (status == 'shipped') return const Color(0xFF4191ff).withOpacity(0.1);
-                                    if (status == 'onroute') return const Color(0xFFf2d016).withOpacity(0.1);
-                                    if (status == 'confirmed') return const Color(0xFF8e24aa).withOpacity(0.1);
-                                    if (status == 'accepted') return const Color(0xFF9b51e0).withOpacity(0.1);
-                                    if (status == 'rejected') return const Color(0xFFff7400).withOpacity(0.1);
-                                    if (status == 'returned') return const Color(0xFFf83245).withOpacity(0.1);
-                                    if (status == 'replacement') return const Color(0xFF66cccc).withOpacity(0.1);
-                                    if (status == 'error' || status == 'badge-error') return const Color(0xFFf64e60).withOpacity(0.1);
+                                    final parent_status = order['parent_status']?.toString().toLowerCase().trim();
+                                    if (parent_status == 'cancelled') return Colors.red.withOpacity(0.1);
+                                    if (parent_status == 'booked') return const Color(0xFF8e24aa).withOpacity(0.1);
+                                    if (parent_status == 'new') return const Color(0xFF1DA1F2).withOpacity(0.1);
+                                    if (parent_status == 'pickup ready') return const Color(0xFF43A047).withOpacity(0.1);
+                                    if (parent_status == 'in transit') return const Color(0xFFea7317).withOpacity(0.1);
+                                    if (parent_status == 'out for delivery') return const Color(0xFFf2d016).withOpacity(0.1);
+                                    if (parent_status == 'delivered')  return const Color(0xFF43A047).withOpacity(0.1);
+                                    if (parent_status == 'shipped') return const Color(0xFF4191ff).withOpacity(0.1);
+                                    if (parent_status == 'onroute') return const Color(0xFFf2d016).withOpacity(0.1);
+                                    if (parent_status == 'confirmed')return const Color.fromARGB(255, 36, 101, 170).withOpacity(0.1);
+                                    if (parent_status == 'accepted') return const Color(0xFF9b51e0).withOpacity(0.1);
+                                    if (parent_status == 'rejected') return const Color(0xFFff7400).withOpacity(0.1);
+                                    if (parent_status == 'returned') return const Color(0xFFf83245).withOpacity(0.1);
+                                    if (parent_status == 'replacement') return const Color(0xFF66cccc).withOpacity(0.1);
+                                    if (parent_status == 'error' || parent_status == 'badge-error') return const Color(0xFFf64e60).withOpacity(0.1);
                                     return const Color(0xFF1DA1F2).withOpacity(0.1);                                            
                                   }(),
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                                 alignment: Alignment.center,
                                 child: Text(
-                                  order['status']?.toString().capitalize ?? '',
+                                  order['parent_status']?.toString().capitalize ?? '',
                                   style: GoogleFonts.inter(
                                   color: () {
-                                    final status = order['status']?.toString().toLowerCase();
-                                    if (status == 'cancelled') return Colors.red;
-                                    if (status == 'booked') return Color(0xFF8e24aa); 
-                                    if (status == 'new') return Color(0xFF1DA1F2); 
-                                    if (status == 'pickup ready') return Color(0xFF43A047);
-                                    if (status == 'in transit') return const Color(0xFFea7317);
-                                    if (status == 'out for delivery') return Colors.black87;
-                                    if (status == 'delivered')  return Color(0xFF43A047);
-                                    if (status == 'shipped') return const Color(0xFF4191ff);
-                                    if (status == 'onroute') return Colors.black87;
-                                    if (status == 'confirmed') return const Color(0xFF8e24aa);
-                                    if (status == 'accepted') return const Color(0xFF9b51e0);
-                                    if (status == 'rejected') return const Color(0xFFff7400);
-                                    if (status == 'returned') return const Color(0xFFf83245);
-                                    if (status == 'replacement') return const Color(0xFF66cccc);
-                                    if (status == 'error' || status == 'badge-error') return const Color(0xFFf64e60);
+                                    final parent_status = order['parent_status']?.toString().toLowerCase();
+                                    if (parent_status == 'cancelled') return Colors.red;
+                                    if (parent_status == 'booked') return Color(0xFF8e24aa); 
+                                    if (parent_status == 'new') return Color(0xFF1DA1F2); 
+                                    if (parent_status == 'pickup ready') return Color(0xFF43A047);
+                                    if (parent_status == 'in transit') return const Color(0xFFea7317);
+                                    if (parent_status == 'out for delivery') return Colors.black87;
+                                    if (parent_status == 'delivered')  return Color(0xFF43A047);
+                                    if (parent_status == 'shipped') return const Color(0xFF4191ff);
+                                    if (parent_status == 'onroute') return Colors.black87;
+                                    if (parent_status == 'confirmed')return const Color(0xFF1DA1F2);
+                                    if (parent_status == 'accepted') return const Color(0xFF9b51e0);
+                                    if (parent_status == 'rejected') return const Color(0xFFff7400);
+                                    if (parent_status == 'returned') return const Color(0xFFf83245);
+                                    if (parent_status == 'replacement') return const Color(0xFF66cccc);
+                                    if (parent_status == 'error' || parent_status == 'badge-error') return const Color(0xFFf64e60);
                                     return const Color(0xFF1DA1F2);
                                   }(),
                                     fontWeight: FontWeight.w500, 
@@ -2062,7 +2063,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
         final statusId = selectedStatus!['id'] as int?;
         
         if (orderId == null || statusId == null) {
-          customSnackBar('Error', 'Invalid order ID or status ID.');
+          customSnackBar('Error', 'Invalid order ID or parent_status ID.');
           return;
         }
 
@@ -2083,8 +2084,8 @@ class _OrderListScreenState extends State<OrderListScreen> {
           ),
         );
 
-        if (response.statusCode != 200 || (response.data['status'] != 1 && response.data['success'] != true)) {
-          customSnackBar('Error', 'Failed to update status for order ${order['id']}: ${response.data['message'] ?? response.data['error'] ?? 'Unknown error'}');
+        if (response.statusCode != 200 || (response.data['parent_status'] != 1 && response.data['success'] != true)) {
+          customSnackBar('Error', 'Failed to update parent_status for order ${order['id']}: ${response.data['message'] ?? response.data['error'] ?? 'Unknown error'}');
           return;
         }
       }
@@ -2209,7 +2210,7 @@ class _StatusSelectDialogState extends State<_StatusSelectDialog> {
                         const SizedBox(height: 12),
                         TextField(
                           decoration: InputDecoration(
-                            hintText: 'Search status...',
+                            hintText: 'Search parent_status...',
                             prefixIcon: const Icon(Icons.search_rounded, color: Colors.black),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                           ),
@@ -2221,7 +2222,7 @@ class _StatusSelectDialogState extends State<_StatusSelectDialog> {
                           child: isLoading
                               ? const Center(child: CircularProgressIndicator())
                               : filteredItems.isEmpty
-                                  ? const Center(child: Text('No status options found'))
+                                  ? const Center(child: Text('No parent_status options found'))
                                   : ListView.separated(
                                       itemCount: filteredItems.length,
                                       separatorBuilder: (_, __) => Container(

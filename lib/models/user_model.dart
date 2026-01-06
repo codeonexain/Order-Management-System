@@ -56,7 +56,10 @@ class CustomerProfile {
   final String address;
   final String cnic;
   final String cnicExpiry;
-  final String cnicImage;
+  final String cnicImage;        // existing
+  final String cnicFrontImage;   // NEW
+  final String cnicBackImage;    // NEW
+  final String chequeImage;      // NEW
   final String hostingReceipt;
   final String businessName;
   final String businessAddress;
@@ -82,6 +85,9 @@ class CustomerProfile {
     required this.cnic,
     required this.cnicExpiry,
     required this.cnicImage,
+    this.cnicFrontImage = '',
+    this.cnicBackImage = '',
+    this.chequeImage = '',
     required this.hostingReceipt,
     required this.businessName,
     required this.businessAddress,
@@ -136,7 +142,14 @@ class CustomerProfile {
       'address': address,
       'cnic': cnic,
       'cnic_expiry': cnicExpiry,
+
+      // old single CNIC field (if needed)
       'cnic_image': cnicImage,
+
+      // NEW required params
+      'cnic_front_image': cnicFrontImage,
+      'cnic_back_image': cnicBackImage,
+      'cheque_image': chequeImage,
       'is_base64': isBase64,
       'business_name': businessName,
       'business_address': businessAddress,
@@ -160,6 +173,9 @@ class CustomerProfile {
     String? cnic,
     String? cnicExpiry,
     String? cnicImage,
+    String? cnicFrontImage,
+    String? cnicBackImage,
+    String? chequeImage,
     String? hostingReceipt,
     String? businessName,
     String? businessAddress,
@@ -185,6 +201,9 @@ class CustomerProfile {
       cnic: cnic ?? this.cnic,
       cnicExpiry: cnicExpiry ?? this.cnicExpiry,
       cnicImage: cnicImage ?? this.cnicImage,
+      cnicFrontImage: cnicFrontImage ?? this.cnicFrontImage,
+      cnicBackImage: cnicBackImage ?? this.cnicBackImage,
+      chequeImage: chequeImage ?? this.chequeImage,
       hostingReceipt: hostingReceipt ?? this.hostingReceipt,
       businessName: businessName ?? this.businessName,
       businessAddress: businessAddress ?? this.businessAddress,

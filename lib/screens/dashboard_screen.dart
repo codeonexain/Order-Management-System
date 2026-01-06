@@ -695,6 +695,23 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                                       );
                                     }),
                                   ),
+                                  SizedBox(
+                                    width: 100,
+                                    height: 50,
+                                    child: Obx(() {
+                                      final num available = controller.last3DaysOutstanding.value;
+                                      final double safeAvailable =
+                                          available < 0 ? 0.0 : available.toDouble();
+                                      return CustomPaint(
+                                        painter: SineWavePainter(
+                                          color: const Color(0xFF1BB535),
+                                          amplitude: _calculateAmplitude(safeAvailable),
+                                          frequency: _calculateFrequency(safeAvailable),
+                                        ),
+                                        size: const Size(100, 50),
+                                      );
+                                    }),
+                                  ),
                                 ],
                               ),
                             ],
@@ -1808,6 +1825,29 @@ class _ThirdPartyStatusCard extends StatelessWidget {
     final returned = _getShipmentsFor('Return To Shipper');
     final inTransit = _getShipmentsFor('In Transit');
 
+    // Build legend data and sort by value descending so that
+    // Delivered / Return to Shipper / In Transit are shown
+    // in the same order as their relative pie chart values.
+    final List<Map<String, dynamic>> statusLegend = [
+      {
+        'label': 'Delivered',
+        'color': const Color(0xFF007AFF),
+        'value': delivered,
+      },
+      {
+        'label': 'Returned to Shipper',
+        'color': const Color(0xFFFF5A5F),
+        'value': returned,
+      },
+      {
+        'label': 'In Transit',
+        'color': const Color(0xFFFFC107),
+        'value': inTransit,
+      },
+    ];
+
+    statusLegend.sort((a, b) => (b['value'] as int).compareTo(a['value'] as int));
+
     final sections = <PieChartSectionData>[];
     if (delivered > 0) {
       sections.add(PieChartSectionData(
@@ -1894,30 +1934,31 @@ class _ThirdPartyStatusCard extends StatelessWidget {
                 color: Colors.black,
               ),
             ),
+          if (status.accountTitle.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              status.accountTitle,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w400,
+                color: Color(0xFF666666),
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: const [
-              _LegendDot(color: Color(0xFF007AFF)),
-              SizedBox(width: 4),
-              Text(
-                'Delivered',
-                style: TextStyle(fontSize: 10, color: Color(0xFF111111)),
-              ),
-              SizedBox(width: 12),
-              _LegendDot(color: Color(0xFFFF5A5F)),
-              SizedBox(width: 4),
-              Text(
-                'Returned to Shipper',
-                style: TextStyle(fontSize: 10, color: Color(0xFF111111)),
-              ),
-              SizedBox(width: 12),
-              _LegendDot(color: Color(0xFFFFC107)),
-              SizedBox(width: 4),
-              Text(
-                'In Transit',
-                style: TextStyle(fontSize: 10, color: Color(0xFF111111)),
-              ),
+            children: [
+              for (int i = 0; i < statusLegend.length; i++) ...[
+                _LegendDot(color: statusLegend[i]['color'] as Color),
+                const SizedBox(width: 4),
+                Text(
+                  statusLegend[i]['label'] as String,
+                  style: const TextStyle(fontSize: 10, color: Color(0xFF111111)),
+                ),
+                if (i != statusLegend.length - 1) const SizedBox(width: 12),
+              ],
             ],
           ),
           const SizedBox(height: 16),

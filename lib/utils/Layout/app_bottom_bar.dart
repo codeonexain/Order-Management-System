@@ -29,7 +29,7 @@ class AppBottomBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(8, 0, 8, 12),
+        margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(32),
           boxShadow: [
@@ -57,44 +57,60 @@ class AppBottomBar extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
-                        NavigationButton(
-                          onPressed: onHomeTap ?? () => Get.offAllNamed('/dashboard'),
-                          icon: "assets/Home.svg",
-                          text: 'Home',
-                          tab: 0,
-                          currentTab: selectedIndex,
+                        Expanded(
+                          child: NavigationButton(
+                            onPressed:
+                                onHomeTap ??
+                                () => Get.offAllNamed('/dashboard'),
+                            icon: "assets/Home.svg",
+                            text: 'Home',
+                            tab: 0,
+                            currentTab: selectedIndex,
+                          ),
                         ),
-                        NavigationButton(
-                          onPressed: onOrderListTap ?? () => Get.offAllNamed('/order-list'),
-                          icon: "assets/Order List.svg",
-                          text: 'Order List',
-                          tab: 1,
-                          currentTab: selectedIndex,
+                        Expanded(
+                          child: NavigationButton(
+                            onPressed:
+                                onOrderListTap ??
+                                () => Get.offAllNamed('/order-list'),
+                            icon: "assets/Order List.svg",
+                            text: 'Order List',
+                            tab: 1,
+                            currentTab: selectedIndex,
+                          ),
                         ),
                       ],
                     ),
                   ),
                   Expanded(
                     child: Transform.translate(
-                      offset: const Offset(6, 0),
+                      // Move the right-side icons slightly towards the Menu side (away from the notch)
+                      offset: const Offset(15, 0),
                       child: Padding(
                         padding: const EdgeInsets.only(right: 2),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
-                            NavigationButton(
-                              onPressed: onReportsTap ?? () => Get.offAllNamed('/reports'),
-                              icon: "assets/Reports.svg",
-                              text: 'Reports',
-                              tab: 2,
-                              currentTab: selectedIndex,
+                            Expanded(
+                              child: NavigationButton(
+                                onPressed:
+                                    onReportsTap ??
+                                    () => Get.offAllNamed('/reports'),
+                                icon: "assets/Reports.svg",
+                                text: 'Reports',
+                                tab: 2,
+                                currentTab: selectedIndex,
+                              ),
                             ),
-                            NavigationButton(
-                              onPressed: onMenuTap ?? () => Get.offAllNamed('/menu'),
-                              icon: "assets/Menu.svg",
-                              text: 'Menu',
-                              tab: 3,
-                              currentTab: selectedIndex,
+                            Expanded(
+                              child: NavigationButton(
+                                onPressed:
+                                    onMenuTap ?? () => Get.offAllNamed('/menu'),
+                                icon: "assets/Menu.svg",
+                                text: 'Menu',
+                                tab: 3,
+                                currentTab: selectedIndex,
+                              ),
                             ),
                           ],
                         ),
@@ -136,50 +152,53 @@ class NavigationButton extends StatelessWidget {
     final bool isSelected = currentTab == tab;
 
     Color textColor = isSelected
-      ? const Color(0xFF007AFF)
-      : (isDisabled
-        ? const Color(0xFFB0B0B0)
-        : const Color(0xFF222222));
+        ? const Color(0xFF007AFF)
+        : (isDisabled ? const Color(0xFFB0B0B0) : const Color(0xFF222222));
 
     Color iconColor = isSelected
-      ? Colors.white
-      : (isDisabled
-        ? const Color(0xFFB0B0B0)
-        : const Color(0xFF222222));
+        ? Colors.white
+        : (isDisabled ? const Color(0xFFB0B0B0) : const Color(0xFF222222));
 
     return MaterialButton(
       minWidth: mediaQuery.size.width * 0.12,
       onPressed: onPressed,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: iconSize + 17,
-            height: iconSize + 10,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: isSelected ? const Color(0xFF007AFF) : Colors.transparent,
-            ),
-            child: Center(
-              child: SvgPicture.asset(
-                icon,
-                color: iconColor,
-                height: iconSize,
-                fit: BoxFit.fitHeight,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: iconSize + 17,
+              height: iconSize + 10,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isSelected
+                    ? const Color(0xFF007AFF)
+                    : Colors.transparent,
+              ),
+              child: Center(
+                child: SvgPicture.asset(
+                  icon,
+                  color: iconColor,
+                  height: iconSize,
+                  fit: BoxFit.fitHeight,
+                ),
               ),
             ),
-          ),
-          SizedBox(height: mediaQuery.size.height * 0.005),
-          Text(
-            text,
-            style: TextStyle(
-              color: textColor,
-              fontSize: fontSize,
-              fontFamily: 'SF Pro Display',
-              fontWeight: currentTab == tab ? FontWeight.w700 : FontWeight.w400,
+            SizedBox(height: mediaQuery.size.height * 0.005),
+            Text(
+              text,
+              style: TextStyle(
+                color: textColor,
+                fontSize: fontSize,
+                fontFamily: 'SF Pro Display',
+                fontWeight: currentTab == tab
+                    ? FontWeight.w700
+                    : FontWeight.w400,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -204,9 +223,7 @@ class LayoutFAB extends StatelessWidget {
     void _openCreateOrder() {
       if (useNavigatorRemoveUntil) {
         Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(
-            builder: (_) => CreateOrderScreen(from: from),
-          ),
+          MaterialPageRoute(builder: (_) => CreateOrderScreen(from: from)),
           (route) => false,
         );
       } else if (useOffAll) {

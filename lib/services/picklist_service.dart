@@ -212,8 +212,8 @@ class PicklistService {
         'picklist_type': picklistType,
         'show_products': showProducts,
         'sku_on_print': skuOnPrint,
-        'print_type_options': printTypeOptions,
         'print_type': printType,
+        'print_type_options': printTypeOptions,
       };
 
       if (id != null) {

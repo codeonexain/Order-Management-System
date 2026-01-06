@@ -182,18 +182,36 @@ class _FilterScreenState extends State<FilterScreen> {
   List<Map<String, dynamic>> selectedCities = [];
   List<Map<String, dynamic>> statuses = [];
   List<Map<String, dynamic>> selectedStatuses = [];
+  List<Map<String, dynamic>> _allSubStatuses = []; // Store all fetched sub-statuses
+  List<Map<String, dynamic>> selectedSubStatuses = [];
   String? _courierError;
   String? _statusError;
+  String? _subStatusError;
   String? _platformError;
   String? _cityError;
   final AuthService _authService = Get.find<AuthService>();
   List<String> platforms = [];
+
+  // Computed list of sub-statuses filtered by selected statuses
+  List<Map<String, dynamic>> get subStatuses {
+    if (selectedStatuses.isEmpty) {
+      return []; // Return empty list if no status is selected
+    }
+    // Get IDs of selected statuses
+    final selectedStatusIds = selectedStatuses.map((e) => e['id'].toString()).toSet();
+    // Filter sub-statuses where parent_id matches any selected status id
+    return _allSubStatuses.where((subStatus) {
+      final parentId = subStatus['parent_id']?.toString() ?? '';
+      return selectedStatusIds.contains(parentId);
+    }).toList();
+  }
 
   
   static List<String>? _cachedPlatforms;
   static List<Map<String, dynamic>>? _cachedCouriers;
   static List<Map<String, dynamic>>? _cachedCities;
   static List<Map<String, dynamic>>? _cachedStatuses;
+  static List<Map<String, dynamic>>? _cachedSubStatuses;
 
   void resetFilters() {
     setState(() {
@@ -202,6 +220,7 @@ class _FilterScreenState extends State<FilterScreen> {
       selectedCouriers = [];
       selectedCities = [];
       selectedStatuses = [];
+      selectedSubStatuses = [];
     });
   }
 
@@ -257,6 +276,20 @@ class _FilterScreenState extends State<FilterScreen> {
       } else {
         selectedStatuses = [];
       }
+      if (widget.initialFilters != null && widget.initialFilters!['sub_status'] != null) {
+        if (widget.initialFilters!['sub_status'] is List<Map<String, dynamic>>) {
+          selectedSubStatuses = List<Map<String, dynamic>>.from(widget.initialFilters!['sub_status']);
+        } else if (widget.initialFilters!['sub_status'] is List<String>) {
+          final names = List<String>.from(widget.initialFilters!['sub_status']);
+          selectedSubStatuses = subStatuses.where((s) => names.contains(s['name'])).toList();
+        } else if (widget.initialFilters!['sub_status'] is Map<String, dynamic>) {
+          selectedSubStatuses = [Map<String, dynamic>.from(widget.initialFilters!['sub_status'])];
+        } else {
+          selectedSubStatuses = [];
+        }
+      } else {
+        selectedSubStatuses = [];
+      }
     }
     _loadUserDataAndFetchData();
   }
@@ -271,12 +304,13 @@ class _FilterScreenState extends State<FilterScreen> {
 
   Future<void> fetchDropdownData() async {
     
-    if (_cachedPlatforms != null && _cachedCouriers != null && _cachedCities != null && _cachedStatuses != null) {
+    if (_cachedPlatforms != null && _cachedCouriers != null && _cachedCities != null && _cachedStatuses != null && _cachedSubStatuses != null) {
       setState(() {
         platforms = List<String>.from(_cachedPlatforms!);
         couriers = List<Map<String, dynamic>>.from(_cachedCouriers!);
         cities = List<Map<String, dynamic>>.from(_cachedCities!);
         statuses = List<Map<String, dynamic>>.from(_cachedStatuses!);
+        _allSubStatuses = List<Map<String, dynamic>>.from(_cachedSubStatuses!);
       });
       return;
     }
@@ -286,6 +320,7 @@ class _FilterScreenState extends State<FilterScreen> {
       _fetchPlatforms(),
       _fetchCities(),
       _fetchStatuses(),
+      _fetchSubStatuses(),
       _fetchCouriers(),
     ]);
   }
@@ -397,7 +432,11 @@ class _FilterScreenState extends State<FilterScreen> {
         options: Options(headers: {'Content-Type': 'application/json'}),
       );
       final List<dynamic> data = response.data;
-      final loadedStatuses = data.map((e) => {'id': e['id'].toString(), 'name': e['name'].toString()}).toList();
+      // Filter statuses with parent_id = "0"
+      final loadedStatuses = data
+          .where((e) => e['parent_id']?.toString() == '0')
+          .map((e) => {'id': e['id'].toString(), 'name': e['name'].toString()})
+          .toList();
       setState(() {
         statuses = loadedStatuses;
         _cachedStatuses = List<Map<String, dynamic>>.from(loadedStatuses);
@@ -405,6 +444,43 @@ class _FilterScreenState extends State<FilterScreen> {
     } catch (e) {
       setState(() {
         _statusError = 'Failed to load statuses';
+      });
+    }
+  }
+
+  Future<void> _fetchSubStatuses() async {
+    if (_cachedSubStatuses != null) {
+      setState(() {
+        _allSubStatuses = List<Map<String, dynamic>>.from(_cachedSubStatuses!);
+      });
+      return;
+    }
+    setState(() {
+      _subStatusError = null;
+    });
+    try {
+      final response = await Dio().post(
+        ApiConfig.getEndpointUrl(ApiConfig.commonStatusEndpoint),
+        data: {"status_type": ["Customer Service","System","Rider"]},
+        options: Options(headers: {'Content-Type': 'application/json'}),
+      );
+      final List<dynamic> data = response.data;
+      // Store all statuses with parent_id != "0" (including parent_id field for filtering)
+      final loadedSubStatuses = data
+          .where((e) => e['parent_id']?.toString() != '0')
+          .map((e) => {
+            'id': e['id'].toString(), 
+            'name': e['name'].toString(),
+            'parent_id': e['parent_id']?.toString() ?? ''
+          })
+          .toList();
+      setState(() {
+        _allSubStatuses = loadedSubStatuses;
+        _cachedSubStatuses = List<Map<String, dynamic>>.from(loadedSubStatuses);
+      });
+    } catch (e) {
+      setState(() {
+        _subStatusError = 'Failed to load sub statuses';
       });
     }
   }
@@ -905,6 +981,24 @@ class _FilterScreenState extends State<FilterScreen> {
                                 onConfirm: (values) {
                                   setState(() {
                                     selectedStatuses = statuses.where((e) => values.contains(e['name'])).toList();
+                                    // Clear selected sub-statuses when status selection changes
+                                    selectedSubStatuses = [];
+                                  });
+                                },
+                              ),
+                        _subStatusError != null
+                            ? Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 16),
+                                child: Text(_subStatusError!, style: const TextStyle(color: Colors.red)),
+                              )
+                            : _customMultiSelectField(
+                                context: context,
+                                title: 'Select Sub Status',
+                                items: subStatuses.map((e) => e['name'] as String).toList(),
+                                selectedItems: selectedSubStatuses.map((e) => e['name'] as String).toList(),
+                                onConfirm: (values) {
+                                  setState(() {
+                                    selectedSubStatuses = subStatuses.where((e) => values.contains(e['name'])).toList();
                                   });
                                 },
                               ),
@@ -990,7 +1084,8 @@ class _FilterScreenState extends State<FilterScreen> {
                                   selectedPlatforms.isEmpty &&
                                   selectedCouriers.isEmpty &&
                                   selectedCities.isEmpty &&
-                                  selectedStatuses.isEmpty) {
+                                  selectedStatuses.isEmpty &&
+                                  selectedSubStatuses.isEmpty) {
                                 final rootContext = Navigator.of(context, rootNavigator: true).context;
                                 customSnackBar('Error', 'Please select at least one filter');
                                 return;
@@ -1000,6 +1095,8 @@ class _FilterScreenState extends State<FilterScreen> {
                                 'order': selectedOrder,
                                 'status': selectedStatuses.toList(), 
                                 'status_ids': selectedStatuses.map((e) => e['id']).toList(),
+                                'sub_status': selectedSubStatuses.toList(), 
+                                'sub_status_ids': selectedSubStatuses.map((e) => e['id']).toList(),
                                 'platform': selectedPlatforms,
                                 'courier': selectedCouriers.toList(), 
                                 'courier_ids': selectedCouriers.map((e) => e['id']).toList(),

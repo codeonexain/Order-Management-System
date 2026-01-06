@@ -15,7 +15,7 @@ import 'package:dio/dio.dart';
 class EditRuleScreen extends StatefulWidget {
   final Map<String, dynamic> ruleData;
   
-  const EditRuleScreen({Key? key, required this.ruleData}) : super(key: key);
+  const EditRuleScreen({super.key, required this.ruleData});
 
   @override
   State<EditRuleScreen> createState() => _EditRuleScreenState();
@@ -144,7 +144,6 @@ class _EditRuleScreenState extends State<EditRuleScreen> {
         ];
       }
     } catch (e) {
-      print('Error loading couriers using CourierService.getCouriers: $e');
       courierAccounts = ['Default Courier'];
       courierAccountsWithIds = [
         {'id': '1', 'courier_name': 'Default Courier', 'display_name': 'Default Courier'},
@@ -173,6 +172,7 @@ class _EditRuleScreenState extends State<EditRuleScreen> {
             (c) => int.tryParse(c['courier_id']?.toString() ?? '') == courierId ||
                    int.tryParse(c['id']?.toString() ?? '') == courierId,
           );
+        // ignore: empty_catches
         } catch (e) {
           
         }
@@ -265,7 +265,6 @@ class _EditRuleScreenState extends State<EditRuleScreen> {
         });
       }
     } catch (e) {
-      print('Error fetching pickup locations: $e');
       setState(() {
         pickups = [{'id': '1', 'pickuplocation_name': 'Default Pickup'}];
         isLoadingPickup = false;
@@ -303,6 +302,7 @@ class _EditRuleScreenState extends State<EditRuleScreen> {
           (c) => int.tryParse(c['courier_id']?.toString() ?? '') == courierId ||
                  int.tryParse(c['id']?.toString() ?? '') == courierId,
         );
+      // ignore: empty_catches
       } catch (e) {
         
       }

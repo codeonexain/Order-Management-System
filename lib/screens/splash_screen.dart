@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'sign_in_screen.dart';
+// Splash screen only shows branding; navigation is handled
+// by InitialScreenSelector in main.dart.
 
 
 class SplashScreen extends StatefulWidget {
@@ -20,11 +21,6 @@ class _SplashScreenState extends State<SplashScreen> {
       SystemUiMode.manual,
       overlays: [SystemUiOverlay.top],
     );
-    Future.delayed(const Duration(milliseconds: 800), () {
-      if (mounted) {
-        Get.offAll(() => SignInScreen());
-      }
-    });
   }
 
   @override
