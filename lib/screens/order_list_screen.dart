@@ -359,6 +359,11 @@ class _OrderListScreenState extends State<OrderListScreen> {
         extraParams['status_id'] = ids;
       }
       
+      if (_activeFilters != null && _activeFilters!['sub_status_ids'] != null && (_activeFilters!['sub_status_ids'] as List).isNotEmpty) {
+        final ids = (_activeFilters!['sub_status_ids'] as List).map((e) => "'${e.toString()}'").join(',');
+        extraParams['parent_status_id'] = ids;
+      }
+      
       if (_activeFilters != null && _activeFilters!['city_ids'] != null && (_activeFilters!['city_ids'] as List).isNotEmpty) {
         final cityIds = (_activeFilters!['city_ids'] as List).map((e) => "'${e.toString()}'").join(',');
         extraParams['city_id'] = cityIds;
@@ -1344,75 +1349,175 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                     ),
                                                   ),
                                                 const SizedBox(width: 0),
-                                                Expanded(
-                                                  child: Padding(
-                                                    padding: const EdgeInsets.only(top: 8),
-                                                    child: Text(
-                                                      'Order ID: ${order['id'] ?? ''}',
-                                                      style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15),
-                                                    ),
+                                                Padding(
+                                                  padding: const EdgeInsets.only(top: 8),
+                                                  child: Text(
+                                                    '${order['id'] ?? ''}',
+                                                    style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15),
                                                   ),
                                                 ),
-                                                Column(
-                                                  children: [
-                                                    SizedBox(height: 6),
-                                                    Container(
-                                                      constraints: const BoxConstraints(minWidth: 60, maxWidth: 90),
-                                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                                      decoration: BoxDecoration(
-                                                        color: () {
-                                                          final parent_status = order['parent_status']?.toString().toLowerCase().trim();
-                                                          if (parent_status == 'cancelled') return Colors.red.withOpacity(0.1);
-                                                          if (parent_status == 'booked') return const Color(0xFF8e24aa).withOpacity(0.1);
-                                                          if (parent_status == 'new') return const Color(0xFF1DA1F2).withOpacity(0.1);
-                                                          if (parent_status == 'pickup ready') return const Color(0xFF43A047).withOpacity(0.1);
-                                                          if (parent_status == 'in transit') return const Color(0xFFea7317).withOpacity(0.1);
-                                                          if (parent_status == 'out for delivery') return const Color(0xFFf2d016).withOpacity(0.1);
-                                                          if (parent_status == 'delivered') return const Color(0xFF43A047).withOpacity(0.1);
-                                                          if (parent_status == 'shipped') return const Color(0xFF4191ff).withOpacity(0.1);
-                                                          if (parent_status == 'onroute') return const Color(0xFFf2d016).withOpacity(0.1);
-                                                          if (parent_status == 'confirmed')return const Color.fromARGB(255, 36, 101, 170).withOpacity(0.1);
-                                                          if (parent_status == 'accepted') return const Color(0xFF9b51e0).withOpacity(0.1);
-                                                          if (parent_status == 'rejected') return const Color(0xFFff7400).withOpacity(0.1);
-                                                          if (parent_status == 'returned') return const Color(0xFFf83245).withOpacity(0.1);
-                                                          if (parent_status == 'replacement') return const Color(0xFF66cccc).withOpacity(0.1);
-                                                          if (parent_status == 'error' || parent_status == 'badge-error') return const Color(0xFFf64e60).withOpacity(0.1);
-                                                          return const Color(0xFF1DA1F2).withOpacity(0.1);
-                                                        }(),
-                                                        borderRadius: BorderRadius.circular(16),
-                                                      ),
-                                                      alignment: Alignment.center,
-                                                      child: Text(
-                                                        order['parent_status']?.toString().capitalize ?? '',
-                                                        style: GoogleFonts.inter(
-                                                        color: () {
-                                                          final parent_status = order['parent_status']?.toString().toLowerCase().trim();
-                                                          if (parent_status == 'cancelled') return Colors.red;
-                                                          if (parent_status == 'booked') return const Color(0xFF8e24aa);
-                                                          if (parent_status == 'new') return const Color(0xFF1DA1F2);
-                                                          if (parent_status == 'pickup ready') return const Color(0xFF43A047);
-                                                          if (parent_status == 'in transit') return const Color(0xFFea7317);
-                                                          if (parent_status == 'out for delivery') return Colors.black87;
-                                                          if (parent_status == 'delivered') return const Color(0xFF43A047);
-                                                          if (parent_status == 'shipped') return const Color(0xFF4191ff);
-                                                          if (parent_status == 'onroute') return Colors.black87;
-                                                          if (parent_status == 'confirmed')return const Color(0xFF1DA1F2);
-                                                  
-                                                          if (parent_status == 'accepted') return const Color(0xFF9b51e0);
-                                                          if (parent_status == 'rejected') return const Color(0xFFff7400);
-                                                          if (parent_status == 'returned') return const Color(0xFFf83245);
-                                                          if (parent_status == 'replacement') return const Color(0xFF66cccc);
-                                                          if (parent_status == 'error' || parent_status == 'badge-error') return const Color(0xFFf64e60);
-                                                          return const Color(0xFF1DA1F2);
-                                                        }(),
-                                                          fontWeight: FontWeight.w500, 
-                                                          fontSize: 15
-                                                      ),
-                                                        overflow: TextOverflow.ellipsis,
-                                                      ),
+                                                const SizedBox(width: 12),
+                                                if (order['status'] != null && order['status'].toString().isNotEmpty) ...[
+                                                  if (order['parent_status'] != null && order['parent_status'].toString().isNotEmpty)
+                                                    Column(
+                                                      children: [
+                                                        SizedBox(height: 6),
+                                                        Container(
+                                                          constraints: const BoxConstraints(minWidth: 60, maxWidth: 90),
+                                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                                          decoration: BoxDecoration(
+                                                            color: () {
+                                                              final parent_status = order['parent_status']?.toString().toLowerCase().trim();
+                                                              if (parent_status == 'cancelled') return Colors.red.withOpacity(0.1);
+                                                              if (parent_status == 'deleted') return Colors.red.withOpacity(0.1);
+                                                              if (parent_status == 'new') return const Color(0xFF1DA1F2).withOpacity(0.1);
+                                                              if (parent_status == 'confirmed') return const Color.fromARGB(255, 36, 101, 170).withOpacity(0.1);
+                                                              if (parent_status == 'booked') return const Color(0xFF8e24aa).withOpacity(0.1);
+                                                              if (parent_status == 'pickup ready') return const Color(0xFF43A047).withOpacity(0.1);
+                                                              if (parent_status == 'in transit') return const Color(0xFFea7317).withOpacity(0.1);
+                                                              if (parent_status == 'delivered') return const Color(0xFF43A047).withOpacity(0.1);
+                                                              if (parent_status == 'return to shipper') return const Color(0xFFf83245).withOpacity(0.1);
+                                                              if (parent_status == 'failed attempt') return const Color(0xFFff7400).withOpacity(0.1);
+                                                              if (parent_status == 'replacement') return const Color(0xFF66cccc).withOpacity(0.1);
+                                                              return const Color(0xFF1DA1F2).withOpacity(0.1);
+                                                            }(),
+                                                            borderRadius: BorderRadius.circular(16),
+                                                          ),
+                                                          alignment: Alignment.center,
+                                                          child: Text(
+                                                            order['parent_status']?.toString().capitalize ?? '',
+                                                            style: GoogleFonts.inter(
+                                                            color: () {
+                                                              final parent_status = order['parent_status']?.toString().toLowerCase().trim();
+                                                              if (parent_status == 'cancelled') return Colors.red;
+                                                              if (parent_status == 'deleted') return Colors.red;
+                                                              if (parent_status == 'new') return const Color(0xFF1DA1F2);
+                                                              if (parent_status == 'confirmed') return const Color(0xFF1DA1F2);
+                                                              if (parent_status == 'booked') return const Color(0xFF8e24aa);
+                                                              if (parent_status == 'pickup ready') return const Color(0xFF43A047);
+                                                              if (parent_status == 'in transit') return const Color(0xFFea7317);
+                                                              if (parent_status == 'delivered') return const Color(0xFF43A047);
+                                                              if (parent_status == 'return to shipper') return const Color(0xFFf83245);
+                                                              if (parent_status == 'failed attempt') return const Color(0xFFff7400);
+                                                              if (parent_status == 'replacement') return const Color(0xFF66cccc);
+                                                              return const Color(0xFF1DA1F2);
+                                                            }(),
+                                                              fontWeight: FontWeight.w500, 
+                                                              fontSize: 15
+                                                          ),
+                                                            overflow: TextOverflow.ellipsis,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    )
+                                                  else
+                                                    Padding(
+                                                      padding: const EdgeInsets.only(top: 8),
+                                                      child: Text('-', style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15)),
                                                     ),
-                                                  ],
-                                                ),
+                                                  const SizedBox(width: 8),
+                                                  Column(
+                                                    children: [
+                                                      SizedBox(height: 6),
+                                                      Container(
+                                                        constraints: const BoxConstraints(minWidth: 60, maxWidth: 90),
+                                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                                        decoration: BoxDecoration(
+                                                          color: () {
+                                                            final status = order['status']?.toString().toLowerCase().trim();
+                                                            if (status == 'on hold') return const Color(0xFFf2d016).withOpacity(0.1);
+                                                            if (status == 'not answered') return const Color(0xFFff7400).withOpacity(0.1);
+                                                            if (status == 'first call attempt') return const Color(0xFF1DA1F2).withOpacity(0.1);
+                                                            if (status == 'second call attempt') return const Color(0xFF8e24aa).withOpacity(0.1);
+                                                            if (status == 'calling on process') return const Color(0xFF43A047).withOpacity(0.1);
+                                                            if (status == 'third call attempt') return const Color(0xFFea7317).withOpacity(0.1);
+                                                            return const Color(0xFF1DA1F2).withOpacity(0.1);
+                                                          }(),
+                                                          borderRadius: BorderRadius.circular(16),
+                                                        ),
+                                                        alignment: Alignment.center,
+                                                        child: Text(
+                                                          order['status']?.toString().capitalize ?? '',
+                                                          style: GoogleFonts.inter(
+                                                          color: () {
+                                                            final status = order['status']?.toString().toLowerCase().trim();
+                                                            if (status == 'on hold') return Colors.black87;
+                                                            if (status == 'not answered') return const Color(0xFFff7400);
+                                                            if (status == 'first call attempt') return const Color(0xFF1DA1F2);
+                                                            if (status == 'second call attempt') return const Color(0xFF8e24aa);
+                                                            if (status == 'calling on process') return const Color(0xFF43A047);
+                                                            if (status == 'third call attempt') return const Color(0xFFea7317);
+                                                            return const Color(0xFF1DA1F2);
+                                                          }(),
+                                                            fontWeight: FontWeight.w500, 
+                                                            fontSize: 15
+                                                        ),
+                                                          overflow: TextOverflow.ellipsis,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ] else if (order['parent_status'] != null && order['parent_status'].toString().isNotEmpty)
+                                                  Expanded(
+                                                    child: Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                                      children: [
+                                                        SizedBox(height: 6),
+                                                        Container(
+                                                          constraints: const BoxConstraints(minWidth: 60, maxWidth: 90),
+                                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                                          decoration: BoxDecoration(
+                                                            color: () {
+                                                              final parent_status = order['parent_status']?.toString().toLowerCase().trim();
+                                                              if (parent_status == 'cancelled') return Colors.red.withOpacity(0.1);
+                                                              if (parent_status == 'deleted') return Colors.red.withOpacity(0.1);
+                                                              if (parent_status == 'new') return const Color(0xFF1DA1F2).withOpacity(0.1);
+                                                              if (parent_status == 'confirmed') return const Color.fromARGB(255, 36, 101, 170).withOpacity(0.1);
+                                                              if (parent_status == 'booked') return const Color(0xFF8e24aa).withOpacity(0.1);
+                                                              if (parent_status == 'pickup ready') return const Color(0xFF43A047).withOpacity(0.1);
+                                                              if (parent_status == 'in transit') return const Color(0xFFea7317).withOpacity(0.1);
+                                                              if (parent_status == 'delivered') return const Color(0xFF43A047).withOpacity(0.1);
+                                                              if (parent_status == 'return to shipper') return const Color(0xFFf83245).withOpacity(0.1);
+                                                              if (parent_status == 'failed attempt') return const Color(0xFFff7400).withOpacity(0.1);
+                                                              if (parent_status == 'replacement') return const Color(0xFF66cccc).withOpacity(0.1);
+                                                              return const Color(0xFF1DA1F2).withOpacity(0.1);
+                                                            }(),
+                                                            borderRadius: BorderRadius.circular(16),
+                                                          ),
+                                                          alignment: Alignment.center,
+                                                          child: Text(
+                                                            order['parent_status']?.toString().capitalize ?? '',
+                                                            style: GoogleFonts.inter(
+                                                            color: () {
+                                                              final parent_status = order['parent_status']?.toString().toLowerCase().trim();
+                                                              if (parent_status == 'cancelled') return Colors.red;
+                                                              if (parent_status == 'deleted') return Colors.red;
+                                                              if (parent_status == 'new') return const Color(0xFF1DA1F2);
+                                                              if (parent_status == 'confirmed') return const Color(0xFF1DA1F2);
+                                                              if (parent_status == 'booked') return const Color(0xFF8e24aa);
+                                                              if (parent_status == 'pickup ready') return const Color(0xFF43A047);
+                                                              if (parent_status == 'in transit') return const Color(0xFFea7317);
+                                                              if (parent_status == 'delivered') return const Color(0xFF43A047);
+                                                              if (parent_status == 'return to shipper') return const Color(0xFFf83245);
+                                                              if (parent_status == 'failed attempt') return const Color(0xFFff7400);
+                                                              if (parent_status == 'replacement') return const Color(0xFF66cccc);
+                                                              return const Color(0xFF1DA1F2);
+                                                            }(),
+                                                              fontWeight: FontWeight.w500, 
+                                                              fontSize: 15
+                                                          ),
+                                                            overflow: TextOverflow.ellipsis,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  )
+                                                else
+                                                  Padding(
+                                                    padding: const EdgeInsets.only(top: 8),
+                                                    child: Text('-', style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15)),
+                                                  ),
+                                                Spacer(),
                                               ],
                                             ),
                                             const SizedBox(height: 4),

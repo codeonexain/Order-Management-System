@@ -21,6 +21,7 @@ class GeneralSettingsScreen extends StatefulWidget {
 }
 
 class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
+  bool _isLoading = true;
   String _picklistCreation = 'orders';
   String _displayProductDetails = 'yes';
   String _awbLayout = 'compact';
@@ -42,9 +43,7 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
   @override
   void initState() {
     super.initState();
-    _loadInitialSettings();
-    _loadScanUpdateSettings();
-    _loadStatusOptions();
+    _initializeData();
   }
 
   @override
@@ -54,6 +53,28 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  Future<void> _initializeData() async {
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      await Future.wait([
+        _loadInitialSettings(),
+        _loadScanUpdateSettings(),
+        _loadStatusOptions(),
+      ]);
+    } catch (_) {
+      // Ignore errors here; individual loaders already handle failures.
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   Future<void> _loadInitialSettings() async {
@@ -80,21 +101,22 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
         final skuOnPrint = settings['sku_on_print']?.toString();
         _showSkuOnPrint = skuOnPrint == '1';
 
+        // print_type: 0 for Compact Print, 1 for Thermal Print, 2 for full page A4 size
         final printTypeStr = settings['print_type']?.toString() ?? '0';
         final printType = int.tryParse(printTypeStr) ?? 0;
         if (printType == 1) {
           _awbLayout = 'thermal';
         } else if (printType == 2) {
           _awbLayout = 'full_page';
+          // Only set print count when print type is full page (2)
+          final printCount = settings['print_count']?.toString();
+          if (printCount == '1' || printCount == '2' || printCount == '3') {
+            _printsPerPage = printCount!;
+          } else {
+            _printsPerPage = '1';
+          }
         } else {
           _awbLayout = 'compact';
-        }
-
-        final printCount = settings['print_count']?.toString();
-        if (printCount == '1' || printCount == '2' || printCount == '3') {
-          _printsPerPage = printCount!;
-        } else {
-          _printsPerPage = '1';
         }
       });
     } catch (_) {
@@ -187,15 +209,10 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
             })
             .whereType<Map<String, dynamic>>()
             .toList();
-
-        final options = _scanUpdateStatusIds.isNotEmpty
-            ? allOptions
-                .where((opt) => _scanUpdateStatusIds.contains(opt['id'] as int))
-                .toList()
-            : allOptions;
-
         setState(() {
-          _scanUpdateOptions = options;
+          // Always use the full list from common/status so
+          // the dropdown truly reflects the common status API.
+          _scanUpdateOptions = allOptions;
         });
       }
     } catch (_) {
@@ -227,6 +244,7 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(
         title: const Text(
           'General Settings',
@@ -254,11 +272,15 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
         onTap: () {
           FocusScope.of(context).unfocus();
         },
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+        child: _isLoading
+            ? const Center(
+                child: CircularProgressIndicator(),
+              )
+            : SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
             Text(
               'Picklist and Print Settings',
               style: GoogleFonts.inter(
@@ -310,7 +332,12 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
               value: 'compact',
               label: 'Compact (2/3 size print)',
               onChanged: (value) {
-                setState(() => _awbLayout = value!);
+                setState(() {
+                  _awbLayout = value!;
+                  if (_awbLayout != 'full_page') {
+                    _printsPerPage = '1';
+                  }
+                });
               },
             ),
             _buildRadioTile(
@@ -318,7 +345,12 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
               value: 'thermal',
               label: 'Thermal Print',
               onChanged: (value) {
-                setState(() => _awbLayout = value!);
+                setState(() {
+                  _awbLayout = value!;
+                  if (_awbLayout != 'full_page') {
+                    _printsPerPage = '1';
+                  }
+                });
               },
             ),
             _buildRadioTile(
@@ -326,35 +358,39 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
               value: 'full_page',
               label: 'Full page (A4 size print)',
               onChanged: (value) {
-                setState(() => _awbLayout = value!);
+                setState(() {
+                  _awbLayout = value!;
+                });
               },
             ),
-            const SizedBox(height: 24),
-            _buildSectionHeader('Print per page (full page)'),
-            _buildRadioTile(
-              groupValue: _printsPerPage,
-              value: '1',
-              label: '1 Print per page',
-              onChanged: (value) {
-                setState(() => _printsPerPage = value!);
-              },
-            ),
-            _buildRadioTile(
-              groupValue: _printsPerPage,
-              value: '2',
-              label: '2 Prints per page',
-              onChanged: (value) {
-                setState(() => _printsPerPage = value!);
-              },
-            ),
-            _buildRadioTile(
-              groupValue: _printsPerPage,
-              value: '3',
-              label: '3 Prints per page',
-              onChanged: (value) {
-                setState(() => _printsPerPage = value!);
-              },
-            ),
+            if (_awbLayout == 'full_page') ...[
+              const SizedBox(height: 24),
+              _buildSectionHeader('Print per page (full page)'),
+              _buildRadioTile(
+                groupValue: _printsPerPage,
+                value: '1',
+                label: '1 Print per page',
+                onChanged: (value) {
+                  setState(() => _printsPerPage = value!);
+                },
+              ),
+              _buildRadioTile(
+                groupValue: _printsPerPage,
+                value: '2',
+                label: '2 Prints per page',
+                onChanged: (value) {
+                  setState(() => _printsPerPage = value!);
+                },
+              ),
+              _buildRadioTile(
+                groupValue: _printsPerPage,
+                value: '3',
+                label: '3 Prints per page',
+                onChanged: (value) {
+                  setState(() => _printsPerPage = value!);
+                },
+              ),
+            ],
             const SizedBox(height: 24),
             const Divider(color: Color(0xFFE5E5EA), thickness: 1),
             const SizedBox(height: 16),
@@ -796,14 +832,18 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
       final picklistType = _picklistCreation == 'orders' ? 'O' : 'P';
       final showProducts = _displayProductDetails == 'yes' ? '1' : '0';
 
-      int printTypeOptions = 0;
+      int printType = 0;
       if (_awbLayout == 'thermal') {
-        printTypeOptions = 1;
+        printType = 1;
       } else if (_awbLayout == 'full_page') {
-        printTypeOptions = 2;
+        printType = 2;
       }
 
-      final printType = int.tryParse(_printsPerPage) ?? 1;
+      // printTypeOptions is always 1, except when printType = 2 (full page), then use page count
+      int printTypeOptions = 1;
+      if (printType == 2) {
+        printTypeOptions = int.tryParse(_printsPerPage) ?? 1;
+      }
 
       await _picklistService.saveGeneralSettings(
         acno: acno,

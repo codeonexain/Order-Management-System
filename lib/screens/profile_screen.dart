@@ -19,7 +19,7 @@ import '../widgets/transition.dart';
 
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({Key? key}) : super(key: key);
+  const ProfileScreen({super.key});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -29,7 +29,7 @@ class ProfileScreen extends StatefulWidget {
 class _BankSearchDialog extends StatefulWidget {
   final List<Map<String, dynamic>> banks;
   final Map<String, dynamic>? initialBank;
-  const _BankSearchDialog({Key? key, required this.banks, this.initialBank}) : super(key: key);
+  const _BankSearchDialog({required this.banks, this.initialBank});
 
   @override
   State<_BankSearchDialog> createState() => _BankSearchDialogState();
@@ -310,7 +310,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String? _bankError;
 
   
-  XFile? _cnicImage;
+  XFile? _cnicImage; // CNIC front image (existing behaviour)
+  XFile? _cnicBackImage;
+  XFile? _chequeImage;
   final ImagePicker _picker = ImagePicker();
   bool _removeCurrentCnic = false;
 
@@ -321,7 +323,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _cnicImage = image;
       });
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('cnic_image_path', image.path);
+      await prefs.setString('cnic_front_image_path', image.path);
+      // Backward compatibility with older key
+      await prefs.remove('cnic_image_path');
     }
   }
 
@@ -331,7 +335,48 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
     // Clear the stored path
     SharedPreferences.getInstance().then((prefs) {
+      prefs.remove('cnic_front_image_path');
       prefs.remove('cnic_image_path');
+    });
+  }
+
+  Future<void> _pickCnicBackImage() async {
+    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+    if (image != null) {
+      setState(() {
+        _cnicBackImage = image;
+      });
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('cnic_back_image_path', image.path);
+    }
+  }
+
+  void _removeCnicBackImage() {
+    setState(() {
+      _cnicBackImage = null;
+    });
+    SharedPreferences.getInstance().then((prefs) {
+      prefs.remove('cnic_back_image_path');
+    });
+  }
+
+  Future<void> _pickChequeImage() async {
+    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+    if (image != null) {
+      setState(() {
+        _chequeImage = image;
+      });
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('cheque_image_path', image.path);
+    }
+  }
+
+  void _removeChequeImage() {
+    setState(() {
+      _chequeImage = null;
+    });
+    SharedPreferences.getInstance().then((prefs) {
+      prefs.remove('cheque_image_path');
     });
   }
 
@@ -414,6 +459,162 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  void _showCnicBackImageFullScreen() {
+    if (profileData?['cnic_back_image'] != null && profileData!['cnic_back_image'].toString().isNotEmpty) {
+      showDialog(
+        context: context,
+        builder: (context) => Dialog(
+          backgroundColor: Colors.transparent,
+          child: Stack(
+            children: [
+              // Full screen image
+              Center(
+                child: InteractiveViewer(
+                  child: Image.network(
+                    getCnicImageUrl(profileData!['cnic_back_image'], profileData!['acno']),
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => const Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.broken_image, size: 64, color: Colors.white),
+                          SizedBox(height: 16),
+                          Text(
+                            'Failed to load image',
+                            style: TextStyle(color: Colors.white, fontSize: 16),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              // Close button
+              Positioned(
+                top: 40,
+                right: 20,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: Colors.black54,
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    icon: const Icon(Icons.close_rounded, color: Colors.white),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+  }
+
+  void _showCnicFrontImageFullScreen() {
+    if (profileData?['cnic_image'] != null && profileData!['cnic_image'].toString().isNotEmpty) {
+      showDialog(
+        context: context,
+        builder: (context) => Dialog(
+          backgroundColor: Colors.transparent,
+          child: Stack(
+            children: [
+              // Full screen image
+              Center(
+                child: InteractiveViewer(
+                  child: Image.network(
+                    getCnicImageUrl(profileData!['cnic_image'], profileData!['acno']),
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => const Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.broken_image, size: 64, color: Colors.white),
+                          SizedBox(height: 16),
+                          Text(
+                            'Failed to load image',
+                            style: TextStyle(color: Colors.white, fontSize: 16),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              // Close button
+              Positioned(
+                top: 40,
+                right: 20,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: Colors.black54,
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    icon: const Icon(Icons.close_rounded, color: Colors.white),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+  }
+
+  void _showChequeImageFullScreen() {
+    if (profileData?['cheque_image'] != null && profileData!['cheque_image'].toString().isNotEmpty) {
+      showDialog(
+        context: context,
+        builder: (context) => Dialog(
+          backgroundColor: Colors.transparent,
+          child: Stack(
+            children: [
+              // Full screen image
+              Center(
+                child: InteractiveViewer(
+                  child: Image.network(
+                    getCnicImageUrl(profileData!['cheque_image'], profileData!['acno']),
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => const Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.broken_image, size: 64, color: Colors.white),
+                          SizedBox(height: 16),
+                          Text(
+                            'Failed to load image',
+                            style: TextStyle(color: Colors.white, fontSize: 16),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              // Close button
+              Positioned(
+                top: 40,
+                right: 20,
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: Colors.black54,
+                    shape: BoxShape.circle,
+                  ),
+                  child: IconButton(
+                    icon: const Icon(Icons.close_rounded, color: Colors.white),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -424,10 +625,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _loadCnicImageFromPrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    final path = prefs.getString('cnic_image_path');
-    if (path != null && path.isNotEmpty) {
+    // Front image: migrate old key if present
+    final frontPath = prefs.getString('cnic_front_image_path') ?? prefs.getString('cnic_image_path');
+    if (frontPath != null && frontPath.isNotEmpty) {
       setState(() {
-        _cnicImage = XFile(path);
+        _cnicImage = XFile(frontPath);
+      });
+      // Clean up legacy key
+      if (prefs.getString('cnic_image_path') != null) {
+        await prefs.remove('cnic_image_path');
+      }
+    }
+
+    final backPath = prefs.getString('cnic_back_image_path');
+    if (backPath != null && backPath.isNotEmpty) {
+      setState(() {
+        _cnicBackImage = XFile(backPath);
+      });
+    }
+
+    final chequePath = prefs.getString('cheque_image_path');
+    if (chequePath != null && chequePath.isNotEmpty) {
+      setState(() {
+        _chequeImage = XFile(chequePath);
       });
     }
   }
@@ -687,8 +907,83 @@ class _ProfileScreenState extends State<ProfileScreen> {
         cnicImageBase64 = '';
       }
 
+      // NEW: map CNIC front + encode back & cheque images
+      final String cnicFrontImageBase64 = cnicImageBase64;
+
+      // CNIC back image (optional)
+      String cnicBackImageBase64 = '';
+      if (_cnicBackImage != null) {
+        // New image selected
+        try {
+          final bytes = await _cnicBackImage!.readAsBytes();
+          cnicBackImageBase64 = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+        } catch (e) {
+          customSnackBar('Error', 'Failed to process CNIC back image');
+          return;
+        }
+      } else if (profileData?['cnic_back_image'] != null && profileData!['cnic_back_image'].toString().isNotEmpty) {
+        // Use existing image - convert to base64
+        if (profileData!['cnic_back_image'].toString().startsWith('data:image')) {
+          cnicBackImageBase64 = profileData!['cnic_back_image'];
+        } else {
+          try {
+            final cnicBackUrl = getCnicImageUrl(profileData!['cnic_back_image'], profileData!['acno']);
+            if (cnicBackUrl.isNotEmpty) {
+              final response = await Dio().get(cnicBackUrl, options: Options(responseType: ResponseType.bytes));
+              if (response.statusCode == 200) {
+                cnicBackImageBase64 = 'data:image/jpeg;base64,${base64Encode(response.data)}';
+              } else {
+                cnicBackImageBase64 = profileData!['cnic_back_image'];
+              }
+            } else {
+              cnicBackImageBase64 = profileData!['cnic_back_image'];
+            }
+          } catch (e) {
+            cnicBackImageBase64 = profileData!['cnic_back_image'];
+          }
+        }
+      }
+
+      // Cheque image (optional)
+      String chequeImageBase64 = '';
+      if (_chequeImage != null) {
+        // New image selected
+        try {
+          final bytes = await _chequeImage!.readAsBytes();
+          chequeImageBase64 = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+        } catch (e) {
+          customSnackBar('Error', 'Failed to process cheque image');
+          return;
+        }
+      } else if (profileData?['cheque_image'] != null && profileData!['cheque_image'].toString().isNotEmpty) {
+        // Use existing image - convert to base64
+        if (profileData!['cheque_image'].toString().startsWith('data:image')) {
+          chequeImageBase64 = profileData!['cheque_image'];
+        } else {
+          try {
+            final chequeUrl = getCnicImageUrl(profileData!['cheque_image'], profileData!['acno']);
+            if (chequeUrl.isNotEmpty) {
+              final response = await Dio().get(chequeUrl, options: Options(responseType: ResponseType.bytes));
+              if (response.statusCode == 200) {
+                chequeImageBase64 = 'data:image/jpeg;base64,${base64Encode(response.data)}';
+              } else {
+                chequeImageBase64 = profileData!['cheque_image'];
+              }
+            } else {
+              chequeImageBase64 = profileData!['cheque_image'];
+            }
+          } catch (e) {
+            chequeImageBase64 = profileData!['cheque_image'];
+          }
+        }
+      }
+
+      // Wallet detection for payload
       final bankName = (selectedBank?['name']?.toString() ?? '').toLowerCase();
-      final isWallet = bankName.contains('easypaisa') || bankName.contains('jazzcash') || bankName.contains('sadapay') || bankName.contains('nayapay');
+      final isWallet = bankName.contains('easypaisa') ||
+          bankName.contains('jazzcash') ||
+          bankName.contains('sadapay') ||
+          bankName.contains('nayapay');
 
       final profile = CustomerProfile(
         customerId: currentUser.customerId,
@@ -700,7 +995,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
         address: addressController.text.trim(),
         cnic: cnicController.text.trim(),
         cnicExpiry: cnicExpiryController.text.trim(),
+
+        // keep old single-field (if backend still reads it)
         cnicImage: cnicImageBase64,
+
+        // NEW 3 params
+        cnicFrontImage: cnicFrontImageBase64,
+        cnicBackImage: cnicBackImageBase64,
+        chequeImage: chequeImageBase64,
+
         hostingReceipt: profileData?['hosting_receipt'] ?? '',
         businessName: businessNameController.text.trim(),
         businessAddress: businessAddressController.text.trim(),
@@ -708,8 +1011,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         accountTitle: accountTitleController.text.trim(),
         accountNumber: accountNumberController.text.trim(),
         iban: isWallet ? '0' : ibanController.text.trim(),
-        bankId: selectedBank != null ? int.tryParse(selectedBank!['id'].toString()) ?? 0 : 0,
-        isBase64: '1', 
+        bankId: selectedBank != null
+            ? int.tryParse(selectedBank!['id'].toString()) ?? 0
+            : 0,
+        isBase64: '1', // always 1
         onboardType: profileData?['onboard_type'] ?? '',
       );
 
@@ -720,9 +1025,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
         
         // Clear temporary CNIC image and reset flags after successful update
         _cnicImage = null;
+        _cnicBackImage = null;
+        _chequeImage = null;
         _removeCurrentCnic = false;
         SharedPreferences.getInstance().then((prefs) {
+          prefs.remove('cnic_front_image_path');
           prefs.remove('cnic_image_path');
+          prefs.remove('cnic_back_image_path');
+          prefs.remove('cheque_image_path');
         });
         
         setState(() {
@@ -796,10 +1106,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     // Cancel editing - restore original data and clear new image
                     _populateControllers();
                     _cnicImage = null;
+                    _cnicBackImage = null;
+                    _chequeImage = null;
                     _removeCurrentCnic = false;
                     // Clear stored path
                     SharedPreferences.getInstance().then((prefs) {
+                      prefs.remove('cnic_front_image_path');
                       prefs.remove('cnic_image_path');
+                      prefs.remove('cnic_back_image_path');
+                      prefs.remove('cheque_image_path');
                     });
                   }
                   isEditing = !isEditing;
@@ -1039,187 +1354,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         if (!(isEditing && isWalletBank))
                           _profileField('IBAN Number', ibanController, isEditing, hasError: fieldErrors['IBAN Number'] == true),
                       
-                      // CNIC Image Section - Show existing image when not editing
-                      if (!isEditing && (profileData?['cnic_image'] != null && profileData!['cnic_image'].toString().isNotEmpty))
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'CNIC Image',
-                              style: TextStyle(
-                                fontFamily: 'SF Pro Display',
-                                fontWeight: FontWeight.w500,
-                                fontSize: 14,
-                                color: Colors.black,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            GestureDetector(
-                              onTap: () => _showCnicImageFullScreen(),
-                              child: Container(
-                                width: double.infinity,
-                                height: 200,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF5F5F7),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: const Color(0xFFE0E0E0)),
-                                ),
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(12),
-                                  child: Image.network(
-                                    getCnicImageUrl(profileData!['cnic_image'], profileData!['acno']),
-                                    width: double.infinity,
-                                    height: 200,
-                                    fit: BoxFit.cover,
-                                    errorBuilder: (context, error, stackTrace) => const Center(
-                                      child: Column(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Icon(Icons.broken_image, size: 48, color: Colors.grey),
-                                          SizedBox(height: 8),
-                                          Text(
-                                            'Failed to load image',
-                                            style: TextStyle(color: Colors.grey, fontSize: 12),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    loadingBuilder: (context, child, loadingProgress) {
-                                      if (loadingProgress == null) return child;
-                                      return const Center(
-                                        child: CircularProgressIndicator(color: Color(0xFF007AFF)),
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ),
-                            ),
-
-                          ],
-                        ),
+                      // Images Section - Display at the bottom after all fields
+                      const SizedBox(height: 16),
+                      _buildImagesSection(),
+                      const SizedBox(height: 16),
                       
                       if (isEditing) ...[
-                        
-                                                // CNIC Image Upload Section when editing
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'CNIC Image',
-                              style: TextStyle(
-                                fontFamily: 'SF Pro Display',
-                                fontWeight: FontWeight.w500,
-                                fontSize: 14,
-                                color: Colors.black,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            // Current CNIC Image (if exists)
-                            if (profileData?['cnic_image'] != null && profileData!['cnic_image'].toString().isNotEmpty)
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    'Current CNIC Image',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.grey,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Container(
-                                    width: double.infinity,
-                                    height: 150,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFFF5F5F7),
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(color: const Color(0xFFE0E0E0)),
-                                    ),
-                                    child: ClipRRect(
-                                      borderRadius: BorderRadius.circular(8),
-                                      child: Image.network(
-                                        getCnicImageUrl(profileData!['cnic_image'], profileData!['acno']),
-                                        width: double.infinity,
-                                        height: 150,
-                                        fit: BoxFit.cover,
-                                        errorBuilder: (context, error, stackTrace) => const Center(
-                                          child: Icon(Icons.broken_image, size: 32, color: Colors.grey),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                                                     const SizedBox(height: 12),
-                                 ],
-                               ),
-                            // New CNIC Image Selection
-                            Container(
-                              width: double.infinity,
-                              height: 120,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFF5F5F7),
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: const Color(0xFFE0E0E0)),
-                              ),
-                              child: Material(
-                                color: Colors.transparent,
-                                child: InkWell(
-                                  borderRadius: BorderRadius.circular(8),
-                                  onTap: _pickCnicImage,
-                                  child: _cnicImage != null
-                                      ? ClipRRect(
-                                          borderRadius: BorderRadius.circular(8),
-                                          child: Stack(
-                                            children: [
-                                              Image.file(
-                                                File(_cnicImage!.path),
-                                                width: double.infinity,
-                                                height: 120,
-                                                fit: BoxFit.cover,
-                                              ),
-                                              // Remove button overlay
-                                              Positioned(
-                                                top: 8,
-                                                right: 8,
-                                                child: Container(
-                                                  decoration: const BoxDecoration(
-                                                    color: Colors.red,
-                                                    shape: BoxShape.circle,
-                                                  ),
-                                                  child: IconButton(
-                                                    icon: const Icon(Icons.close_rounded, color: Colors.white, size: 16),
-                                                    onPressed: _removeCnicImage,
-                                                    padding: EdgeInsets.zero,
-                                                    constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        )
-                                      : const Center(
-                                          child: Column(
-                                            mainAxisAlignment: MainAxisAlignment.center,
-                                            children: [
-                                              Icon(Icons.add_photo_alternate_rounded, color: Color(0xFF007AFF), size: 32),
-                                              SizedBox(height: 8),
-                                              Text(
-                                                'Tap to select CNIC image',
-                                                style: TextStyle(
-                                                  fontSize: 14,
-                                                  color: Color(0xFF007AFF),
-                                                  fontWeight: FontWeight.w500,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                ),
-                              ),
-                                                         ),
-                             const SizedBox(height: 16),
-                          ],
-                        ),
                         
                         Row(
                           children: [
@@ -1302,6 +1442,268 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onOrderListTap: () => Get.to(() => OrderListScreen(from: 'profile')),
                 onReportsTap: () => Get.to(() => report.ReportsScreen(from: 'profile')),
               ),
+    );
+  }
+
+  Widget _buildImagesSection() {
+    // In view mode, check if any image exists
+    final bool hasCnicFront = profileData?['cnic_image'] != null && profileData!['cnic_image'].toString().isNotEmpty;
+    final bool hasCnicBack = profileData?['cnic_back_image'] != null && profileData!['cnic_back_image'].toString().isNotEmpty;
+    final bool hasCheque = profileData?['cheque_image'] != null && profileData!['cheque_image'].toString().isNotEmpty;
+    final bool hasAnyImage = hasCnicFront || hasCnicBack || hasCheque;
+
+    // In view mode, hide entire section if no images exist
+    if (!isEditing && !hasAnyImage) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          isEditing ? 'Documents (Tap to ${hasAnyImage ? 'change' : 'upload'})' : 'Documents',
+          style: const TextStyle(
+            fontFamily: 'SF Pro Display',
+            fontWeight: FontWeight.w600,
+            fontSize: 16,
+            color: Colors.black,
+          ),
+        ),
+        const SizedBox(height: 12),
+        
+        // CNIC Front Image
+        _buildImageField(
+          label: 'CNIC Front Image',
+          existingImageUrl: hasCnicFront
+              ? getCnicImageUrl(profileData!['cnic_image'], profileData!['acno'])
+              : null,
+          newImage: _cnicImage,
+          onTap: isEditing ? _pickCnicImage : () => _showCnicFrontImageFullScreen(),
+          onRemove: isEditing ? _removeCnicImage : null,
+          placeholderText: 'Tap to upload CNIC front image',
+        ),
+        const SizedBox(height: 12),
+        
+        // CNIC Back Image
+        _buildImageField(
+          label: 'CNIC Back Image',
+          existingImageUrl: hasCnicBack
+              ? getCnicImageUrl(profileData!['cnic_back_image'], profileData!['acno'])
+              : null,
+          newImage: _cnicBackImage,
+          onTap: isEditing ? _pickCnicBackImage : () => _showCnicBackImageFullScreen(),
+          onRemove: isEditing ? _removeCnicBackImage : null,
+          placeholderText: 'Tap to upload CNIC back image',
+        ),
+        const SizedBox(height: 12),
+        
+        // Cheque Image
+        _buildImageField(
+          label: 'Cheque Image',
+          existingImageUrl: hasCheque
+              ? getCnicImageUrl(profileData!['cheque_image'], profileData!['acno'])
+              : null,
+          newImage: _chequeImage,
+          onTap: isEditing ? _pickChequeImage : () => _showChequeImageFullScreen(),
+          onRemove: isEditing ? _removeChequeImage : null,
+          placeholderText: 'Tap to upload cheque image',
+        ),
+      ],
+    );
+  }
+
+  Widget _buildImageField({
+    required String label,
+    String? existingImageUrl,
+    XFile? newImage,
+    required VoidCallback onTap,
+    VoidCallback? onRemove,
+    required String placeholderText,
+  }) {
+    final bool hasExistingImage = existingImageUrl != null;
+    final bool hasNewImage = newImage != null;
+    final bool hasAnyImage = hasExistingImage || hasNewImage;
+    
+    // In view mode, hide if no image exists
+    if (!isEditing && !hasAnyImage) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(
+            fontFamily: 'SF Pro Display',
+            fontWeight: FontWeight.w500,
+            fontSize: 14,
+            color: Colors.black,
+          ),
+        ),
+        const SizedBox(height: 8),
+        GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: double.infinity,
+            height: isEditing ? 140 : 200,
+            decoration: BoxDecoration(
+              color: const Color(0xFFF5F5F7),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: isEditing ? const Color(0xFF007AFF).withOpacity(0.3) : const Color(0xFFE0E0E0),
+                width: isEditing ? 2 : 1,
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: hasAnyImage
+                  ? Stack(
+                      children: [
+                        // Display new image if selected, otherwise show existing
+                        if (hasNewImage)
+                          Image.file(
+                            File(newImage.path),
+                            width: double.infinity,
+                            height: isEditing ? 140 : 200,
+                            fit: BoxFit.cover,
+                          )
+                        else if (hasExistingImage)
+                          Image.network(
+                            existingImageUrl,
+                            width: double.infinity,
+                            height: isEditing ? 140 : 200,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) => const Center(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.broken_image, size: 48, color: Colors.grey),
+                                  SizedBox(height: 8),
+                                  Text(
+                                    'Failed to load image',
+                                    style: TextStyle(color: Colors.grey, fontSize: 12),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            loadingBuilder: (context, child, loadingProgress) {
+                              if (loadingProgress == null) return child;
+                              return const Center(
+                                child: CircularProgressIndicator(color: Color(0xFF007AFF)),
+                              );
+                            },
+                          ),
+                        
+                        // Show remove button only in edit mode and if new image is selected
+                        if (isEditing && hasNewImage && onRemove != null)
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.red,
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.2),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
+                              ),
+                              child: IconButton(
+                                icon: const Icon(Icons.close_rounded, color: Colors.white, size: 18),
+                                onPressed: onRemove,
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
+                              ),
+                            ),
+                          ),
+                        
+                        // Show "Tap to change" overlay when in edit mode and showing existing image
+                        if (isEditing && !hasNewImage && hasExistingImage)
+                          Positioned.fill(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.transparent,
+                                    Colors.black.withOpacity(0.5),
+                                  ],
+                                ),
+                              ),
+                              child: const Align(
+                                alignment: Alignment.bottomCenter,
+                                child: Padding(
+                                  padding: EdgeInsets.all(12.0),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.edit, color: Colors.white, size: 18),
+                                      SizedBox(width: 6),
+                                      Text(
+                                        'Tap to change',
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        
+                        // Show view fullscreen icon in view mode
+                        if (!isEditing && hasExistingImage)
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.black54,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: const Icon(
+                                Icons.fullscreen,
+                                color: Colors.white,
+                                size: 20,
+                              ),
+                            ),
+                          ),
+                      ],
+                    )
+                  : Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.add_photo_alternate_rounded, color: Color(0xFF007AFF), size: 40),
+                          const SizedBox(height: 12),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Text(
+                              placeholderText,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                color: Color(0xFF007AFF),
+                                fontWeight: FontWeight.w500,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 

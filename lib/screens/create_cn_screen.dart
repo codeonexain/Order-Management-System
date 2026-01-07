@@ -387,6 +387,12 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
   bool _isInitialLoading = true;
   int _loadingCount = 0;
 
+  // OEX customer couriers
+  List<Map<String, dynamic>> oexCustomerCouriers = [];
+  String? selectedOexCustomerCourier;
+  bool _isLoadingOexCouriers = false;
+  bool _showOexField = false;
+
   
   bool _showValidationErrors = false;
   Map<String, bool> _fieldErrors = {
@@ -549,6 +555,55 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
     }
   }
 
+  Future<void> _fetchOexCustomerCouriers(String acno, String courierId, String customerCourierId) async {
+    setState(() { _isLoadingOexCouriers = true; });
+    try {
+      final dio = Dio();
+      final response = await dio.post(
+        ApiConfig.getEndpointUrl(ApiConfig.oexCustomerCouriersEndpoint),
+        data: {
+          'acno': acno,
+          'courier_id': courierId,
+          'customer_courier_id': customerCourierId,
+        },
+        options: Options(headers: {'Content-Type': 'application/json'}),
+      );
+      
+      if (response.statusCode == 200 && response.data != null) {
+        final data = response.data;
+        List<dynamic> couriersList = [];
+        
+        if (data is List) {
+          couriersList = data;
+        } else if (data is Map && data['data'] != null) {
+          couriersList = data['data'] is List ? data['data'] : [];
+        } else if (data is Map && data['payload'] != null) {
+          couriersList = data['payload'] is List ? data['payload'] : [];
+        }
+        
+        setState(() {
+          oexCustomerCouriers = couriersList.map((e) => {
+            'id': e['id']?.toString() ?? '',
+            'courier_id': e['courier_id']?.toString() ?? '',
+            'name': e['name']?.toString() ?? e['courier_name']?.toString() ?? '',
+          }).where((e) => e['name']!.isNotEmpty).toList();
+          _isLoadingOexCouriers = false;
+        });
+      } else {
+        setState(() {
+          oexCustomerCouriers = [];
+          _isLoadingOexCouriers = false;
+        });
+      }
+    } catch (e) {
+      print('Error fetching OEX customer couriers: $e');
+      setState(() {
+        oexCustomerCouriers = [];
+        _isLoadingOexCouriers = false;
+      });
+    }
+  }
+
   Future<void> _fetchServiceCodes() async {
     setState(() { _isLoadingServiceCodes = true; });
     try {
@@ -558,16 +613,71 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
       
       String? courierId;
       String? customerCourierId;
+      String? oexCustomerCourierId;
       
-      if (selectedAccount != null && selectedAccount != 'Select Your Account') {
+      print('DEBUG _fetchServiceCodes: selectedAccount = $selectedAccount');
+      if (selectedAccount != null && selectedAccount != 'Select Your Account' && selectedAccount != 'Select your Account') {
         try {
-          final selectedAccountObj = _accounts.firstWhere(
+          print('DEBUG _fetchServiceCodes: Account is selected, searching in _accounts');
+          CourierAccount selectedAccountObj = _accounts.firstWhere(
             (account) => _accountDropdownValue(account) == selectedAccount,
+            orElse: () => throw Exception('Account not found in _accounts list'),
           );
+          print('DEBUG _fetchServiceCodes: Found account object');
           courierId = selectedAccountObj.courierId;
           customerCourierId = selectedAccountObj.id;
-        } catch (e) {
+          print('DEBUG _fetchServiceCodes: courierId = $courierId, customerCourierId = $customerCourierId');
           
+          // Check if OEX is enabled
+          final isOexEnabled = selectedAccountObj.isOexCondition == '1';
+          if (isOexEnabled) {
+            print('DEBUG _fetchServiceCodes: OEX is enabled');
+            print('DEBUG _fetchServiceCodes: selectedOexCustomerCourier = $selectedOexCustomerCourier');
+            print('DEBUG _fetchServiceCodes: oexCustomerCouriers list = $oexCustomerCouriers');
+            // If OEX is enabled, require OEX customer courier selection
+            if (selectedOexCustomerCourier == null || selectedOexCustomerCourier!.isEmpty) {
+              print('DEBUG _fetchServiceCodes: No OEX courier selected, returning early');
+              setState(() {
+                serviceCodes = [];
+                selectedServiceCode = null;
+                _isLoadingServiceCodes = false;
+              });
+              return;
+            }
+            // Get the OEX customer courier ID
+            Map<String, dynamic>? oexCourier;
+            for (final courier in oexCustomerCouriers) {
+              if (courier['name'] == selectedOexCustomerCourier) {
+                oexCourier = courier;
+                break;
+              }
+            }
+            if (oexCourier == null) {
+              print('DEBUG _fetchServiceCodes: No matching OEX courier found, returning early');
+              setState(() {
+                serviceCodes = [];
+                selectedServiceCode = null;
+                _isLoadingServiceCodes = false;
+              });
+              return;
+            }
+            print('DEBUG _fetchServiceCodes: Found OEX courier = $oexCourier');
+            oexCustomerCourierId = oexCourier['id']?.toString();
+            print('DEBUG _fetchServiceCodes: oexCustomerCourierId = $oexCustomerCourierId');
+            
+            if (oexCustomerCourierId == null || oexCustomerCourierId.isEmpty) {
+              print('DEBUG _fetchServiceCodes: OEX courier ID is null/empty, returning early');
+              setState(() {
+                serviceCodes = [];
+                selectedServiceCode = null;
+                _isLoadingServiceCodes = false;
+              });
+              return;
+            }
+            print('DEBUG _fetchServiceCodes: OEX courier ID is valid, continuing...');
+          }
+        } catch (e) {
+          print('DEBUG _fetchServiceCodes: Exception in account parsing = $e');
           setState(() {
             serviceCodes = [];
             selectedServiceCode = null;
@@ -576,7 +686,7 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
           return;
         }
       } else {
-        
+        print('DEBUG _fetchServiceCodes: No account selected, returning early');
         setState(() {
           serviceCodes = [];
           selectedServiceCode = null;
@@ -585,8 +695,9 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
         return;
       }
       
-      
+      print('DEBUG _fetchServiceCodes: Before null check - courierId = $courierId, customerCourierId = $customerCourierId');
       if (courierId == null || customerCourierId == null) {
+        print('DEBUG _fetchServiceCodes: Courier or customer courier ID is null, returning early');
         setState(() {
           serviceCodes = [];
           selectedServiceCode = null;
@@ -596,21 +707,45 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
       }
       
       final dio = Dio();
+      final requestBody = {
+        "acno": acno,
+        "courier_id": int.tryParse(courierId) ?? 1,
+        "customer_courier_id": int.tryParse(customerCourierId) ?? 55,
+      };
+      
+      // Add OEX customer courier ID if available (use courier_id for service code API)
+      if (oexCustomerCourierId != null && oexCustomerCourierId.isNotEmpty) {
+        Map<String, dynamic>? oexCourier;
+        for (final courier in oexCustomerCouriers) {
+          if (courier['id']?.toString() == oexCustomerCourierId) {
+            oexCourier = courier;
+            break;
+          }
+        }
+        final courierIdValue = oexCourier?['courier_id']?.toString();
+        print('DEBUG _fetchServiceCodes: OEX courier for API = $oexCourier, courierIdValue = $courierIdValue');
+        if (courierIdValue != null && courierIdValue.isNotEmpty) {
+          requestBody['oex_customer_courier_id'] = int.tryParse(courierIdValue) ?? 1;
+        }
+      }
+      
+      print('DEBUG _fetchServiceCodes: Final request body = $requestBody');
       final response = await dio.post(
         ApiConfig.getEndpointUrl(ApiConfig.orderGetServiceCodeEndpoint),
-        data: {
-          "acno": acno,
-          "courier_id": int.tryParse(courierId) ?? 1,
-          "customer_courier_id": int.tryParse(customerCourierId) ?? 55,
-        },
+        data: requestBody,
         options: Options(headers: {'Content-Type': 'application/json'}),
       );
+      print('DEBUG _fetchServiceCodes: Response status code = ${response.statusCode}');
+      print('DEBUG _fetchServiceCodes: Response data = ${response.data}');
       if (response.statusCode == 200 && response.data != null) {
         final data = response.data;
         List<Map<String, dynamic>> codes = [];
+        print('DEBUG _fetchServiceCodes: data type = ${data.runtimeType}');
+        print('DEBUG _fetchServiceCodes: data keys = ${data is Map ? data.keys.toList() : "not a map"}');
         if (data is Map && data['service_code'] is List) {
-          
+          print('DEBUG _fetchServiceCodes: Using data["service_code"] branch');
           final rawList = data['service_code'];
+          print('DEBUG _fetchServiceCodes: rawList length = ${rawList.length}');
           if (rawList.isNotEmpty && rawList.first is Map && rawList.first.containsKey('service_code')) {
             codes = List<Map<String, dynamic>>.from(rawList.map((e) => {
               'service_code': e['service_code']?.toString() ?? '',
@@ -623,7 +758,9 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
             }));
           }
         } else if (data is Map && data['payload'] is List) {
+          print('DEBUG _fetchServiceCodes: Using data["payload"] branch');
           final rawList = data['payload'];
+          print('DEBUG _fetchServiceCodes: rawList length = ${rawList.length}');
           if (rawList.isNotEmpty && rawList.first is Map && rawList.first.containsKey('service_code')) {
             codes = List<Map<String, dynamic>>.from(rawList.map((e) => {
               'service_code': e['service_code']?.toString() ?? '',
@@ -636,6 +773,8 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
             }));
           }
         }
+        print('DEBUG _fetchServiceCodes: Final codes list = $codes');
+        print('DEBUG _fetchServiceCodes: codes.length = ${codes.length}');
         setState(() {
           serviceCodes = codes;
           
@@ -644,7 +783,10 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
           }
           _isLoadingServiceCodes = false;
         });
+        print('DEBUG _fetchServiceCodes: serviceCodes after setState = $serviceCodes');
+        print('DEBUG _fetchServiceCodes: _isLoadingServiceCodes after setState = $_isLoadingServiceCodes');
       } else {
+        print('DEBUG _fetchServiceCodes: Response check failed - status: ${response.statusCode}, data null: ${response.data == null}');
         setState(() {
           serviceCodes = [];
           selectedServiceCode = null;
@@ -652,6 +794,7 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
         });
       }
     } catch (e) {
+      print('DEBUG _fetchServiceCodes: Exception caught = $e');
       setState(() {
         serviceCodes = [];
         selectedServiceCode = null;
@@ -1030,8 +1173,35 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                           );
                           final courierId = int.tryParse(selectedAccountObj.courierId) ?? 1;
                           final customerCourierId = int.tryParse(selectedAccountObj.id) ?? 55;
+                          
+                          // Check if OEX condition is enabled
+                          final isOexEnabled = selectedAccountObj.isOexCondition == '1';
+                          print('DEBUG: isOexCondition value: ${selectedAccountObj.isOexCondition}, isOexEnabled: $isOexEnabled');
+                          setState(() {
+                            _showOexField = isOexEnabled;
+                            selectedOexCustomerCourier = null;
+                            oexCustomerCouriers = [];
+                            // Clear service codes if OEX is enabled (will be fetched after OEX courier selection)
+                            if (isOexEnabled) {
+                              serviceCodes = [];
+                              selectedServiceCode = null;
+                            }
+                          });
+                          
+                          // Fetch OEX customer couriers if enabled
+                          if (isOexEnabled) {
+                            final user = _authService.currentUser.value;
+                            final acno = user?.acno ?? widget.orders.first['acno'] ?? '';
+                            _fetchOexCustomerCouriers(acno, selectedAccountObj.courierId, selectedAccountObj.id);
+                          }
+                          
                           _fetchPickupLocations(courierId: courierId, customerCourierId: customerCourierId);
-                          _fetchServiceCodes();
+                          
+                          // Only fetch service codes if OEX is not enabled
+                          // For OEX accounts, service codes will be fetched after selecting OEX customer courier
+                          if (!isOexEnabled) {
+                            _fetchServiceCodes();
+                          }
                         }
                       }
                     },
@@ -1077,6 +1247,89 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                     ),
                   ),
                   
+                  // OEX Customer Courier field (conditionally shown)
+                  if (_showOexField)
+                    GestureDetector(
+                      onTap: (oexCustomerCouriers.isEmpty || _isLoadingOexCouriers)
+                          ? null
+                          : () async {
+                              final options = oexCustomerCouriers.map((e) => e['name'] as String).toList();
+                              if (options.isEmpty) {
+                                customSnackBar('Info', 'No OEX customer couriers available');
+                                return;
+                              }
+                              final result = await showModalBottomSheet<String>(
+                                context: context,
+                                isScrollControlled: true,
+                                backgroundColor: Colors.transparent,
+                                builder: (ctx) => _SingleSelectDialog(
+                                  items: options,
+                                  initialValue: selectedOexCustomerCourier,
+                                  title: 'Select OEX Customer Courier',
+                                ),
+                              );
+                              if (result != null) {
+                                setState(() {
+                                  selectedOexCustomerCourier = result;
+                                });
+                                // Fetch service codes after OEX courier selection
+                                await _fetchServiceCodes();
+                              }
+                            },
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: const Color(0xFFE5E5EA),
+                            width: 1,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.08),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                (selectedOexCustomerCourier == null || selectedOexCustomerCourier!.isEmpty)
+                                    ? 'Select OEX Customer Courier'
+                                    : selectedOexCustomerCourier!,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: (selectedOexCustomerCourier == null || selectedOexCustomerCourier!.isEmpty)
+                                      ? Colors.black
+                                      : Colors.black,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (_isLoadingOexCouriers)
+                              Padding(
+                                padding: const EdgeInsets.only(left: 8),
+                                child: SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF007AFF)),
+                                ),
+                              ),
+                            Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              color: (oexCustomerCouriers.isEmpty || _isLoadingOexCouriers)
+                                  ? Colors.grey
+                                  : Color(0xFF222222),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  
                   GestureDetector(
                     onTap: (selectedAccount == null || selectedAccount == 'Select your Account') ? null : () async {
                       _clearFieldError('pickup');
@@ -1094,11 +1347,15 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                       );
                       if (result != null) {
                         setState(() => selectedPickup = result);
-                        final pickupLocation = pickupLocationsWithIds.firstWhere(
-                          (p) => (p['name']?.toString()?.trim() ?? '') == result.trim(),
-                          orElse: () => <String, Object>{},
-                        );
-                        selectedPickupLocationId = int.tryParse(pickupLocation['id']?.toString() ?? '0') ?? 0;
+                        Map<String, dynamic>? pickupLocation;
+                        for (final location in pickupLocationsWithIds) {
+                          final name = location['name']?.toString().trim() ?? '';
+                          if (name == result.trim()) {
+                            pickupLocation = location;
+                            break;
+                          }
+                        }
+                        selectedPickupLocationId = int.tryParse(pickupLocation?['id']?.toString() ?? '0') ?? 0;
                       }
                     },
                     child: Container(
@@ -1193,10 +1450,19 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                                   ),
                                 );
                                 if (result != null) {
-                                  setState(() => selectedServiceCode = serviceCodes.firstWhere(
-                                    (e) => (e['service_name']?.toString() ?? e['service_code']?.toString() ?? '') == result,
-                                    orElse: () => {'service_code': result, 'service_name': result},
-                                  ));
+                                  Map<String, dynamic>? matched;
+                                  for (final code in serviceCodes) {
+                                    final nameOrCode = (code['service_name']?.toString() ?? code['service_code']?.toString() ?? '').trim();
+                                    if (nameOrCode == result) {
+                                      matched = code;
+                                      break;
+                                    }
+                                  }
+                                  matched ??= {
+                                    'service_code': result,
+                                    'service_name': result,
+                                  };
+                                  setState(() => selectedServiceCode = matched);
                                 }
                               },
                         child: Container(
@@ -1621,11 +1887,14 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                           
                           int destinationCityId = 655; 
                           if (selectedCityDropdown != null && selectedCityDropdown!.isNotEmpty) {
-                            final city = citiesWithIds.firstWhere(
-                              (c) => c['name'] == selectedCityDropdown,
-                              orElse: () => <String, Object>{},
-                            );
-                            destinationCityId = city['id'] ?? 655;
+                            Map<String, dynamic>? cityMatch;
+                            for (final city in citiesWithIds) {
+                              if (city['name'] == selectedCityDropdown) {
+                                cityMatch = city;
+                                break;
+                              }
+                            }
+                            destinationCityId = (cityMatch?['id'] as int?) ?? 655;
                           }
                           
                           
@@ -1648,6 +1917,24 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                             "pickup_location_id": pickupLocationIdInt,
                             "detail": detailEntries
                           };
+
+                          // Add oex_customer_courier parameter only if OEX is enabled
+                          if (_showOexField && selectedOexCustomerCourier != null && selectedOexCustomerCourier!.isNotEmpty) {
+                            Map<String, dynamic>? oexCourier;
+                            for (final courier in oexCustomerCouriers) {
+                              if (courier['name'] == selectedOexCustomerCourier) {
+                                oexCourier = courier;
+                                break;
+                              }
+                            }
+                            final oexCustomerCourierId = oexCourier?['id']?.toString();
+                            if (oexCustomerCourierId != null && oexCustomerCourierId.isNotEmpty) {
+                              // Pass as string as required by API
+                              body['oex_customer_courier'] = oexCustomerCourierId;
+                            }
+                          }
+                          
+                          print('DEBUG shipmentCreate body (after OEX): $body');
                           
                           
                           
@@ -1679,10 +1966,14 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                             
                             final List<Map<String, dynamic>> dialogList = widget.orders.map((order) {
                               final orderId = order['id']?.toString() ?? order['order_id']?.toString() ?? '';
-                              final payloadItem = fullPayload.firstWhere(
-                                (item) => (item['order_id']?.toString() ?? '') == orderId,
-                                orElse: () => <String, dynamic>{},
-                              );
+                              Map<String, dynamic>? payloadItem;
+                              for (final item in fullPayload) {
+                                if ((item['order_id']?.toString() ?? '') == orderId) {
+                                  payloadItem = item;
+                                  break;
+                                }
+                              }
+                              payloadItem ??= <String, dynamic>{};
                               return {
                                 'order_id': orderId,
                                 ...payloadItem,
