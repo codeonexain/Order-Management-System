@@ -904,7 +904,7 @@ class _FilterScreenState extends State<FilterScreen> {
               },
               child: AnimationLimiter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
                   child: Column(
                     children: AnimationConfiguration.toStaggeredList(
                       duration: const Duration(milliseconds: 500),
@@ -956,7 +956,10 @@ class _FilterScreenState extends State<FilterScreen> {
                                     Expanded(
                                       child: Text(
                                         selectedOrder ?? 'Select Orders',
-                                        style: TextStyle(fontSize: 15, color: selectedOrder == null ? Colors.black : Colors.black),
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 15,
+                                          color: Colors.black,
+                                        ),
                                         overflow: TextOverflow.ellipsis,
                                         maxLines: 1,
                                       ),

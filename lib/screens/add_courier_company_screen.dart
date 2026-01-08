@@ -177,7 +177,7 @@ class _AddCourierCompanyScreenState extends State<AddCourierCompanyScreen> {
                     ),
                   ),
                   children: [
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 20),
                     GestureDetector(
                       onTap: widget.isEdit ? null : () async {
                         setState(() => isLoadingCouriers = true);
@@ -389,8 +389,9 @@ class _AddCourierCompanyScreenState extends State<AddCourierCompanyScreen> {
                         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         suffixIcon: IconButton(
                           icon: Icon(
-                            obscurePassword ? Icons.visibility_off : Icons.visibility,
-                            color: Colors.grey[600],
+                            obscurePassword ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                            color: Colors.black,
+                            size: 24.0,
                           ),
                           onPressed: () {
                             setState(() {
@@ -433,8 +434,9 @@ class _AddCourierCompanyScreenState extends State<AddCourierCompanyScreen> {
                         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         suffixIcon: IconButton(
                           icon: Icon(
-                            obscureApiKey ? Icons.visibility_off : Icons.visibility,
-                            color: Colors.grey[600],
+                            obscureApiKey ? Icons.visibility_off_rounded : Icons.visibility_rounded,
+                            color: Colors.black,
+                            size: 24.0,
                           ),
                           onPressed: () {
                             setState(() {
@@ -525,7 +527,8 @@ class _AddCourierCompanyScreenState extends State<AddCourierCompanyScreen> {
                           Switch(
                             value: isDefault,
                             onChanged: (val) => setState(() => isDefault = val),
-                            activeColor: Color(0xFF007AFF),
+                            activeColor: Colors.white,
+                            activeTrackColor: Color(0xFF007AFF),
                           ),
                         ],
                       ),

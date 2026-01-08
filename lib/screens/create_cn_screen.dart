@@ -1701,7 +1701,7 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                       width: double.infinity,
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: const Color(0xFFF5F5F7),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
                         boxShadow: [
@@ -1735,14 +1735,14 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                                 child: Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF007AFF).withOpacity(0.1),
+                                    color: const Color(0xFFFF3B30).withOpacity(0.12),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: SvgPicture.asset(
                                     'assets/Delete.svg',
                                     width: 20,
                                     height: 20,
-                                    color: const Color(0xFF007AFF),
+                                    color: const Color(0xFFFF3B30),
                                   ),
                                 ),
                               ),

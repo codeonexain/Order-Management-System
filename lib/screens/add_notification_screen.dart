@@ -292,143 +292,193 @@ class _AddNotificationScreenState extends State<AddNotificationScreen> {
             children: [
               const SizedBox(height: 12),
               
-              GestureDetector(
-                onTap: () async {
-                  if (statusOptions.isEmpty) return;
-                  final result = await showModalBottomSheet<String>(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (ctx) {
-                      String search = '';
-                      List<Map<String, dynamic>> filtered = statusOptions;
-                      return StatefulBuilder(
-                        builder: (context, setState) => Container(
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(20),
-                              topRight: Radius.circular(20),
-                            ),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              
-                              Container(
-                                margin: const EdgeInsets.only(top: 8),
-                                width: 40,
-                                height: 4,
-                                decoration: BoxDecoration(
-                                  color: Colors.grey[300],
-                                  borderRadius: BorderRadius.circular(2),
+              // Multi-select style status field to match Filter screen
+              Builder(
+                builder: (context) {
+                  return GestureDetector(
+                    onTap: () async {
+                      final List<String> statusNames = statusOptions.map((e) => e['name'] as String).toList();
+                      final List<String> selected = selectedStatus == null || selectedStatus!.isEmpty ? [] : [selectedStatus!];
+                      final result = await showModalBottomSheet<List<String>>(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (ctx) {
+                          List<String> tempSelected = List<String>.from(selected);
+                          String search = '';
+                          List<String> filtered = statusNames;
+                          return StatefulBuilder(
+                            builder: (context, setState) => Container(
+                              decoration: const BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.only(
+                                  topLeft: Radius.circular(20),
+                                  topRight: Radius.circular(20),
                                 ),
                               ),
-                              
-                              Flexible(
-                                child: AnimationLimiter(
-                                  child: SingleChildScrollView(
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(20),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: AnimationConfiguration.toStaggeredList(
-                                          duration: const Duration(milliseconds: 400),
-                                          childAnimationBuilder: (widget) => SlideAnimation(
-                                            verticalOffset: 30.0,
-                                            child: FadeInAnimation(
-                                              child: widget,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    margin: const EdgeInsets.only(top: 8),
+                                    width: 40,
+                                    height: 4,
+                                    decoration: BoxDecoration(
+                                      color: Colors.grey[300],
+                                      borderRadius: BorderRadius.circular(2),
+                                    ),
+                                  ),
+                                  Flexible(
+                                    child: AnimationLimiter(
+                                      child: SingleChildScrollView(
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(20),
+                                          child: Column(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: AnimationConfiguration.toStaggeredList(
+                                              duration: const Duration(milliseconds: 400),
+                                              childAnimationBuilder: (widget) => SlideAnimation(
+                                                verticalOffset: 30.0,
+                                                child: FadeInAnimation(
+                                                  child: widget,
+                                                ),
+                                              ),
+                                              children: [
+                                                const Text('Select Status', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 18, color: Colors.black)),
+                                                const SizedBox(height: 12),
+                                                TextField(
+                                                  decoration: InputDecoration(
+                                                    hintText: 'Search',
+                                                    prefixIcon: const Icon(Icons.search_rounded, color: Colors.grey),
+                                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                                                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Colors.grey, width: 2)),
+                                                    contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 8),
+                                                  ),
+                                                  onChanged: (val) => setState(() {
+                                                    search = val;
+                                                    filtered = statusNames.where((s) => s.toLowerCase().contains(val.toLowerCase())).toList();
+                                                  }),
+                                                ),
+                                                const SizedBox(height: 12),
+                                                SizedBox(
+                                                  height: 300,
+                                                  child: ListView.separated(
+                                                    itemCount: filtered.length,
+                                                    separatorBuilder: (_, __) => Container(
+                                                      height: 1,
+                                                      color: Colors.grey.withOpacity(0.2),
+                                                      margin: const EdgeInsets.symmetric(horizontal: 8),
+                                                    ),
+                                                    itemBuilder: (context, i) {
+                                                      final status = filtered[i];
+                                                      final isChecked = tempSelected.contains(status);
+                                                      return ListTile(
+                                                        title: Text(status, style: TextStyle(color: Colors.black, fontWeight: isChecked ? FontWeight.bold : FontWeight.normal)),
+                                                        trailing: Checkbox(
+                                                          value: isChecked,
+                                                          activeColor: Color(0xFF007AFF),
+                                                          onChanged: (checked) {
+                                                            setState(() {
+                                                              if (checked == true) {
+                                                                tempSelected.add(status);
+                                                              } else {
+                                                                tempSelected.remove(status);
+                                                              }
+                                                            });
+                                                          },
+                                                        ),
+                                                        onTap: () {
+                                                          setState(() {
+                                                            if (isChecked) {
+                                                              tempSelected.remove(status);
+                                                            } else {
+                                                              tempSelected.add(status);
+                                                            }
+                                                          });
+                                                        },
+                                                      );
+                                                    },
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 16),
+                                                SizedBox(
+                                                  width: 100,
+                                                  child: ElevatedButton(
+                                                    style: ElevatedButton.styleFrom(
+                                                      backgroundColor: Color(0xFF007AFF),
+                                                      elevation: 0,
+                                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                                      padding: const EdgeInsets.symmetric(vertical: 14),
+                                                    ),
+                                                    onPressed: () {
+                                                      Navigator.of(ctx).pop(tempSelected);
+                                                    },
+                                                    child: const Text('OK', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 15, color: Colors.white)),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
                                           ),
-                                          children: [
-                                            const Text('Select Status', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 18, color: Colors.black)),
-                                            const SizedBox(height: 12),
-                                            TextField(
-                                              decoration: InputDecoration(
-                                                hintText: 'Search',
-                                                prefixIcon: const Icon(Icons.search_rounded, color: Colors.grey),
-                                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                                                focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Colors.grey, width: 2)),
-                                                contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 8),
-                                              ),
-                                              onChanged: (val) => setState(() {
-                                                search = val;
-                                                filtered = statusOptions.where((s) => (s['name'] ?? '').toString().toLowerCase().contains(val.toLowerCase())).toList();
-                                              }),
-                                            ),
-                                            const SizedBox(height: 12),
-                                            SizedBox(
-                                              height: 300,
-                                              child: ListView.separated(
-                                                itemCount: filtered.length,
-                                                separatorBuilder: (_, __) => Container(
-                                                  height: 1,
-                                                  color: Colors.grey.withOpacity(0.2),
-                                                  margin: const EdgeInsets.symmetric(horizontal: 8),
-                                                ),
-                                                itemBuilder: (context, i) {
-                                                  final status = filtered[i]['name'] ?? '';
-                                                  final isSelected = selectedStatus == status;
-                                                  return ListTile(
-                                                    title: Text(status, style: TextStyle(color: isSelected ? Colors.black : Colors.black, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
-                                                    onTap: () => Navigator.of(context).pop(status),
-                                                    selected: isSelected,
-                                                    selectedTileColor: Colors.grey.withOpacity(0.08),
-                                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                                                    trailing: isSelected ? const Icon(Icons.check_circle, color: Colors.black) : null,
-                                                  );
-                                                },
-                                              ),
-                                            ),
-                                          ],
                                         ),
                                       ),
                                     ),
                                   ),
-                                ),
+                                ],
                               ),
-                            ],
-                          ),
-                        ),
+                            ),
+                          );
+                        },
                       );
+                      if (result != null && result.isNotEmpty) {
+                        setState(() {
+                          selectedStatus = result.first;
+                          statusError = false;
+                        });
+                      } else if (result != null && result.isEmpty) {
+                        setState(() {
+                          selectedStatus = null;
+                          statusError = false;
+                        });
+                      }
                     },
-                  );
-                  if (result != null) {
-                    setState(() {
-                      selectedStatus = result;
-                      statusError = false;
-                    });
-                  }
-                },
-                child: Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF3F3F3),
-                    borderRadius: BorderRadius.circular(14),
-                    border: statusError ? Border.all(color: Colors.red, width: 1.5) : null,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          selectedStatus == null || selectedStatus!.isEmpty ? 'Select Status' : selectedStatus!,
-                          style: GoogleFonts.poppins(
-                            fontSize: 15,
-                            color: statusError
-                                ? Colors.red
-                                : (selectedStatus == null || selectedStatus!.isEmpty)
-                                    ? Colors.black
-                                    : Colors.black,
+                    child: Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: statusError ? Border.all(color: Colors.red, width: 1.5) : Border.all(color: const Color(0xFFE5E5EA), width: 1),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.08),
+                            blurRadius: 8,
+                            offset: Offset(0, 2),
                           ),
-                          overflow: TextOverflow.ellipsis,
-                          maxLines: 1,
-                        ),
+                        ],
                       ),
-                      const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
-                    ],
-                  ),
-                ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              selectedStatus == null || selectedStatus!.isEmpty ? 'Select Status' : selectedStatus!,
+                              style: GoogleFonts.poppins(
+                                fontSize: 15,
+                                color: statusError
+                                    ? Colors.red
+                                    : (selectedStatus == null || selectedStatus!.isEmpty)
+                                        ? Colors.black
+                                        : Colors.black,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                              maxLines: 1,
+                            ),
+                          ),
+                          const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 12),
               
@@ -475,26 +525,42 @@ class _AddNotificationScreenState extends State<AddNotificationScreen> {
               ),
               if (email) ...[
                 const SizedBox(height: 12),
-                Container(
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF3F3F3),
-                    borderRadius: BorderRadius.circular(12),
-                    border: subjectError ? Border.all(color: Colors.red, width: 1.5) : null,
-                  ),
-                  child: TextFormField(
+                TextFormField(
                   controller: subjectController,
-                    decoration: InputDecoration(
-                      labelText: 'Subject',
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: InputDecoration(
+                    labelText: 'Subject',
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
                     ),
-                    onChanged: (value) {
-                      if (value.trim().isNotEmpty && subjectError) {
-                        setState(() {
-                          subjectError = false;
-                        });
-                      }
-                    },
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                    ),
+                    filled: true,
+                    fillColor: Colors.white,
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: Color(0xFF007AFF), width: 2),
+                    ),
+                    errorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: Colors.red, width: 2),
+                    ),
+                    focusedErrorBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10),
+                      borderSide: const BorderSide(color: Colors.red, width: 2),
+                    ),
+                  ),
+                  onChanged: (value) {
+                    if (value.trim().isNotEmpty && subjectError) {
+                      setState(() {
+                        subjectError = false;
+                      });
+                    }
+                  },
                   validator: (val) {
                     if (!email) return null;
                     if (val == null || val.trim().isEmpty) {
@@ -502,57 +568,68 @@ class _AddNotificationScreenState extends State<AddNotificationScreen> {
                     }
                     return null;
                   },
-                  ),
                 ),
                 const SizedBox(height: 18),
               ],
-                              Container(
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF3F3F3),
-                    borderRadius: BorderRadius.circular(12),
-                    border: messageError ? Border.all(color: Colors.red, width: 1.5) : null,
-                  ),
-                  child: TextFormField(
-                controller: messageController,
-                focusNode: messageFocusNode,
-                maxLines: 6,
-                    decoration: InputDecoration(
-                      labelText: 'Your Message',
-                      border: InputBorder.none,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-                  alignLabelWithHint: true,
-                ),
-                textAlignVertical: TextAlignVertical.top,
-                onChanged: (value) {
-                  if (value.trim().isNotEmpty && messageError) {
-                    setState(() {
-                      messageError = false;
-                    });
-                  }
-                },
-                validator: (val) {
-                  if (val == null || val.trim().isEmpty) {
-                    return 'Message is required';
-                  }
-                  return null;
-                },
-                  ),
-              ),
+                              TextFormField(
+                                controller: messageController,
+                                focusNode: messageFocusNode,
+                                maxLines: 6,
+                                decoration: InputDecoration(
+                                  labelText: 'Your Message',
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                                  ),
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                  isDense: true,
+                                  contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: const BorderSide(color: Color(0xFF007AFF), width: 2),
+                                  ),
+                                  errorBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: const BorderSide(color: Colors.red, width: 2),
+                                  ),
+                                  focusedErrorBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(10),
+                                    borderSide: const BorderSide(color: Colors.red, width: 2),
+                                  ),
+                                  alignLabelWithHint: true,
+                                ),
+                                textAlignVertical: TextAlignVertical.top,
+                                onChanged: (value) {
+                                  if (value.trim().isNotEmpty && messageError) {
+                                    setState(() {
+                                      messageError = false;
+                                    });
+                                  }
+                                },
+                                validator: (val) {
+                                  if (val == null || val.trim().isEmpty) {
+                                    return 'Message is required';
+                                  }
+                                  return null;
+                                },
+                              ),
               const SizedBox(height: 14),
               
               
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.grey[50],
+                  color: const Color(0xFFF3F3F3),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey[300]!),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    
-                
                     const Text(
                       'Click on any variable to insert it into your message:',
                       style: TextStyle(
@@ -596,11 +673,16 @@ class _AddNotificationScreenState extends State<AddNotificationScreen> {
                     Switch(
                       value: isActive,
                       onChanged: (val) => setState(() => isActive = val),
-                      activeColor: Color(0xFF007AFF),
+                      activeColor: Colors.white,
+                      activeTrackColor: Color(0xFF007AFF),
+                      inactiveThumbColor: Color(0xFFE5E5EA),
+                      inactiveTrackColor: Color(0xFFBDBDBD),
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                     ),
                   ],
                 ),
               ),
+              
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
@@ -665,7 +747,11 @@ class _AddNotificationScreenState extends State<AddNotificationScreen> {
         Switch(
           value: value,
           onChanged: onChanged,
-          activeColor: Color(0xFF007AFF),
+          activeColor: Colors.white,
+          activeTrackColor: Color(0xFF007AFF),
+          inactiveThumbColor: Color(0xFFE5E5EA),
+          inactiveTrackColor: Color(0xFFBDBDBD),
+          materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
       ],
     );
@@ -718,10 +804,7 @@ class _AddNotificationScreenState extends State<AddNotificationScreen> {
         decoration: BoxDecoration(
           color: const Color(0xFF007AFF).withOpacity(0.1),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: const Color(0xFF007AFF).withOpacity(0.3),
-            width: 1,
-          ),
+          // Removed border/stroke from variable selection card
         ),
         child: Text(
           variable,
@@ -735,4 +818,4 @@ class _AddNotificationScreenState extends State<AddNotificationScreen> {
       ),
     );
   }
-} 
+}

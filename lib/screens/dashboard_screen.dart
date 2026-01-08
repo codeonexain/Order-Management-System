@@ -506,13 +506,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: Colors.white, width: 2),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.10),
-                                blurRadius: 20,
-                                offset: Offset(0, 10),
-                              ),
-                            ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -571,18 +564,11 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                         // Total Outstanding Card
                         Container(
                           width: MediaQuery.of(context).size.width,
-                          padding: EdgeInsets.all(20),
+                          padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: Colors.white, width: 2),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.10),
-                                blurRadius: 20,
-                                offset: Offset(0, 10),
-                              ),
-                            ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -607,32 +593,14 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                                 ],
                               ),
                               SizedBox(height: 2),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Obx(() => Text(
-                                      'PKR ${_formatNumber(controller.totalOutstanding.value)}',
-                                      style: GoogleFonts.inter(
-                                        fontSize: 20,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.black,
-                                      ),
-                                    )),
-                                  ),
-                                  SizedBox(
-                                    width: 100,
-                                    height: 50,
-                                    child: Obx(() => CustomPaint(
-                                      painter: SineWavePainter(
-                                        color: const Color(0xFF007AFF),
-                                        amplitude: _calculateAmplitude(controller.totalOutstanding.value),
-                                        frequency: _calculateFrequency(controller.totalOutstanding.value),
-                                      ),
-                                      size: const Size(100, 50),
-                                    )),
-                                  ),
-                                ],
-                              ),
+                              Obx(() => Text(
+                                'PKR ${_formatNumber(controller.totalOutstanding.value)}',
+                                style: GoogleFonts.inter(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black,
+                                ),
+                              )),
                             ],
                           ),
                         ),
@@ -646,13 +614,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: Colors.white, width: 2),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.10),
-                                blurRadius: 20,
-                                offset: Offset(0, 10),
-                              ),
-                            ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -727,13 +688,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: Colors.white, width: 2),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.10),
-                                blurRadius: 20,
-                                offset: Offset(0, 10),
-                              ),
-                            ],
                           ),
                           child: Row(
                             children: [
@@ -831,13 +785,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(color: Colors.white, width: 2),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.10),
-                                        blurRadius: 20,
-                                        offset: Offset(0, 10),
-                                      ),
-                                    ],
                                   ),
                                   child: Row(
                                     children: [
@@ -884,13 +831,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(color: Colors.white, width: 2),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black.withOpacity(0.10),
-                                        blurRadius: 20,
-                                        offset: Offset(0, 10),
-                                      ),
-                                    ],
                                   ),
                                   child: Row(
                                     children: [
@@ -991,13 +931,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: Colors.white, width: 2),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.10),
-                                blurRadius: 20,
-                                offset: Offset(0, 10),
-                              ),
-                            ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1186,13 +1119,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: Colors.white, width: 2),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.10),
-                                blurRadius: 20,
-                                offset: Offset(0, 10),
-                              ),
-                            ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1337,13 +1263,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(color: Colors.white, width: 2),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.10),
-                                blurRadius: 20,
-                                offset: Offset(0, 10),
-                              ),
-                            ],
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1780,13 +1699,6 @@ class MetricCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.white, width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.10),
-            blurRadius: 20,
-            offset: Offset(0, 10),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1884,13 +1796,6 @@ class _ThirdPartyStatusCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white, width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.10),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -2016,13 +1921,6 @@ class _ThirdPartyPlaceholderCard extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: Colors.white, width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -2277,17 +2175,19 @@ class PaymentCard extends StatelessWidget {
                 ],
               ),
                   ),
-                  SizedBox(width: 8),
-                  Flexible(
-                    child: CourierLogoWidget(
-                      logoUrl: logoUrl,
-                      pngUrl: pngUrl,
-                      courierId: null, 
-                      accountTitle: null, 
-                      width: 96,
-                      height: 60,
+                  if (pngUrl != null && pngUrl!.isNotEmpty) ...[
+                    SizedBox(width: 8),
+                    Flexible(
+                      child: CourierLogoWidget(
+                        logoUrl: logoUrl,
+                        pngUrl: pngUrl,
+                        courierId: null, 
+                        accountTitle: null, 
+                        width: 96,
+                        height: 60,
+                      ),
                     ),
-                  ),
+                  ],
             ],
           ),
           SizedBox(height: 12),

@@ -8,6 +8,7 @@ import 'add_courier_company_screen.dart';
 import '../utils/Layout/app_bottom_bar.dart';
 import '../utils/custom_snackbar.dart';
 import '../widgets/courier_logo_widget.dart';
+import '../widgets/cropped_courier_logo_widget.dart';
 import 'order_list_screen.dart';
 import 'report.dart' as report;
 import 'package:flutter_svg/flutter_svg.dart';
@@ -287,262 +288,113 @@ class _CourierCompaniesScreenState extends State<CourierCompaniesScreen> {
                                                             color: const Color(0xFFF5F5F7),
                                                             borderRadius: BorderRadius.circular(12),
                                                           ),
-                                                          margin: const EdgeInsets.only(top: 4, bottom: 4),
-                                                          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                                                          child: Column(
-                                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                                            margin: const EdgeInsets.only(top: 4, bottom: 4),
+                                                            padding: const EdgeInsets.only(top: 24, bottom: 12, left: 16, right: 16),
+                                                          child: Stack(
                                                             children: [
-                                                              
-                                                              Row(
+                                                              // Top right status badge
+                                                              Positioned(
+                                                                top: 0,
+                                                                right: 0,
+                                                                child: Container(
+                                                                  constraints: const BoxConstraints(minWidth: 60, maxWidth: 90),
+                                                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                                                  decoration: BoxDecoration(
+                                                                    color: company.status.toLowerCase() == 'active'
+                                                                        ? const Color(0xFF28C76F).withOpacity(0.15)
+                                                                        : const Color(0xFFFF0000).withOpacity(0.12),
+                                                                    borderRadius: BorderRadius.circular(16),
+                                                                  ),
+                                                                  alignment: Alignment.center,
+                                                                  child: Text(
+                                                                    company.status.toLowerCase() == 'active' ? 'Active' : 'Inactive',
+                                                                    style: GoogleFonts.inter(
+                                                                      color: company.status.toLowerCase() == 'active'
+                                                                          ? const Color(0xFF28C76F)
+                                                                          : const Color(0xFFFF0000),
+                                                                      fontWeight: FontWeight.w500,
+                                                                      fontSize: 15
+                                                                    ),
+                                                                    overflow: TextOverflow.ellipsis,
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                              // Main content
+                                                              Column(
                                                                 crossAxisAlignment: CrossAxisAlignment.start,
                                                                 children: [
-                                                                  Expanded(
-                                                                    child: Padding(
-                                                                      padding: const EdgeInsets.only(top: 8),
-                                                                      child: Text(
-                                                                        'S.No: ${(index + 1).toString().padLeft(2, '0')}',
-                                                                        style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15),
-                                                                      ),
-                                                                    ),
-                                                                  ),
-                                                                  Column(
+                                                                  // Add extra spacing to match Add Courier Company
+                                                                  const SizedBox(height: 8),
+                                                                  Row(
+                                                                    crossAxisAlignment: CrossAxisAlignment.start,
                                                                     children: [
-                                                                      SizedBox(height: 6),
-                                                                      Container(
-                                                                        constraints: const BoxConstraints(minWidth: 60, maxWidth: 90),
-                                                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                                                        decoration: BoxDecoration(
-                                                                          color: company.status.toLowerCase() == 'active'
-                                                                              ? const Color(0xFF28C76F).withOpacity(0.1)
-                                                                              : const Color(0xFFFF0000).withOpacity(0.1),
-                                                                          borderRadius: BorderRadius.circular(16),
-                                                                        ),
-                                                                        alignment: Alignment.center,
+                                                                      // Account Title
+                                                                      Expanded(
                                                                         child: Text(
-                                                                          company.status.toLowerCase() == 'active' ? 'Active' : 'Inactive',
-                                                                          style: GoogleFonts.inter(
-                                                                            color: company.status.toLowerCase() == 'active'
-                                                                                ? const Color(0xFF28C76F)
-                                                                                : const Color(0xFFFF0000),
-                                                                            fontWeight: FontWeight.w500,
-                                                                            fontSize: 15
-                                                                          ),
+                                                                          company.accountTitle,
+                                                                          style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 16, color: Colors.black),
+                                                                          maxLines: 1,
                                                                           overflow: TextOverflow.ellipsis,
+                                                                        ),
+                                                                      ),
+                                                                      // (Status badge handled by Positioned)
+                                                                    ],
+                                                                  ),
+                                                                  const SizedBox(height: 6),
+                                                                  // Account No
+                                                                  Text(
+                                                                    'AC ${company.courierAcno}',
+                                                                    style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 14, color: Colors.black87),
+                                                                    maxLines: 1,
+                                                                    overflow: TextOverflow.ellipsis,
+                                                                  ),
+                                                                  const SizedBox(height: 2),
+                                                                  // Default
+                                                                  Text(
+                                                                    'Default: ${company.isDefault == '1' ? 'Y' : 'N'}',
+                                                                    style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 14, color: Colors.black87),
+                                                                  ),
+                                                                  const SizedBox(height: 12),
+                                                                  Row(
+                                                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                                                    children: [
+                                                                      // Cropped left-aligned logo
+                                                                      if (company.courierName != null && company.courierName.toString().isNotEmpty)
+                                                                        CroppedCourierLogoWidget(
+                                                                          pngUrl: company.courierName,
+                                                                          courierId: company.courierId,
+                                                                          accountTitle: company.accountTitle,
+                                                                          width: 78,
+                                                                          height: 32,
+                                                                          fit: BoxFit.contain,
+                                                                          leftCrop: 8, // Adjusted for better left alignment
+                                                                        )
+                                                                      else
+                                                                        const SizedBox(width: 78, height: 32),
+                                                                      const Spacer(),
+                                                                      // Bottom right: View Details button
+                                                                      GestureDetector(
+                                                                        onTap: () {
+                                                                          _showCourierDetailsBottomSheet(context, company);
+                                                                        },
+                                                                        child: Padding(
+                                                                          padding: const EdgeInsets.only(bottom: 2.0),
+                                                                          child: Text(
+                                                                            'View Details',
+                                                                            style: GoogleFonts.inter(
+                                                                              color: const Color(0xFF007AFF),
+                                                                              fontWeight: FontWeight.w600,
+                                                                              fontSize: 14,
+                                                                              decoration: TextDecoration.underline,
+                                                                              decorationColor: const Color(0xFF007AFF),
+                                                                            ),
+                                                                          ),
                                                                         ),
                                                                       ),
                                                                     ],
                                                                   ),
                                                                 ],
                                                               ),
-                                                              const SizedBox(height: 4),
-                                                              Row(
-                                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                                children: [
-                                                                  Expanded(
-                                                                    child: Row(
-                                                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                                                      children: [
-                                                                        SizedBox(
-                                                                          width: 100,
-                                                                          child: Text('Account Title', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                                        ),
-                                                                        const SizedBox(width: 36),
-                                                                        Expanded(
-                                                                          child: Text(company.accountTitle, style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                                        ),
-                                                                      ],
-                                                                    ),
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                              const SizedBox(height: 4),
-                                                              Row(
-                                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                                children: [
-                                                                  Expanded(
-                                                                    child: Row(
-                                                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                                                      children: [
-                                                                        SizedBox(
-                                                                          width: 100,
-                                                                          child: Text('Account No', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                                        ),
-                                                                        const SizedBox(width: 36),
-                                                                        Expanded(
-                                                                          child: Text(company.courierAcno, style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                                        ),
-                                                                      ],
-                                                                    ),
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                              const SizedBox(height: 4),
-                                                              Row(
-                                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                                children: [
-                                                                  Expanded(
-                                                                    child: Row(
-                                                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                                                      children: [
-                                                                        SizedBox(
-                                                                          width: 100,
-                                                                          child: Text('Courier', style: GoogleFonts.inter(fontWeight: FontWeight.w400, color: Colors.black)),
-                                                                        ),
-                                                                        SizedBox(
-                                                                          width: (() {
-                                                                            final compactNames = {'blue ex', 'tcs', 'leopards', 'trax', 'postex', 'tqs', 'm&p', 'daewoo express', 'fly courier', 'barqraftar', 'postex partner','stallion'};
-                                                                            final name = company.courierName?.trim().toLowerCase() ?? '';
-                                                                            if (name == 'tqs' || name == 'm&p') {
-                                                                              return 17.0;
-                                                                            }
-                                                                            if (name == 'trax' || name == 'daewoo express') {
-                                                                              return 29.0;
-                                                                            }
-                                                                            if (name =='postex partner') {
-                                                                              return 27.0;
-                                                                            }
-                                                                            return compactNames.contains(name) ? 24.0 : 34.0;
-                                                                          })(),
-                                                                        ),
-                                                                        company.courierName != null && company.courierName.toString().isNotEmpty
-                                                                            ? CourierLogoWidget(
-                                                                                pngUrl: company.courierName.toString(),
-                                                                                courierId: company.courierId,
-                                                                                accountTitle: company.accountTitle,
-                                                                                width: 78,
-                                                                                height: 36,
-                                                                                fit: BoxFit.contain,
-                                                                              )
-                                                                            : const SizedBox(height: 24),
-                                                                      ],
-                                                                    ),
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                              const SizedBox(height: 4),
-                                                              Row(
-                                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                                children: [
-                                                                  Expanded(
-                                                                    child: Row(
-                                                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                                                      children: [
-                                                                        SizedBox(
-                                                                          width: 100,
-                                                                          child: Text('Default', style: GoogleFonts.inter(fontWeight: FontWeight.w400, color: Colors.black)),
-                                                                        ),
-                                                                        const SizedBox(width: 36),
-                                                                        Container(
-                                                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                                                          decoration: BoxDecoration(
-                                                                            color: company.isDefault == '1'
-                                                                                ? const Color(0xFF28C76F).withOpacity(0.1)
-                                                                                : const Color(0xFFFF0000).withOpacity(0.1),
-                                                                            borderRadius: BorderRadius.circular(16),
-                                                                          ),
-                                                                          child: Text(
-                                                                            company.isDefault == '1' ? 'Yes' : 'No',
-                                                                            style: GoogleFonts.inter(
-                                                                              color: company.isDefault == '1'
-                                                                                  ? const Color(0xFF28C76F)
-                                                                                  : const Color(0xFFFF0000),
-                                                                              fontWeight: FontWeight.w500,
-                                                                              fontSize: 15
-                                                                            ),
-                                                                            overflow: TextOverflow.ellipsis,
-                                                                          ),
-                                                                        ),
-                                                                      ],
-                                                                    ),
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                              const SizedBox(height: 20), 
-                                                              if (company.accountTitle.toLowerCase().trim() != 'managed') ...[
-                                                                Row(
-                                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                                  children: [
-                                                                    Expanded(
-                                                                      child: Row(
-                                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                                        children: [
-                                                                          SizedBox(
-                                                                            width: 100,
-                                                                            child: Text('Actions', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                                          ),
-                                                                          const SizedBox(width: 36),
-                                                                          Expanded(
-                                                                            child: Row(
-                                                                              children: [
-                                                                                                                                                               GestureDetector(
-                                                                                                                                                                     onTap: () async {
-                                                                                                                                                                         final result = await Get.to(() => AddCourierCompanyScreen(courierAccount: company, isEdit: true));
-                                                                                     if (result == true) {
-                                                                                       await _fetchCompanies();
-                                                                                       setState(() {});
-                                                                                     }
-                                                                                  },
-                                                                                  child: Row(
-                                                                                    children: [
-                                                                                      SvgPicture.asset(
-                                                                                        'assets/Edit.svg',
-                                                                                        width: 20,
-                                                                                        height: 20,
-                                                                                        color: const Color(0xFF007AFF),
-                                                                                      ),
-                                                                                      const SizedBox(width: 4),
-                                                                                      Text('Edit', style: GoogleFonts.inter(color: Colors.black, fontWeight: FontWeight.w500)),
-                                                                                    ],
-                                                                                  ),
-                                                                                ),
-                                                                                const SizedBox(width: 24),
-                                                                                GestureDetector(
-                                                                                  onTap: () {
-                                                                                    _showDeleteConfirmation(context, () {
-                                                                                      _deleteCourier(context, company);
-                                                                                    });
-                                                                                  },
-                                                                                  child: Row(
-                                                                                    children: [
-                                                                                      SvgPicture.asset(
-                                                                                        'assets/Delete.svg',
-                                                                                        width: 18,
-                                                                                        height: 18,
-                                                                                        color: const Color(0xFF007AFF),
-                                                                                      ),
-                                                                                      const SizedBox(width: 4),
-                                                                                      Text('Delete', style: GoogleFonts.inter(color: Colors.black, fontWeight: FontWeight.w500)),
-                                                                                    ],
-                                                                                  ),
-                                                                                ),
-                                                                              ],
-                                                                            ),
-                                                                          ),
-                                                                        ],
-                                                                      ),
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                              ],
-                                                              if (company.accountTitle.toLowerCase().trim() == 'managed')
-                                                                const SizedBox(height: 0)
-                                                              else ...[
-                                                                const SizedBox(height: 8),
-                                                                GestureDetector(
-                                                                  onTap: () {
-                                                                    _showCourierDetailsBottomSheet(context, company);
-                                                                  },
-                                                                  child: Text(
-                                                                    'View Details',
-                                                                    style: GoogleFonts.inter(
-                                                                      color: const Color(0xFF007AFF),
-                                                                      fontWeight: FontWeight.w500,
-                                                                      fontSize: 14,
-                                                                      decoration: TextDecoration.none,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              ],
                                                             ],
                                                           ),
                                                         ),

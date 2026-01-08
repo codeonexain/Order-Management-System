@@ -540,21 +540,25 @@ class _CreateLoadsheetScreenState extends State<CreateLoadsheetScreen> {
                   ),
                   const SizedBox(height: 8),
                   Center(
-                    child: ElevatedButton(
-                      onPressed: _isLoading ? null : _searchOrderByCN,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF007AFF),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                    child: SizedBox(
+                      width: 180, // Increased width
+                      height: 44,
+                      child: ElevatedButton(
+                        onPressed: _isLoading ? null : _searchOrderByCN,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF007AFF),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
+                        child: _isLoading
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF007AFF)),
+                              )
+                            : const Text('Search', style: TextStyle(fontSize: 14, color: Colors.white)),
                       ),
-                      child: _isLoading
-                          ? const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF007AFF)),
-                            )
-                          : const Text('Search', style: TextStyle(fontSize: 14, color: Colors.white)),
                     ),
                   ),
                   

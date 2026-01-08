@@ -17,7 +17,7 @@ class CourierLogoWidget extends StatelessWidget {
     this.pngUrl,
     this.courierId,
     this.accountTitle,
-    this.width = 64,
+    this.width = 60,
     this.height = 40,
     this.fit = BoxFit.contain,
     this.fallbackWidget,
@@ -62,12 +62,11 @@ class CourierLogoWidget extends StatelessWidget {
       }
     }
 
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: actualPngUrl!.startsWith('assets/') 
+    return actualPngUrl!.startsWith('assets/')
         ? Image.asset(
             actualPngUrl!,
             fit: BoxFit.contain,
+            alignment: Alignment.centerLeft,
             width: width,
             height: height,
             errorBuilder: (context, error, stackTrace) {
@@ -77,6 +76,7 @@ class CourierLogoWidget extends StatelessWidget {
         : Image.network(
             actualPngUrl!,
             fit: BoxFit.contain,
+            alignment: Alignment.centerLeft,
             width: width,
             height: height,
             color: null,
@@ -88,8 +88,7 @@ class CourierLogoWidget extends StatelessWidget {
             errorBuilder: (context, error, stackTrace) {
               return _buildFallback();
             },
-          ),
-    );
+          );
   }
 
   Widget _buildLoadingPlaceholder() {

@@ -250,112 +250,72 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                         child: Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            
                                             Row(
+                                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
-                                                Expanded(
-                                                  child: Padding(
-                                                    padding: const EdgeInsets.only(top: 8),
-                                                    child: Text(
-                                                      'ID: ${notification.id}',
-                                                      style: GoogleFonts.inter(fontWeight: FontWeight.w400),
-                                                    ),
+                                                // Left: Order Status as plain text
+                                                Text(
+                                                  notification.statusName.isNotEmpty ? notification.statusName : 'N/A',
+                                                  style: GoogleFonts.inter(
+                                                    color: Colors.black,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: 15,
                                                   ),
                                                 ),
-                                                Column(
-                                                  children: [
-                                                    SizedBox(height: 6),
-                                                    Container(
-                                                      constraints: const BoxConstraints(minWidth: 50, maxWidth: 70),
-                                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                                      decoration: BoxDecoration(
-                                                        color: notification.status == 'Y'
-                                                            ? const Color(0xFF28C76F).withOpacity(0.1)
-                                                            : const Color(0xFFFF0000).withOpacity(0.1),
-                                                        borderRadius: BorderRadius.circular(12),
-                                                      ),
-                                                      alignment: Alignment.center,
-                                                      child: Text(
-                                                        notification.status == 'Y' ? 'Active' : 'Inactive',
-                                                        style: GoogleFonts.inter(
-                                                          color: notification.status == 'Y'
-                                                              ? const Color(0xFF28C76F)
-                                                              : const Color(0xFFDC3545),
-                                                          fontWeight: FontWeight.w500,
-                                                          fontSize: 12
-                                                        ),
-                                                        overflow: TextOverflow.ellipsis,
-                                                      ),
+                                                // Right: Active/Inactive badge
+                                                Container(
+                                                  constraints: const BoxConstraints(minWidth: 50, maxWidth: 70),
+                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                                  decoration: BoxDecoration(
+                                                    color: notification.status == 'Y'
+                                                        ? const Color(0xFF28C76F).withOpacity(0.1)
+                                                        : const Color(0xFFFF0000).withOpacity(0.1),
+                                                    borderRadius: BorderRadius.circular(12),
+                                                  ),
+                                                  alignment: Alignment.center,
+                                                  child: Text(
+                                                    notification.status == 'Y' ? 'Active' : 'Inactive',
+                                                    style: GoogleFonts.inter(
+                                                      color: notification.status == 'Y'
+                                                          ? const Color(0xFF28C76F)
+                                                          : const Color(0xFFDC3545),
+                                                      fontWeight: FontWeight.w500,
+                                                      fontSize: 12,
                                                     ),
-                                                  ],
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
                                                 ),
                                               ],
                                             ),
-                                            const SizedBox(height: 8),
-                                            _infoRow('Order Status', notification.statusName.isNotEmpty ? notification.statusName : 'N/A'),
-                                            _infoRow('Message', notification.message.isNotEmpty ? notification.message : 'No message available'),
-                                            _infoRow('Subject', notification.subject.isNotEmpty ? notification.subject : 'No subject'),
-                                            const SizedBox(height: 8),
+                                            const SizedBox(height: 12),
+                                            // Message on next line
+                                            Text(
+                                              notification.message.isNotEmpty ? notification.message : 'No message available',
+                                              style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15, color: Colors.black),
+                                            ),
+                                            const SizedBox(height: 16),
+                                            // Bottom right: View Details button
                                             Row(
-                                              crossAxisAlignment: CrossAxisAlignment.center,
+                                              mainAxisAlignment: MainAxisAlignment.end,
                                               children: [
-                                                SizedBox(
-                                                  width: 100,
-                                                  child: Text('Actions', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                ),
-                                                const SizedBox(width: 36),
-                                                Expanded(
-                                                  child: Row(
-                                                    children: [
-                                                      InkWell(
-                                                        onTap: () async {
-                                                          final result = await Get.toNamed('/edit-notification', arguments: notification);
-                                                          if (result == true) {
-                                                            await _manualRefresh();
-                                                            setState(() {});
-                                                          }
-                                                        },
-                                                        borderRadius: BorderRadius.circular(8),
-                                                        child: Row(
-                                                          children: [
-                                                            SvgPicture.asset(
-                                                              'assets/Edit.svg',
-                                                              width: 20,
-                                                              height: 20,
-                                                              color: const Color(0xFF007AFF),
-                                                            ),
-                                                            const SizedBox(width: 4),
-                                                            Text('Edit', style: GoogleFonts.inter(color: Colors.black, fontWeight: FontWeight.w500)),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                      const SizedBox(width: 24),
-                                                      GestureDetector(
-                                                        onTap: () {
-                                                          _showDeleteConfirmation(context, () {
-                                                            _deleteNotification(notification);
-                                                          });
-                                                        },
-                                                        child: Row(
-                                                          children: [
-                                                            SvgPicture.asset(
-                                                              'assets/Delete.svg',
-                                                              width: 18,
-                                                              height: 18,
-                                                              color: const Color(0xFF007AFF),
-                                                            ),
-                                                            const SizedBox(width: 4),
-                                                            Text('Delete', style: GoogleFonts.inter(color: Colors.black, fontWeight: FontWeight.w500)),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    ],
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    _showNotificationDetailsDialog(context, notification);
+                                                  },
+                                                  child: Text(
+                                                    'View Details',
+                                                    style: GoogleFonts.inter(
+                                                      color: const Color(0xFF007AFF),
+                                                      fontWeight: FontWeight.w600,
+                                                      decoration: TextDecoration.underline,
+                                                      decorationColor: const Color(0xFF007AFF),
+                                                      fontSize: 15,
+                                                    ),
                                                   ),
                                                 ),
                                               ],
                                             ),
-                                            const SizedBox(height: 8), 
                                           ],
                                         ),
                                       ),
@@ -610,4 +570,155 @@ class _NotificationScreenState extends State<NotificationScreen> {
       await _fetchNotifications(_currentAcno!);
     }
   }
-} 
+
+  void _showNotificationDetailsDialog(BuildContext context, NotificationModel notification) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          width: double.infinity,
+          padding: EdgeInsets.only(
+            left: 0,
+            right: 0,
+            bottom: MediaQuery.of(context).viewInsets.bottom,
+          ),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+            child: Stack(
+              children: [
+                SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Move title and badge down, align close icon in same row
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Row(
+                            children: [
+                              Text(
+                                'Notification Details',
+                                style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 16, color: Colors.black),
+                              ),
+                              const SizedBox(width: 12),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: notification.status == 'Y'
+                                      ? const Color(0xFF28C76F).withOpacity(0.12)
+                                      : const Color(0xFFFF0000).withOpacity(0.12),
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: Text(
+                                  notification.status == 'Y' ? 'Active' : 'Inactive',
+                                  style: GoogleFonts.inter(
+                                    color: notification.status == 'Y'
+                                        ? const Color(0xFF28C76F)
+                                        : const Color(0xFFDC3545),
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close, color: Colors.black),
+                            onPressed: () => Navigator.of(context).pop(),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 18),
+                      _infoRow('Order Status', notification.statusName.isNotEmpty ? notification.statusName : 'N/A'),
+                      const SizedBox(height: 8),
+                      _infoRow('Message', notification.message.isNotEmpty ? notification.message : 'No message available'),
+                      const SizedBox(height: 8),
+                      _infoRow('Notification', notification.isWhatsapp == 'Y' ? 'WhatsApp' : notification.isSms == 'Y' ? 'SMS' : notification.isEmail == 'Y' ? 'Email' : '-'),
+                      const SizedBox(height: 8),
+                      _infoRow('Subject', notification.subject.isNotEmpty ? notification.subject : '-'),
+                      const SizedBox(height: 8),
+                      _infoRow('Activate', notification.status == 'Y' ? 'Active' : 'Inactive'),
+                      const SizedBox(height: 18),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 100,
+                            child: Text('Action', style: GoogleFonts.inter(fontWeight: FontWeight.w500, fontSize: 14, color: Colors.black)),
+                          ),
+                          const SizedBox(width: 36),
+                          Row(
+                            children: [
+                              InkWell(
+                                onTap: () async {
+                                  final result = await Get.toNamed('/edit-notification', arguments: notification);
+                                  if (result == true) {
+                                    await _manualRefresh();
+                                    setState(() {});
+                                    Navigator.of(context).pop();
+                                  }
+                                },
+                                borderRadius: BorderRadius.circular(8),
+                                child: Row(
+                                  children: [
+                                    SvgPicture.asset(
+                                      'assets/Edit.svg',
+                                      width: 20,
+                                      height: 20,
+                                      color: const Color(0xFF007AFF),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text('Edit', style: GoogleFonts.inter(color: Color(0xFF007AFF), fontWeight: FontWeight.w500, fontSize: 14)),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 18),
+                              InkWell(
+                                onTap: () {
+                                  Navigator.of(context).pop();
+                                  _showDeleteConfirmation(context, () {
+                                    _deleteNotification(notification);
+                                  });
+                                },
+                                borderRadius: BorderRadius.circular(8),
+                                child: Row(
+                                  children: [
+                                    SvgPicture.asset(
+                                      'assets/Delete.svg',
+                                      width: 18,
+                                      height: 18,
+                                      color: const Color(0xFF007AFF),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text('Delete', style: GoogleFonts.inter(color: Color(0xFF007AFF), fontWeight: FontWeight.w500, fontSize: 14)),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                // Removed old Positioned close icon, now in row above
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _showEditNotificationDialog(BuildContext context, NotificationModel notification) {
+    // Implement the edit notification dialog
+  }
+}
