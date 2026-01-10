@@ -34,10 +34,10 @@ class AppBottomBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(32),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.18),
-              spreadRadius: 2,
-              blurRadius: 20,
-              offset: const Offset(0, -6),
+              color: Colors.black.withOpacity(0.08), // lighter shadow
+              spreadRadius: 1,
+              blurRadius: 12,
+              offset: const Offset(0, -3),
             ),
           ],
         ),
@@ -45,77 +45,43 @@ class AppBottomBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(32),
           child: BottomAppBar(
             color: Colors.white,
-            elevation: 18.0,
+            elevation: 10.0,
             shape: const CircularNotchedRectangle(),
             notchMargin: 8,
             child: SizedBox(
               height: barHeight,
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  Expanded(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: NavigationButton(
-                            onPressed:
-                                onHomeTap ??
-                                () => Get.offAllNamed('/dashboard'),
-                            icon: "assets/Home.svg",
-                            text: 'Home',
-                            tab: 0,
-                            currentTab: selectedIndex,
-                          ),
-                        ),
-                        Expanded(
-                          child: NavigationButton(
-                            onPressed:
-                                onOrderListTap ??
-                                () => Get.offAllNamed('/order-list'),
-                            icon: "assets/Order List.svg",
-                            text: 'Order List',
-                            tab: 1,
-                            currentTab: selectedIndex,
-                          ),
-                        ),
-                      ],
-                    ),
+                  NavigationButton(
+                    onPressed: onHomeTap ?? () => Get.offAllNamed('/dashboard'),
+                    icon: "assets/Home.svg",
+                    text: 'Home',
+                    tab: 0,
+                    currentTab: selectedIndex,
                   ),
-                  Expanded(
-                    child: Transform.translate(
-                      // Move the right-side icons slightly towards the Menu side (away from the notch)
-                      offset: const Offset(15, 0),
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 2),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Expanded(
-                              child: NavigationButton(
-                                onPressed:
-                                    onReportsTap ??
-                                    () => Get.offAllNamed('/reports'),
-                                icon: "assets/Reports.svg",
-                                text: 'Reports',
-                                tab: 2,
-                                currentTab: selectedIndex,
-                              ),
-                            ),
-                            Expanded(
-                              child: NavigationButton(
-                                onPressed:
-                                    onMenuTap ?? () => Get.offAllNamed('/menu'),
-                                icon: "assets/Menu.svg",
-                                text: 'Menu',
-                                tab: 3,
-                                currentTab: selectedIndex,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                  NavigationButton(
+                    onPressed: onOrderListTap ?? () => Get.offAllNamed('/order-list'),
+                    icon: "assets/Order List.svg",
+                    text: 'Order List',
+                    tab: 1,
+                    currentTab: selectedIndex,
+                  ),
+                  SizedBox(width: 26), // Move Reports closer to notch by increasing space before it
+                  NavigationButton(
+                    onPressed: onReportsTap ?? () => Get.offAllNamed('/reports'),
+                    icon: "assets/Reports.svg",
+                    text: 'Reports',
+                    tab: 2,
+                    currentTab: selectedIndex,
+                  ),
+                  SizedBox(width: 2), // Keep Menu close to Reports
+                  NavigationButton(
+                    onPressed: onMenuTap ?? () => Get.offAllNamed('/menu'),
+                    icon: "assets/Menu.svg",
+                    text: 'Menu',
+                    tab: 3,
+                    currentTab: selectedIndex,
                   ),
                 ],
               ),
@@ -146,8 +112,14 @@ class NavigationButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
-    double iconSize = mediaQuery.size.width * 0.06;
+    // Reduce icon size for Reports and Menu
+    double baseIconSize = mediaQuery.size.width * 0.06;
+    double iconSize = baseIconSize;
+    if (text == 'Reports' || text == 'Menu') {
+      iconSize = mediaQuery.size.width * 0.048; // reduce size for these icons
+    }
     double fontSize = mediaQuery.size.width * 0.032;
+    double highlightRadius = iconSize + 26; // further increased radius for selected tab
 
     final bool isSelected = currentTab == tab;
 
@@ -167,9 +139,10 @@ class NavigationButton extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Container(
-              width: iconSize + 17,
-              height: iconSize + 10,
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: isSelected ? highlightRadius : iconSize + 17,
+              height: isSelected ? highlightRadius : iconSize + 10,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isSelected

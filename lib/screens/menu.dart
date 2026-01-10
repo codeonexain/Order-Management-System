@@ -229,10 +229,13 @@ class _MenuScreenState extends State<MenuScreen> {
                               color: const Color(0xFFE5E5E5),
                               shape: BoxShape.circle,
                             ),
-                            child: Icon(
-                              Icons.person_rounded,
-                              size: 38,
-                              color: Colors.grey[400],
+                            child: ClipOval(
+                              child: Image.asset(
+                                'assets/Profile Icon.png',
+                                width: 54,
+                                height: 54,
+                                fit: BoxFit.cover,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 16),
@@ -273,7 +276,7 @@ class _MenuScreenState extends State<MenuScreen> {
                                       );
                                     },
                                     style: OutlinedButton.styleFrom(
-                                      side: const BorderSide(color: Color(0xFF007AFF), width: 1),
+                                      side: const BorderSide(color: Colors.black, width: 1),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(6),
                                       ),
@@ -288,7 +291,7 @@ class _MenuScreenState extends State<MenuScreen> {
                                       style: GoogleFonts.inter(
                                         fontWeight: FontWeight.w500,
                                         fontSize: 13,
-                                        color: const Color(0xFF007AFF),
+                                        color: Colors.black,
                                       ),
                                     ),
                                   ),
@@ -372,7 +375,7 @@ class _MenuScreenState extends State<MenuScreen> {
                             },
                           ),
                             _MenuItem(
-                            icon: Icons.settings_rounded,
+                            svgAsset: 'assets/General Setting.svg',
                             label: 'General Settings',
                             onTap: () {
                               Navigator.of(context).push(

@@ -12,6 +12,7 @@ import 'order_list_screen.dart';
 import '../utils/Layout/app_bottom_bar.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../widgets/courier_logo_widget.dart';
+import '../widgets/cropped_courier_logo_widget.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import '../config/api_config.dart';
@@ -614,7 +615,7 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
                       fontFamily: 'SF Pro Display',
                       fontWeight: FontWeight.w400,
                       fontSize: 14,
-                      color: Colors.grey,
+                      color: Colors.black,
                     ),
                   ),
                 ),
@@ -838,18 +839,15 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
                                                           final status = (order['status_name']?.toString() ?? order['status']?.toString() ?? '').toLowerCase().trim();
                                                           if (status == 'booked' || status == 'pickup ready' || status == 'confirmed') {
                                                             if (order['courier_name'] != null && order['courier_name'].toString().isNotEmpty) {
-                                                              final pngUrl = order['courier_name'].toString();
-                                                              final isManaged = pngUrl.toLowerCase().trim() == 'managed';
-                                                              final courierId = order['courier_id']?.toString();
-
-                                                              return CourierLogoWidget(
-                                                                pngUrl: pngUrl,
-                                                                courierId: courierId,
-                                                                accountTitle: order['account_title']?.toString(),
-                                                                width: 78,
-                                                                height: 36,
-                                                                fit: BoxFit.contain,
-                                                              );
+                                                                return CroppedCourierLogoWidget(
+                                                                  pngUrl: order['courier_name'].toString(),
+                                                                  courierId: order['courier_id']?.toString(),
+                                                                  accountTitle: order['account_title']?.toString(),
+                                                                  width: 78,
+                                                                  height: 32,
+                                                                  fit: BoxFit.contain,
+                                                                  leftCrop: 8, // Match loadsheet pattern
+                                                                );
                                                             } else {
                                                               return const SizedBox(height: 24);
                                                             }

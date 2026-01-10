@@ -206,10 +206,10 @@ class _PicklistScreenState extends State<PicklistScreen> {
     });
   }
 
-  String _rangeLabel() {
-    final days = DateTime.now().difference(_startDate).inDays + 1;
-    if (days <= 1) return 'Today';
-    return 'Last ${days.toString()} Days';
+  String _getDateRangeText() {
+    final start = '${_startDate.day.toString().padLeft(2, '0')}-${_startDate.month.toString().padLeft(2, '0')}-${_startDate.year}';
+    final end = '${_endDate.day.toString().padLeft(2, '0')}-${_endDate.month.toString().padLeft(2, '0')}-${_endDate.year}';
+    return '$start to $end';
   }
 
   String _formatDisplayDate(DateTime dt) {
@@ -320,11 +320,11 @@ class _PicklistScreenState extends State<PicklistScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              _rangeLabel(),
+                              _getDateRangeText(),
                               style: GoogleFonts.poppins(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.grey[800],
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                                color: Colors.black,
                               ),
                             ),
                             Text(

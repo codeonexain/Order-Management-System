@@ -8,6 +8,7 @@ import 'create_order.dart';
 import '../services/statement_service.dart';
 import '../services/auth_service.dart';
 import 'package:google_fonts/google_fonts.dart'; 
+import '../config/api_config.dart';
 import '../utils/Layout/app_bottom_bar.dart';
 import 'order_list_screen.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -725,78 +726,81 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         ),
                       ),
                 
-                Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: const Color(0xFFE5E5EA),
-                      width: 1,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.08),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
+                if (isCustom) ...[
+                  // SKU Code
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: const Color(0xFFE5E5EA),
+                        width: 1,
                       ),
-                    ],
-                  ),
-                  child: TextField(
-                    controller: skuController,
-                    enabled: isCustom, // Only editable for custom items
-                    decoration: InputDecoration(
-                      hintText: 'SKU Code',
-                      hintStyle: GoogleFonts.poppins(color: Colors.black, fontSize: 13),
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.08),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
-                    style: TextStyle(
-                      fontFamily: 'SF Pro Display', 
-                      fontSize: 15, 
-                      color: isCustom ? Colors.black : Colors.grey[600], // Grey text when disabled
-                    ),
-                  ),
-                ),
-
-                
-                Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: const Color(0xFFE5E5EA),
-                      width: 1,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.08),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
+                    child: TextField(
+                      controller: skuController,
+                      enabled: true,
+                      decoration: InputDecoration(
+                        hintText: 'SKU Code',
+                        hintStyle: GoogleFonts.poppins(color: Colors.black, fontSize: 13),
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       ),
-                    ],
-                  ),
-                  child: TextField(
-                    controller: priceController,
-                    enabled: isCustom, // Only editable for custom items
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: InputDecoration(
-                      hintText: 'Price',
-                      hintStyle: GoogleFonts.poppins(color: Colors.black, fontSize: 13),
-                      border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    ),
-                    style: TextStyle(
-                      fontFamily: 'SF Pro Display', 
-                      fontSize: 15, 
-                      color: isCustom ? Colors.black : Colors.grey[600], // Grey text when disabled
+                      style: const TextStyle(
+                        fontFamily: 'SF Pro Display',
+                        fontSize: 15,
+                        color: Colors.black,
+                      ),
                     ),
                   ),
-                ),
+                  // Price
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: const Color(0xFFE5E5EA),
+                        width: 1,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.08),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: TextField(
+                      controller: priceController,
+                      enabled: true,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: InputDecoration(
+                        hintText: 'Price',
+                        hintStyle: GoogleFonts.poppins(color: Colors.black, fontSize: 13),
+                        border: InputBorder.none,
+                        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      ),
+                      style: const TextStyle(
+                        fontFamily: 'SF Pro Display',
+                        fontSize: 15,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+                ],
+                // Product card will only be shown in the correct place below
                 
-                // Only show location field for non-custom items
-                if (!isCustom) OutlinedButton(
+                // Only show location field for non-custom items after product is selected
+                if (!isCustom && selectedProduct.isNotEmpty) OutlinedButton(
                   onPressed: locationOptions.isNotEmpty ? () async {
                     final result = await showModalBottomSheet<String>(
                       context: context,
@@ -985,75 +989,75 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 ),
                 const SizedBox(height: 8),
                 
-                Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: const Color(0xFFE5E5EA),
-                      width: 1,
+                if (isCustom || (selectedProduct.isNotEmpty && !isCustom))
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: const Color(0xFFE5E5EA),
+                        width: 1,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.08),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.08),
-                        blurRadius: 8,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        icon: const Icon(Icons.remove, color: Color(0xFF222222)),
-                        splashRadius: 20,
-                        onPressed: () {
-                          setState(() {
-                            if (quantity > 1) quantity--;
-                          });
-                        },
-                      ),
-                      Expanded(
-                        child: Center(
-                          child: Text(
-                            '$quantity',
-                            style: const TextStyle(
-                              fontFamily: 'SF Pro Display',
-                              fontWeight: FontWeight.w400,
-                              fontSize: 15,
-                              color: Color(0xFF222222),
+                    child: Row(
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.remove, color: Color(0xFF222222)),
+                          splashRadius: 20,
+                          onPressed: () {
+                            setState(() {
+                              if (quantity > 1) quantity--;
+                            });
+                          },
+                        ),
+                        Expanded(
+                          child: Center(
+                            child: Text(
+                              '$quantity',
+                              style: const TextStyle(
+                                fontFamily: 'SF Pro Display',
+                                fontWeight: FontWeight.w400,
+                                fontSize: 15,
+                                color: Color(0xFF222222),
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                      IconButton(
-                        icon: const Icon(Icons.add, color: Color(0xFF222222)),
-                        splashRadius: 20,
-                        onPressed: () {
-                          setState(() {
-                            quantity++;
-                          });
-                        },
-                      ),
-                    ],
+                        IconButton(
+                          icon: const Icon(Icons.add, color: Color(0xFF222222)),
+                          splashRadius: 20,
+                          onPressed: () {
+                            setState(() {
+                              quantity++;
+                            });
+                          },
+                        ),
+                      ],
+                    ),
                   ),
-                ),
                 
                 if (!isCustom && selectedProduct.isNotEmpty && selectedLocation != null && _selectedLocationId != null) ...[
+                  // Stock count
                   Builder(
                     builder: (context) {
                       final selectedProductObj = productData.firstWhere(
                         (p) => _createProductDisplayLabel(p) == selectedProduct,
                         orElse: () => <String, dynamic>{},
                       );
-                      
                       if (selectedProductObj.isNotEmpty) {
                         final productId = selectedProductObj['id']?.toString() ?? '';
                         final locationId = _selectedLocationId.toString();
                         final availableStock = _getAvailableStock(productId, locationId);
                         final alreadyAdded = _getAlreadyAddedQuantity(productId, locationId);
                         final remainingStock = availableStock - alreadyAdded;
-                        
                         return Container(
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -1092,9 +1096,89 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       return const SizedBox.shrink();
                     },
                   ),
+                  // Product card (only once, after stock count)
+                  Builder(
+                    builder: (context) {
+                      final selectedProductObj = productData.firstWhere(
+                        (p) => _createProductDisplayLabel(p) == selectedProduct,
+                        orElse: () => <String, dynamic>{},
+                      );
+                      if (selectedProductObj.isEmpty) return const SizedBox.shrink();
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 24),
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.08),
+                              blurRadius: 8,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: 48,
+                              height: 48,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                color: Colors.grey[200],
+                              ),
+                              child: (() {
+                                final String? imageUrl = selectedProductObj['image_url'] as String?;
+                                final String? defaultImage = selectedProductObj['default_image'] as String?;
+                                final String? acno = _authService.getCurrentAcno();
+                                String? displayUrl;
+                                if (imageUrl != null && imageUrl.isNotEmpty) {
+                                  displayUrl = imageUrl;
+                                } else if (defaultImage != null && defaultImage.isNotEmpty && acno != null && acno.isNotEmpty) {
+                                  // Construct the URL in the uploads/ACNO/filename pattern
+                                  displayUrl = 'https://oms.getorio.com/uploads/${Uri.encodeComponent(acno)}/${Uri.encodeComponent(defaultImage)}';
+                                } else {
+                                  // Fallback to dummy image
+                                  displayUrl = 'https://oms.getorio.com/uploads/dummy-product-image.jpg';
+                                }
+                                return Image.network(displayUrl, fit: BoxFit.cover);
+                              })(),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    selectedProduct,
+                                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: Color(0xFF222222)),
+                                  ),
+                                  if ((selectedProductObj['default_sku_code']?.toString() ?? '').isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 2.0),
+                                      child: Text(
+                                        'SKU: ${selectedProductObj['default_sku_code']}',
+                                        style: const TextStyle(fontSize: 13, color: Color(0xFF6B6B6B)),
+                                      ),
+                                    ),
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 2.0),
+                                    child: Text(
+                                      'Rs. ${selectedProductObj['default_price'] ?? ''}',
+                                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF222222)),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
                 ],
-                
-                const SizedBox(height: 24),
                 SizedBox(
                   width: double.infinity,
                   height: 48,
@@ -1224,7 +1308,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
                 ),
                 
                 
-                if (!hideCustomItem)
+                if (!hideCustomItem) ...[
+                  const SizedBox(height: 16),
                   Center(
                     child: GestureDetector(
                       onTap: () {
@@ -1245,6 +1330,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       ),
                     ),
                   ),
+                ],
               ],
             ),
           ),

@@ -245,7 +245,6 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   Widget _passwordField(String label, TextEditingController controller, bool obscure, VoidCallback toggle) {
     bool isError = false;
     String errorMessage = '';
-    
     if (label == 'Old Password') {
       isError = _oldPasswordError;
       errorMessage = _oldPasswordErrorMessage;
@@ -257,51 +256,62 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       errorMessage = _confirmPasswordErrorMessage;
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            color: const Color(0xFFF7F8FA),
-            borderRadius: BorderRadius.circular(10),
-            border: isError ? Border.all(color: Colors.red, width: 1.5) : Border.all(color: Colors.transparent, width: 1),
-          ),
-          child: TextFormField(
-            controller: controller,
-            obscureText: obscure,
-            decoration: InputDecoration(
-              labelText: label,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide.none,
-              ),
-              filled: true,
-              fillColor: Colors.transparent,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide.none,
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide.none,
-              ),
-              suffixIcon: IconButton(
-                icon: Icon(obscure ? Icons.visibility_off_rounded : Icons.visibility_rounded),
-                onPressed: toggle,
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Material(
+            elevation: 0,
+            shadowColor: Colors.transparent,
+            borderRadius: BorderRadius.circular(12),
+            child: TextFormField(
+              controller: controller,
+              obscureText: obscure,
+              style: const TextStyle(fontSize: 13, color: Colors.black),
+              decoration: InputDecoration(
+                labelText: label,
+                labelStyle: TextStyle(
+                  fontWeight: FontWeight.w500,
+                  fontSize: 13,
+                  color: isError ? Colors.red : Colors.grey[700],
+                ),
+                filled: true,
+                fillColor: Colors.white,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: isError ? Colors.red : const Color(0xFFE5E5EA), width: isError ? 1.5 : 1),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: isError ? Colors.red : const Color(0xFFE5E5EA), width: isError ? 1.5 : 1),
+                ),
+                focusedBorder: const OutlineInputBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(14)),
+                  borderSide: BorderSide(color: Color(0xFF007AFF), width: 1.5),
+                ),
+                disabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
+                ),
+                suffixIcon: IconButton(
+                  icon: Icon(obscure ? Icons.visibility_off_rounded : Icons.visibility_rounded),
+                  onPressed: toggle,
+                ),
               ),
             ),
           ),
-        ),
-        if (isError && errorMessage.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(left: 16, top: 4),
-            child: Text(
-              errorMessage,
-              style: const TextStyle(color: Colors.red, fontSize: 12),
+          if (isError && errorMessage.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(left: 16, top: 4),
+              child: Text(
+                errorMessage,
+                style: const TextStyle(color: Colors.red, fontSize: 12),
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 } 

@@ -150,66 +150,46 @@ class _BankSearchDialogState extends State<_BankSearchDialog> {
 }
 
 Widget _profileField(String label, TextEditingController controller, bool isEditing, {bool hasError = false}) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        label,
-        style: TextStyle(
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: TextField(
+      enabled: isEditing,
+      controller: controller,
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: TextStyle(
           fontFamily: 'SF Pro Display',
           fontWeight: FontWeight.w500,
           fontSize: 14,
           color: hasError ? Colors.red : Colors.black,
         ),
-      ),
-      const SizedBox(height: 4),
-      Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.08),
-              blurRadius: 8,
-              offset: const Offset(0, 2),
-            ),
-          ],
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
         ),
-        child: TextField(
-          enabled: isEditing,
-          controller: controller,
-          decoration: InputDecoration(
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(
-                color: hasError ? Colors.red : const Color(0xFFE5E5EA),
-                width: hasError ? 2 : 1,
-              ),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: BorderSide(
-                color: hasError ? Colors.red : const Color(0xFFE5E5EA),
-                width: hasError ? 2 : 1,
-              ),
-            ),
-            focusedBorder: const OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(10)),
-              borderSide: BorderSide(color: Color(0xFF007AFF), width: 2),
-            ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          ),
-          style: TextStyle(
-            fontFamily: 'SF Pro Display',
-            fontWeight: FontWeight.w400,
-            fontSize: 15,
-            color: hasError ? Colors.red : Colors.black,
-          ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: Colors.blue[300]!, width: 1.5),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: Colors.red, width: 1.5),
         ),
       ),
-    ],
+      style: TextStyle(
+        fontFamily: 'SF Pro Display',
+        fontWeight: FontWeight.w400,
+        fontSize: 15,
+        color: hasError ? Colors.red : Colors.black,
+      ),
+    ),
   );
 }
 
@@ -1134,208 +1114,56 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     children: [
                       _profileField('First Name', firstNameController, isEditing, hasError: fieldErrors['First Name'] == true),
                       _profileField('Last Name', lastNameController, isEditing, hasError: fieldErrors['Last Name'] == true),
-                      // Email field - always read-only
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Email',
-                            style: TextStyle(
-                              fontFamily: 'SF Pro Display',
-                              fontWeight: FontWeight.w500,
-                              fontSize: 14,
-                              color: fieldErrors['Email'] == true ? Colors.red : Colors.black,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Container(
-                            margin: const EdgeInsets.only(bottom: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withOpacity(0.08),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: TextField(
-                              enabled: false, // Always disabled
-                              controller: emailController,
-                              decoration: const InputDecoration(
-                                border: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                              ),
-                              style: const TextStyle(
-                                fontFamily: 'SF Pro Display',
-                                fontWeight: FontWeight.w400,
-                                fontSize: 15,
-                                color: Colors.grey, // Grey color to indicate disabled state
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                      // Email field - always read-only, but styled like others
+                      _profileField('Email', emailController, false, hasError: fieldErrors['Email'] == true),
                       _profileField('Phone No', phoneController, isEditing, hasError: fieldErrors['Phone No'] == true),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Account No',
-                            style: TextStyle(
-                              fontFamily: 'SF Pro Display',
-                              fontWeight: FontWeight.w500,
-                              fontSize: 14,
-                              color: fieldErrors['Email'] == true ? Colors.red : Colors.black,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Container(
-                            margin: const EdgeInsets.only(bottom: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withOpacity(0.08),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: TextField(
-                              enabled: false, // Always disabled
-                              controller:TextEditingController(text: profileData?['acno'] ?? ''),
-                              decoration: const InputDecoration(
-                                border: InputBorder.none,
-                                contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                              ),
-                              style: const TextStyle(
-                                fontFamily: 'SF Pro Display',
-                                fontWeight: FontWeight.w400,
-                                fontSize: 15,
-                                color: Colors.grey, // Grey color to indicate disabled state
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                      // Account No field - always read-only, but styled like others
+                      _profileField('Account No', TextEditingController(text: profileData?['acno'] ?? ''), false),
                     
                       _profileField('Address', addressController, isEditing, hasError: fieldErrors['Address'] == true),
                       _profileField('CNIC', cnicController, isEditing, hasError: fieldErrors['CNIC'] == true),
-                      // CNIC Expiry Date field with date picker
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      // CNIC Expiry Date field - Material style with date picker on edit
+                      Stack(
+                        alignment: Alignment.centerRight,
                         children: [
-                          Text(
-                            'CNIC Expiry Date',
-                            style: TextStyle(
-                              fontFamily: 'SF Pro Display',
-                              fontWeight: FontWeight.w500,
-                              fontSize: 14,
-                              color: fieldErrors['CNIC Expiry Date'] == true ? Colors.red : Colors.black,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Container(
-                            margin: const EdgeInsets.only(bottom: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.grey.withOpacity(0.08),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: TextField(
-                                    enabled: isEditing,
-                                    controller: cnicExpiryController,
-                                    readOnly: isEditing, // Make it read-only when editing to show date picker
-                                    decoration: InputDecoration(
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                        borderSide: BorderSide(
-                                          color: fieldErrors['CNIC Expiry Date'] == true
-                                              ? Colors.red
-                                              : const Color(0xFFE5E5EA),
-                                          width: fieldErrors['CNIC Expiry Date'] == true ? 2 : 1,
+                          _profileField('CNIC Expiry Date', cnicExpiryController, false, hasError: fieldErrors['CNIC Expiry Date'] == true),
+                          if (isEditing)
+                            IconButton(
+                              icon: SvgPicture.asset(
+                                'assets/Calender.svg',
+                                width: 24,
+                                height: 24,
+                                colorFilter: const ColorFilter.mode(Color(0xFF007AFF), BlendMode.srcIn),
+                              ),
+                              onPressed: () async {
+                                final DateTime? picked = await showDatePicker(
+                                  context: context,
+                                  initialDate: DateTime.now(),
+                                  firstDate: DateTime.now(),
+                                  lastDate: DateTime.now().add(const Duration(days: 365 * 10)), // 10 years from now
+                                  builder: (context, child) {
+                                    return SafeArea(
+                                      child: Theme(
+                                        data: Theme.of(context).copyWith(
+                                          colorScheme: const ColorScheme.light(
+                                            primary: Color(0xFF007AFF),
+                                            onPrimary: Colors.white,
+                                            surface: Colors.white,
+                                            onSurface: Colors.black,
+                                          ),
                                         ),
+                                        child: child!,
                                       ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(10),
-                                        borderSide: BorderSide(
-                                          color: fieldErrors['CNIC Expiry Date'] == true
-                                              ? Colors.red
-                                              : const Color(0xFFE5E5EA),
-                                          width: fieldErrors['CNIC Expiry Date'] == true ? 2 : 1,
-                                        ),
-                                      ),
-                                      focusedBorder: const OutlineInputBorder(
-                                        borderRadius: BorderRadius.all(Radius.circular(10)),
-                                        borderSide: BorderSide(color: Color(0xFF007AFF), width: 2),
-                                      ),
-                                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                                      hintText: 'Select expiry date',
-                                    ),
-                                    style: TextStyle(
-                                      fontFamily: 'SF Pro Display',
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 15,
-                                      color: fieldErrors['CNIC Expiry Date'] == true ? Colors.red : Colors.black,
-                                    ),
-                                  ),
-                                ),
-                                if (isEditing)
-                                  IconButton(
-                                    icon: SvgPicture.asset(
-                                      'assets/Calender.svg',
-                                      width: 24,
-                                      height: 24,
-                                      colorFilter: const ColorFilter.mode(Color(0xFF007AFF), BlendMode.srcIn),
-                                    ),
-                                    onPressed: () async {
-                                      final DateTime? picked = await showDatePicker(
-                                        context: context,
-                                        initialDate: DateTime.now(),
-                                        firstDate: DateTime.now(),
-                                        lastDate: DateTime.now().add(const Duration(days: 365 * 10)), // 10 years from now
-                                        builder: (context, child) {
-                                          return SafeArea(
-                                            child: Theme(
-                                              data: Theme.of(context).copyWith(
-                                                colorScheme: const ColorScheme.light(
-                                                  primary: Color(0xFF007AFF),
-                                                  onPrimary: Colors.white,
-                                                  surface: Colors.white,
-                                                  onSurface: Colors.black,
-                                                ),
-                                              ),
-                                              child: child!,
-                                            ),
-                                          );
-                                        },
-                                      );
-                                      if (picked != null) {
-                                        setState(() {
-                                          cnicExpiryController.text = "${picked.day.toString().padLeft(2, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.year}";
-                                        });
-                                      }
-                                    },
-                                  ),
-                              ],
+                                    );
+                                  },
+                                );
+                                if (picked != null) {
+                                  setState(() {
+                                    cnicExpiryController.text = "${picked.day.toString().padLeft(2, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.year}";
+                                  });
+                                }
+                              },
                             ),
-                          ),
                         ],
                       ),
                       _profileField('Business Name', businessNameController, isEditing, hasError: fieldErrors['Business Name'] == true),
@@ -1745,21 +1573,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _bankDropdown() {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      decoration: BoxDecoration(
-        color: const Color(0xFFF5F5F7),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.transparent, width: 1),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.08),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
       child: InkWell(
+        borderRadius: BorderRadius.circular(8),
         onTap: banks.isNotEmpty ? () async {
           final selected = await showModalBottomSheet<Map<String, dynamic>>(
             context: context,
@@ -1773,7 +1590,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           if (selected != null) {
             setState(() {
               selectedBank = selected;
-              
               // Clear IBAN validation errors if wallet bank is selected
               final bankName = (selected['name']?.toString() ?? '').toLowerCase();
               final isWallet = bankName.contains('easypaisa') || bankName.contains('jazzcash') || bankName.contains('sadapay') || bankName.contains('nayapay');
@@ -1783,9 +1599,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
             });
           }
         } : null,
-        borderRadius: BorderRadius.circular(10),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        child: InputDecorator(
+          decoration: InputDecoration(
+            labelText: 'Bank Name',
+            labelStyle: TextStyle(
+              fontFamily: 'SF Pro Display',
+              fontWeight: FontWeight.w500,
+              fontSize: 14,
+              color: Colors.black,
+            ),
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(color: Colors.blue[300]!, width: 1.5),
+            ),
+          ),
+          isEmpty: selectedBank == null,
           child: Row(
             children: [
               Expanded(

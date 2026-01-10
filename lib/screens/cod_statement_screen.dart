@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../utils/Layout/app_bottom_bar.dart';
 import '../widgets/custom_date_selector.dart';
 import '../widgets/courier_logo_widget.dart';
+import '../widgets/cropped_courier_logo_widget.dart';
 import '../services/auth_service.dart';
 import '../widgets/connectivity_wrapper.dart';
 import 'load_sheet_screen.dart';
@@ -529,9 +530,9 @@ class _CODStatementScreenState extends State<CODStatementScreen> {
                           child: Text(
                             _getDateRangeFormatted(),
                             style: GoogleFonts.poppins(
-                              fontSize: 13,
+                              fontSize: 14,
                               fontWeight: FontWeight.w400,
-                              color: Colors.grey,
+                              color: Colors.black,
                             ),
                           ),
                         ),
@@ -700,13 +701,14 @@ class _CODStatementScreenState extends State<CODStatementScreen> {
                                             crossAxisAlignment: CrossAxisAlignment.center,
                                             children: [
                                               s.courier.isNotEmpty
-                                                  ? CourierLogoWidget(
+                                                  ? CroppedCourierLogoWidget(
                                                       pngUrl: s.courier,
                                                       accountTitle: s.accountTitle,
                                                       courierId: s.courierId,
                                                       width: 78,
-                                                      height: 36,
+                                                      height: 32,
                                                       fit: BoxFit.contain,
+                                                      leftCrop: 8,
                                                     )
                                                   : const SizedBox(height: 24),
                                             ],

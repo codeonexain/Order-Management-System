@@ -1,3 +1,4 @@
+import '../widgets/cropped_courier_logo_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../network/order_service.dart';
@@ -6,7 +7,6 @@ import '../widgets/connectivity_wrapper.dart';
 import 'dashboard_screen.dart' as dash;
 import 'menu.dart' as menu;
 import 'report.dart' as report;
-
 import '../widgets/custom_date_selector.dart';
 import 'courier_insights_filter_screen.dart';
 import '../utils/custom_snackbar.dart';
@@ -18,6 +18,114 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import '../widgets/tracking_details_dialog.dart';
+import 'order_details_bottom_sheet.dart';
+// ...existing code...
+
+// ...existing code...
+
+void _showOrderDetailsBottomSheet(BuildContext context, Map<String, dynamic> report) {
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (BuildContext ctx) {
+      return OrderDetailsBottomSheet(
+        report: report,
+        onTrack: () async {
+          Navigator.of(context).pop();
+          final acno = report['acno']?.toString() ?? '';
+          final orderId = int.tryParse(report['id']?.toString() ?? '') ?? 0;
+          final consignmentNo = report['consigment_no']?.toString() ?? '';
+          if (orderId == 0) {
+            customSnackBar('Error', 'Order ID not found.');
+            return;
+          }
+          if (consignmentNo.isEmpty) {
+            customSnackBar('Error', 'Consignment No not found.');
+            return;
+          }
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => const Center(child: CircularProgressIndicator()),
+          );
+          try {
+            final orderService = OrderService();
+            final payload = await orderService.fetchTrackingDetails(
+              acno: acno,
+              orderId: orderId,
+              consignmentNo: consignmentNo,
+            );
+            Navigator.pop(context);
+            if (payload != null) {
+              showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.white,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                ),
+                builder: (context) {
+                  return Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.only(
+                      left: 0,
+                      right: 0,
+                      bottom: MediaQuery.of(context).viewInsets.bottom,
+                    ),
+                    child: TrackingDetailsDialog(payload: payload),
+                  );
+                },
+              );
+            } else {
+              customSnackBar('Error', 'No tracking data available');
+            }
+          } catch (e) {
+            Navigator.pop(context);
+            customSnackBar('Error', 'Failed to fetch tracking details: \\${e.toString()}');
+          }
+        },
+      );
+    },
+  );
+}
+
+Widget _infoRow(String label, String value) {
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8.0),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        SizedBox(
+          width: 100,
+          child: Text(
+            label,
+            style: GoogleFonts.inter(
+              fontWeight: FontWeight.w500,
+              color: Colors.black,
+              fontSize: 14,
+            ),
+          ),
+        ),
+        const SizedBox(width: 36),
+        Expanded(
+          child: Text(
+            value.isEmpty ? '-' : value,
+            style: GoogleFonts.inter(
+              fontWeight: FontWeight.w300,
+              color: Colors.black,
+              fontSize: 13,
+            ),
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.left,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+// The rest of the class and methods follow...
 
 class CourierInsightsScreen extends StatefulWidget {
   const CourierInsightsScreen({Key? key}) : super(key: key);
@@ -326,7 +434,10 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
         showModalBottomSheet(
           context: context,
           isScrollControlled: true,
-          backgroundColor: Colors.transparent,
+          backgroundColor: Colors.white,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          ),
           builder: (context) {
             return Container(
               width: double.infinity,
@@ -334,10 +445,6 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
                 left: 0,
                 right: 0,
                 bottom: MediaQuery.of(context).viewInsets.bottom,
-              ),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
               ),
               child: TrackingDetailsDialog(payload: payload),
             );
@@ -369,11 +476,11 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
           ),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
           ),
           child: AnimationLimiter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -493,13 +600,23 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
 
   Color _statusColor(String? status) {
     final s = status?.toLowerCase().trim();
-    if (s == 'cancelled' || s == 'deleted') return Colors.red;
+    // New comprehensive status color mapping (copied from ageing_report_screen.dart)
+    if (s == 'cancelled' || s == 'deleted') return const Color(0xFF464646);
     if (s == 'booked') return const Color(0xFF8e24aa); 
-    if (s == 'new') return Color(0xFF1DA1F2); 
-    if (s == 'pickup ready' || s == 'delivered') return Color(0xFF43A047);
-    if(s == 'return to shipper' || s == 'ready to return') return Colors.red;
-    if(s == 'arrived at courier facility') return const Color(0xFF8e24aa); 
-    return Colors.red;
+    if (s == 'new') return const Color(0xFF1DA1F2); 
+    if (s == 'pickup ready') return const Color(0xFF43A047); 
+    if (s == 'in transit') return const Color(0xFFea7317);
+    if (s == 'out for delivery') return const Color(0xFFf2d016);
+    if (s == 'delivered') return const Color(0xFF15ad38);
+    if (s == 'shipped') return const Color(0xFF4191ff);
+    if (s == 'onroute') return const Color(0xFFf2d016);
+    if (s == 'accepted') return const Color(0xFF9b51e0);
+    if (s == 'rejected') return const Color(0xFFff7400);
+    if (s == 'returned') return const Color(0xFFf83245);
+    if (s == 'replacement') return const Color(0xFF66cccc);
+    if (s == 'error' || s == 'badge-error') return const Color(0xFFf64e60);
+    // Default color for unknown statuses
+    return const Color(0xFF8e24aa);
   }
 
   Color _statusTextColor(Color bg) {
@@ -681,17 +798,30 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
                       
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4, top: 8),
-                        child: Text(
-                          _getDateRangeFormatted(),
-                          style: const TextStyle(
-                            fontFamily: 'SF Pro Display',
-                            fontWeight: FontWeight.w400,
-                            fontSize: 14,
-                            color: Colors.grey,
-                          ),
+                        child: Row(
+                          children: [
+                            Text(
+                              _getDateRangeFormatted(),
+                              style: const TextStyle(
+                                fontFamily: 'SF Pro Display',
+                                fontWeight: FontWeight.w400,
+                                fontSize: 14,
+                                color: Colors.black,
+                              ),
+                            ),
+                              const SizedBox(width: 102),
+                            Text(
+                              'Total: ${_searchQuery != null && _searchQuery!.isNotEmpty ? _filteredReports.length : totalReports}',
+                              style: const TextStyle(
+                                fontFamily: 'SF Pro Display',
+                                fontWeight: FontWeight.w400,
+                                fontSize: 15,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: TextField(
@@ -715,16 +845,6 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
                               borderSide: BorderSide.none,
                             ),
                           ),
-                        ),
-                      ),
-                      
-                      Text(
-                        'Total Courier Insights Reports: ${_searchQuery != null && _searchQuery!.isNotEmpty ? _filteredReports.length : totalReports}',
-                        style: const TextStyle(
-                          fontFamily: 'SF Pro Display',
-                          fontWeight: FontWeight.w400,
-                          fontSize: 15,
-                          color: Colors.black,
                         ),
                       ),
                       
@@ -797,54 +917,53 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
                                           Container(
                                             width: double.infinity,
                                             margin: const EdgeInsets.only(top: 4, bottom: 4),
-                                            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                                            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
                                             decoration: BoxDecoration(
                                               color: const Color(0xFFF5F5F7),
-                                              borderRadius: BorderRadius.circular(12),
+                                              borderRadius: BorderRadius.circular(16),
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black.withOpacity(0.04),
+                                                  blurRadius: 8,
+                                                  offset: const Offset(0, 2),
+                                                ),
+                                              ],
                                             ),
-                                            child: Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                            child: Stack(
                                               children: [
-                                                Row(
+                                                Column(
                                                   crossAxisAlignment: CrossAxisAlignment.start,
                                                   children: [
-                                                    Expanded(
-                                                      child: Padding(
-                                                        padding: const EdgeInsets.only(top: 8),
-                                                        child: Text(
-                                                          'Order ID: ${report['id'] ?? ''}',
-                                                          style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15),
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    Column(
+                                                    Row(
                                                       children: [
-                                                        SizedBox(height: 6),
+                                                        Text(
+                                                          (report['id'] ?? '').toString(),
+                                                          style: GoogleFonts.inter(fontWeight: FontWeight.w700, fontSize: 16),
+                                                        ),
+                                                        const Spacer(),
                                                         Builder(
                                                           builder: (context) {
                                                             final status = (report['status_name']?.toString() ?? report['status']?.toString() ?? '').trim();
-                                                            final bgColor = _statusColor(status).withOpacity(0.1);
+                                                            final bgColor = _statusColor(status).withOpacity(0.12);
                                                             final txtColor = _statusColor(status);
                                                             return Container(
-                                                              constraints: const BoxConstraints(minWidth: 60, maxWidth: 90),
-                                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
                                                               decoration: BoxDecoration(
                                                                 color: bgColor,
                                                                 borderRadius: BorderRadius.circular(16),
                                                               ),
-                                                              alignment: Alignment.center,
                                                               child: Text(
                                                                 status.isNotEmpty
                                                                     ? (() {
                                                                         final s = status.toLowerCase();
-                                                                        if (s == 'booked') return 'Booked';
-                                                                        if (s == 'arrival') return 'Arrival';
-                                                                        if (s == 'in transit') return 'In Transit';
-                                                                        if (s == 'failed') return 'Failed';
-                                                                        return status.capitalize ?? status;
+                                                                        if (s == 'booked') return 'BOOKED';
+                                                                        if (s == 'arrival') return 'ARRIVAL';
+                                                                        if (s == 'in transit') return 'IN TRANSIT';
+                                                                        if (s == 'failed') return 'FAILED';
+                                                                        return status.toUpperCase();
                                                                       })()
                                                                     : '-',
-                                                                style: GoogleFonts.inter(color: txtColor, fontWeight: FontWeight.w500, fontSize: 15),
+                                                                style: GoogleFonts.inter(color: txtColor, fontWeight: FontWeight.w600, fontSize: 13, letterSpacing: 0.2),
                                                                 overflow: TextOverflow.ellipsis,
                                                               ),
                                                             );
@@ -852,292 +971,63 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
                                                         ),
                                                       ],
                                                     ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 4),
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Expanded(
-                                                      child: Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          SizedBox(
-                                                            width: 100,
-                                                            child: Text('Name', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                          ),
-                                                          const SizedBox(width: 36),
-                                                          Expanded(
-                                                            child: Text((report['consignee_name'] ?? '').isEmpty ? '-' : (report['consignee_name'] ?? ''), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                          ),
-                                                        ],
-                                                      ),
+                                                    const SizedBox(height: 10),
+                                                    Text(
+                                                      (report['consignee_name'] ?? '-').toString(),
+                                                      style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15),
                                                     ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 4),
-                                                // Web Order ID (card) - moved after Name
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Expanded(
-                                                      child: Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          SizedBox(
-                                                            width: 100,
-                                                            child: Text('Web Order ID', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                          ),
-                                                          const SizedBox(width: 36),
-                                                          Expanded(
-                                                            child: Text((report['order_ref'] ?? '').isEmpty ? '-' : (report['order_ref'] ?? ''), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                          ),
-                                                        ],
+                                                    const SizedBox(height: 2),
+                                                      Text(
+                                                        '03028777054',
+                                                        style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15, color: Color(0xFF6B6B6B)),
                                                       ),
+                                                    const SizedBox(height: 2),
+                                                    Text(
+                                                      'Rs. ${(report['order_amount'] ?? '-').toString()}',
+                                                      style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15),
                                                     ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 4),
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Expanded(
-                                                      child: Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          SizedBox(
-                                                            width: 100,
-                                                            child: Text('City', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                          ),
-                                                          const SizedBox(width: 36),
-                                                          Expanded(
-                                                            child: Text((report['destination_city'] ?? '').isEmpty ? '-' : (report['destination_city'] ?? ''), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 4),
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Expanded(
-                                                      child: Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          SizedBox(
-                                                            width: 100,
-                                                            child: Text('Amount', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                          ),
-                                                          const SizedBox(width: 36),
-                                                          Expanded(
-                                                            child: Text((report['order_amount'] ?? '').isEmpty ? '-' : (report['order_amount'] ?? ''), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 4),
-                                                // Charges (card)
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Expanded(
-                                                      child: Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          SizedBox(
-                                                            width: 100,
-                                                            child: Text('Charges', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                          ),
-                                                          const SizedBox(width: 36),
-                                                          Expanded(
-                                                            child: Text(
-                                                              (() {
-                                                                final v = (report['charges'] ??
-                                                                    report['shipping_charges'] ??
-                                                                    report['delivery_charges'] ??
-                                                                    report['courier_charges'] ??
-                                                                    report['service_charges'] ??
-                                                                    report['total_charges'] ??
-                                                                    '').toString();
-                                                                return v.isEmpty ? '--' : v;
-                                                              })(),
-                                                              style: GoogleFonts.inter(fontWeight: FontWeight.w300),
-                                                            ),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 4),
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Expanded(
-                                                      child: Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          SizedBox(
-                                                            width: 100,
-                                                            child: Text('Weight', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                          ),
-                                                          const SizedBox(width: 36),
-                                                          Expanded(
-                                                            child: Text((report['weight'] ?? '').isEmpty ? '-' : (report['weight'] ?? ''), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 4),
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Expanded(
-                                                      child: Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          SizedBox(
-                                                            width: 100,
-                                                            child: Text('Arrival Weight', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                          ),
-                                                          const SizedBox(width: 36),
-                                                          Expanded(
-                                                            child: Text((report['arrival_weight'] ?? '').isEmpty ? '-' : (report['arrival_weight'] ?? ''), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 4),
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Expanded(
-                                                      child: Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          SizedBox(
-                                                            width: 100,
-                                                            child: Text('Consignment No', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                          ),
-                                                          const SizedBox(width: 36),
-                                                          Expanded(
-                                                            child: Text((report['consigment_no'] ?? '').isEmpty ? '-' : (report['consigment_no'] ?? ''), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 4),
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Expanded(
-                                                      child: Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          SizedBox(
-                                                            width: 100,
-                                                            child: Text('Payment Status', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                          ),
-                                                          const SizedBox(width: 36),
-                                                          Builder(
-                                                            builder: (context) {
-                                                              final isPaid = report['payment_status']?.toString() == '1';
-                                                              final bgColor = isPaid
-                                                                  ? const Color(0xFF28C76F).withOpacity(0.1)
-                                                                  : const Color(0xFFFF0000).withOpacity(0.1);
-                                                              final txtColor = isPaid
-                                                                  ? const Color(0xFF28C76F)
-                                                                  : const Color(0xFFFF0000);
-                                                              final txt = isPaid ? 'Paid' : 'Unpaid';
-                                                              return Container(
-                                                                constraints: const BoxConstraints(minWidth: 60, maxWidth: 90),
-                                                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                                                decoration: BoxDecoration(
-                                                                  color: bgColor,
-                                                                  borderRadius: BorderRadius.circular(16),
-                                                                ),
-                                                                alignment: Alignment.center,
-                                                                child: Text(
-                                                                  txt,
-                                                                  style: GoogleFonts.inter(color: txtColor, fontWeight: FontWeight.w500, fontSize: 15),
-                                                                  overflow: TextOverflow.ellipsis,
-                                                                ),
-                                                              );
-                                                            },
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 4),
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Expanded(
-                                                      child: Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          SizedBox(
-                                                            width: report['courier_name'] != null &&
-                                                                   report['courier_name'].toString().length > 10
-                                                                 ? 113
-                                                                 : 98,
-                                                            child: Text('Courier', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                          ),
-                                                          const SizedBox(width: 26),
-                                                          report['courier_name'] != null && report['courier_name'].toString().isNotEmpty
-                                                            ? CourierLogoWidget(
+                                                    const SizedBox(height: 18),
+                                                    Row(
+                                                      children: [
+                                                        Expanded(
+                                                          child: Align(
+                                                            alignment: Alignment.centerLeft,
+                                                            child: report['courier_name'] != null && report['courier_name'].toString().isNotEmpty
+                                                              ? CroppedCourierLogoWidget(
                                                                 pngUrl: report['courier_name'].toString(),
                                                                 courierId: report['courier_id']?.toString(),
                                                                 accountTitle: report['account_title']?.toString(),
                                                                 width: 78,
-                                                                height: 36,
+                                                                height: 32,
                                                                 fit: BoxFit.contain,
+                                                                leftCrop: 8, // Match loadsheet pattern
                                                               )
-                                                            : const SizedBox(height: 24),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 4),
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Expanded(
-                                                      child: Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          SizedBox(
-                                                            width: 100,
-                                                            child: Text('Actions', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
+                                                              : const SizedBox(height: 32),
                                                           ),
-                                                          const SizedBox(width: 36),
-                                                                                                                  GestureDetector(
+                                                        ),
+                                                        GestureDetector(
                                                           onTap: () {
-                                                            _showTrackingDialog(context, report);
+                                                            _showOrderDetailsBottomSheet(context, report);
                                                           },
-                                                            child: Row(
-                                                              children: [
-                                                                SvgPicture.asset('assets/Tracking.svg', width: 20, height: 20, color: const Color(0xFF007AFF)),
-                                                                const SizedBox(width: 0),
-                                                                Text('Tracking', style: GoogleFonts.inter(color: Colors.black, fontWeight: FontWeight.w500)),
-                                                              ],
-                                                            ),
+                                                          child: Row(
+                                                            mainAxisSize: MainAxisSize.min,
+                                                            children: [
+                                                             
+                                                              SizedBox(width: 4),
+                                                              Text(
+                                                                'View Details',
+                                                                style: GoogleFonts.inter(
+                                                                  color: const Color(0xFF007AFF),
+                                                                  fontWeight: FontWeight.w400,
+                                                                  fontSize: 13,
+                                                                  decoration: TextDecoration.underline,
+                                                                  decorationColor: const Color(0xFF007AFF),
+                                                                ),
+                                                              ),
+                                                            ],
                                                           ),
-                                                        ],
-                                                      ),
+                                                        ),
+                                                      ],
                                                     ),
                                                   ],
                                                 ),

@@ -634,9 +634,9 @@ class _LoadSheetScreenState extends State<LoadSheetScreen> {
                             Text(
                               _getDateRangeFormatted(),
                               style: GoogleFonts.poppins(
-                                fontSize: 13,
+                                fontSize: 14,
                                 fontWeight: FontWeight.w400,
-                                color: Colors.grey,
+                                color: Colors.black,
                               ),
                             ),
                             GestureDetector(

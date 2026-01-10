@@ -14,15 +14,26 @@ class TrackingDetailsDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final details = payload['detail'] as List<dynamic>? ?? [];
     return Container(
-      constraints: BoxConstraints(minHeight: 400),
-      padding: const EdgeInsets.fromLTRB(20, 32, 20, 32), 
+      constraints: const BoxConstraints(minHeight: 400),
+      padding: const EdgeInsets.fromLTRB(20, 32, 20, 32),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 16,
+            offset: const Offset(0, -2),
+          ),
+        ],
+      ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-          const SizedBox(height: 8),
-          Row(
+            const SizedBox(height: 8),
+            Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(

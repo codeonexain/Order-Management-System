@@ -27,10 +27,12 @@ class CustomMultiSelectDialog<T> extends StatefulWidget {
   }) : super(key: key);
 
   @override
-  _CustomMultiSelectDialogState<T> createState() => _CustomMultiSelectDialogState<T>();
+  _CustomMultiSelectDialogState<T> createState() =>
+      _CustomMultiSelectDialogState<T>();
 }
 
-class _CustomMultiSelectDialogState<T> extends State<CustomMultiSelectDialog<T>> {
+class _CustomMultiSelectDialogState<T>
+    extends State<CustomMultiSelectDialog<T>> {
   late List<T> _selected;
   String _search = '';
 
@@ -43,7 +45,9 @@ class _CustomMultiSelectDialogState<T> extends State<CustomMultiSelectDialog<T>>
   @override
   Widget build(BuildContext context) {
     final filteredItems = widget.items
-        .where((item) => item.label.toLowerCase().contains(_search.toLowerCase()))
+        .where(
+          (item) => item.label.toLowerCase().contains(_search.toLowerCase()),
+        )
         .toList();
 
     return Container(
@@ -57,7 +61,6 @@ class _CustomMultiSelectDialogState<T> extends State<CustomMultiSelectDialog<T>>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          
           Container(
             margin: const EdgeInsets.only(top: 8),
             width: 40,
@@ -67,7 +70,7 @@ class _CustomMultiSelectDialogState<T> extends State<CustomMultiSelectDialog<T>>
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          
+
           Flexible(
             child: AnimationLimiter(
               child: SingleChildScrollView(
@@ -79,18 +82,58 @@ class _CustomMultiSelectDialogState<T> extends State<CustomMultiSelectDialog<T>>
                       duration: const Duration(milliseconds: 400),
                       childAnimationBuilder: (widget) => SlideAnimation(
                         verticalOffset: 30.0,
-                        child: FadeInAnimation(
-                          child: widget,
-                        ),
+                        child: FadeInAnimation(child: widget),
                       ),
                       children: [
-                        Text(widget.title, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: kBlue)),
+                        Text(
+                          widget.title,
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                            color: kBlue,
+                          ),
+                        ),
                         const SizedBox(height: 12),
                         TextField(
                           decoration: InputDecoration(
+                            labelText: 'Search',
                             hintText: 'Search',
-                            prefixIcon: Icon(Icons.search_rounded, color: kBlue),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                            prefixIcon: Icon(
+                              Icons.search_rounded,
+                              color: kBlue,
+                            ),
+                            filled: true,
+                            fillColor: Colors.white,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 14,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: BorderSide(
+                                color: Colors.grey[300]!,
+                                width: 1,
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: BorderSide(
+                                color: Colors.grey[300]!,
+                                width: 1,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: BorderSide(
+                                color: Colors.blue[300]!,
+                                width: 1.5,
+                              ),
+                            ),
+                          ),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w400,
+                            fontSize: 15,
+                            color: Colors.black,
                           ),
                           onChanged: (val) => setState(() => _search = val),
                         ),
@@ -143,13 +186,22 @@ class _CustomMultiSelectDialogState<T> extends State<CustomMultiSelectDialog<T>>
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Color(0xFF007AFF),
                               elevation: 0,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                               padding: const EdgeInsets.symmetric(vertical: 14),
                             ),
-                          onPressed: () {
-                            Navigator.of(context).pop(_selected);
-                          },
-                            child: const Text('OK', style: TextStyle(fontWeight: FontWeight.w500, fontSize: 15, color: Colors.white)),
+                            onPressed: () {
+                              Navigator.of(context).pop(_selected);
+                            },
+                            child: const Text(
+                              'OK',
+                              style: TextStyle(
+                                fontWeight: FontWeight.w500,
+                                fontSize: 15,
+                                color: Colors.white,
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -182,7 +234,8 @@ class _FilterScreenState extends State<FilterScreen> {
   List<Map<String, dynamic>> selectedCities = [];
   List<Map<String, dynamic>> statuses = [];
   List<Map<String, dynamic>> selectedStatuses = [];
-  List<Map<String, dynamic>> _allSubStatuses = []; // Store all fetched sub-statuses
+  List<Map<String, dynamic>> _allSubStatuses =
+      []; // Store all fetched sub-statuses
   List<Map<String, dynamic>> selectedSubStatuses = [];
   String? _courierError;
   String? _statusError;
@@ -198,7 +251,9 @@ class _FilterScreenState extends State<FilterScreen> {
       return []; // Return empty list if no status is selected
     }
     // Get IDs of selected statuses
-    final selectedStatusIds = selectedStatuses.map((e) => e['id'].toString()).toSet();
+    final selectedStatusIds = selectedStatuses
+        .map((e) => e['id'].toString())
+        .toSet();
     // Filter sub-statuses where parent_id matches any selected status id
     return _allSubStatuses.where((subStatus) {
       final parentId = subStatus['parent_id']?.toString() ?? '';
@@ -206,7 +261,6 @@ class _FilterScreenState extends State<FilterScreen> {
     }).toList();
   }
 
-  
   static List<String>? _cachedPlatforms;
   static List<Map<String, dynamic>>? _cachedCouriers;
   static List<Map<String, dynamic>>? _cachedCities;
@@ -227,63 +281,88 @@ class _FilterScreenState extends State<FilterScreen> {
   @override
   void initState() {
     super.initState();
-    
+
     if (widget.initialFilters != null) {
       selectedOrder = widget.initialFilters!['order'] as String?;
-      selectedPlatforms = List<String>.from(widget.initialFilters!['platform'] ?? []);
-      if (widget.initialFilters != null && widget.initialFilters!['courier'] != null) {
+      selectedPlatforms = List<String>.from(
+        widget.initialFilters!['platform'] ?? [],
+      );
+      if (widget.initialFilters != null &&
+          widget.initialFilters!['courier'] != null) {
         if (widget.initialFilters!['courier'] is List<Map<String, dynamic>>) {
-          selectedCouriers = List<Map<String, dynamic>>.from(widget.initialFilters!['courier']);
+          selectedCouriers = List<Map<String, dynamic>>.from(
+            widget.initialFilters!['courier'],
+          );
         } else if (widget.initialFilters!['courier'] is List<String>) {
-          
           final names = List<String>.from(widget.initialFilters!['courier']);
-          selectedCouriers = couriers.where((c) => names.contains(c['name'])).toList();
+          selectedCouriers = couriers
+              .where((c) => names.contains(c['name']))
+              .toList();
         } else if (widget.initialFilters!['courier'] is Map<String, dynamic>) {
-          
-          selectedCouriers = [Map<String, dynamic>.from(widget.initialFilters!['courier'])];
+          selectedCouriers = [
+            Map<String, dynamic>.from(widget.initialFilters!['courier']),
+          ];
         } else {
           selectedCouriers = [];
         }
       } else {
         selectedCouriers = [];
       }
-      if (widget.initialFilters != null && widget.initialFilters!['city'] != null) {
+      if (widget.initialFilters != null &&
+          widget.initialFilters!['city'] != null) {
         if (widget.initialFilters!['city'] is List<Map<String, dynamic>>) {
-          selectedCities = List<Map<String, dynamic>>.from(widget.initialFilters!['city']);
+          selectedCities = List<Map<String, dynamic>>.from(
+            widget.initialFilters!['city'],
+          );
         } else if (widget.initialFilters!['city'] is List<String>) {
-          
           final names = List<String>.from(widget.initialFilters!['city']);
-          selectedCities = cities.where((c) => names.contains(c['name'])).toList();
+          selectedCities = cities
+              .where((c) => names.contains(c['name']))
+              .toList();
         } else {
           selectedCities = [];
         }
       } else {
         selectedCities = [];
       }
-      if (widget.initialFilters != null && widget.initialFilters!['status'] != null) {
+      if (widget.initialFilters != null &&
+          widget.initialFilters!['status'] != null) {
         if (widget.initialFilters!['status'] is List<Map<String, dynamic>>) {
-          selectedStatuses = List<Map<String, dynamic>>.from(widget.initialFilters!['status']);
+          selectedStatuses = List<Map<String, dynamic>>.from(
+            widget.initialFilters!['status'],
+          );
         } else if (widget.initialFilters!['status'] is List<String>) {
-          
           final names = List<String>.from(widget.initialFilters!['status']);
-          selectedStatuses = statuses.where((s) => names.contains(s['name'])).toList();
+          selectedStatuses = statuses
+              .where((s) => names.contains(s['name']))
+              .toList();
         } else if (widget.initialFilters!['status'] is Map<String, dynamic>) {
-          
-          selectedStatuses = [Map<String, dynamic>.from(widget.initialFilters!['status'])];
+          selectedStatuses = [
+            Map<String, dynamic>.from(widget.initialFilters!['status']),
+          ];
         } else {
           selectedStatuses = [];
         }
       } else {
         selectedStatuses = [];
       }
-      if (widget.initialFilters != null && widget.initialFilters!['sub_status'] != null) {
-        if (widget.initialFilters!['sub_status'] is List<Map<String, dynamic>>) {
-          selectedSubStatuses = List<Map<String, dynamic>>.from(widget.initialFilters!['sub_status']);
+      if (widget.initialFilters != null &&
+          widget.initialFilters!['sub_status'] != null) {
+        if (widget.initialFilters!['sub_status']
+            is List<Map<String, dynamic>>) {
+          selectedSubStatuses = List<Map<String, dynamic>>.from(
+            widget.initialFilters!['sub_status'],
+          );
         } else if (widget.initialFilters!['sub_status'] is List<String>) {
           final names = List<String>.from(widget.initialFilters!['sub_status']);
-          selectedSubStatuses = subStatuses.where((s) => names.contains(s['name'])).toList();
-        } else if (widget.initialFilters!['sub_status'] is Map<String, dynamic>) {
-          selectedSubStatuses = [Map<String, dynamic>.from(widget.initialFilters!['sub_status'])];
+          selectedSubStatuses = subStatuses
+              .where((s) => names.contains(s['name']))
+              .toList();
+        } else if (widget.initialFilters!['sub_status']
+            is Map<String, dynamic>) {
+          selectedSubStatuses = [
+            Map<String, dynamic>.from(widget.initialFilters!['sub_status']),
+          ];
         } else {
           selectedSubStatuses = [];
         }
@@ -295,7 +374,6 @@ class _FilterScreenState extends State<FilterScreen> {
   }
 
   Future<void> _loadUserDataAndFetchData() async {
-    
     if (_authService.currentUser.value == null) {
       await _authService.loadUserData();
     }
@@ -303,8 +381,11 @@ class _FilterScreenState extends State<FilterScreen> {
   }
 
   Future<void> fetchDropdownData() async {
-    
-    if (_cachedPlatforms != null && _cachedCouriers != null && _cachedCities != null && _cachedStatuses != null && _cachedSubStatuses != null) {
+    if (_cachedPlatforms != null &&
+        _cachedCouriers != null &&
+        _cachedCities != null &&
+        _cachedStatuses != null &&
+        _cachedSubStatuses != null) {
       setState(() {
         platforms = List<String>.from(_cachedPlatforms!);
         couriers = List<Map<String, dynamic>>.from(_cachedCouriers!);
@@ -315,7 +396,6 @@ class _FilterScreenState extends State<FilterScreen> {
       return;
     }
 
-    
     await Future.wait([
       _fetchPlatforms(),
       _fetchCities(),
@@ -345,11 +425,14 @@ class _FilterScreenState extends State<FilterScreen> {
       }
       final service = StatementService();
       final shops = await service.fetchShopNames(acno);
-      final loadedPlatforms = shops.map((e) =>
-        (e['website_name']?.toString().isNotEmpty == true)
-          ? e['website_name'].toString()
-          : (e['platform_name']?.toString() ?? '')
-      ).where((e) => e.isNotEmpty).toList();
+      final loadedPlatforms = shops
+          .map(
+            (e) => (e['website_name']?.toString().isNotEmpty == true)
+                ? e['website_name'].toString()
+                : (e['platform_name']?.toString() ?? ''),
+          )
+          .where((e) => e.isNotEmpty)
+          .toList();
       setState(() {
         platforms = loadedPlatforms;
         _cachedPlatforms = List<String>.from(loadedPlatforms);
@@ -372,7 +455,6 @@ class _FilterScreenState extends State<FilterScreen> {
       _cityError = null;
     });
     try {
-      
       final cachedCities = CitiesService.getCachedCities();
       if (cachedCities != null) {
         setState(() {
@@ -381,8 +463,7 @@ class _FilterScreenState extends State<FilterScreen> {
         });
         return;
       }
-      
-      
+
       final response = await Dio().post(
         ApiConfig.getEndpointUrl(ApiConfig.citiesEndpoint),
         data: {"country_id": 1},
@@ -398,7 +479,15 @@ class _FilterScreenState extends State<FilterScreen> {
         } else {
           cityList = [];
         }
-        final loadedCities = cityList.map((e) => {'id': e['id'].toString(), 'name': (e['name'] ?? e['city_name'] ?? '').toString()}).where((e) => (e['name']?.isNotEmpty ?? false)).toList();
+        final loadedCities = cityList
+            .map(
+              (e) => {
+                'id': e['id'].toString(),
+                'name': (e['name'] ?? e['city_name'] ?? '').toString(),
+              },
+            )
+            .where((e) => (e['name']?.isNotEmpty ?? false))
+            .toList();
         setState(() {
           cities = loadedCities;
           _cachedCities = List<Map<String, dynamic>>.from(loadedCities);
@@ -428,7 +517,9 @@ class _FilterScreenState extends State<FilterScreen> {
     try {
       final response = await Dio().post(
         ApiConfig.getEndpointUrl(ApiConfig.commonStatusEndpoint),
-        data: {"status_type": ["Customer Service","System","Rider"]},
+        data: {
+          "status_type": ["Customer Service", "System", "Rider"],
+        },
         options: Options(headers: {'Content-Type': 'application/json'}),
       );
       final List<dynamic> data = response.data;
@@ -461,18 +552,22 @@ class _FilterScreenState extends State<FilterScreen> {
     try {
       final response = await Dio().post(
         ApiConfig.getEndpointUrl(ApiConfig.commonStatusEndpoint),
-        data: {"status_type": ["Customer Service","System","Rider"]},
+        data: {
+          "status_type": ["Customer Service", "System", "Rider"],
+        },
         options: Options(headers: {'Content-Type': 'application/json'}),
       );
       final List<dynamic> data = response.data;
       // Store all statuses with parent_id != "0" (including parent_id field for filtering)
       final loadedSubStatuses = data
           .where((e) => e['parent_id']?.toString() != '0')
-          .map((e) => {
-            'id': e['id'].toString(), 
-            'name': e['name'].toString(),
-            'parent_id': e['parent_id']?.toString() ?? ''
-          })
+          .map(
+            (e) => {
+              'id': e['id'].toString(),
+              'name': e['name'].toString(),
+              'parent_id': e['parent_id']?.toString() ?? '',
+            },
+          )
           .toList();
       setState(() {
         _allSubStatuses = loadedSubStatuses;
@@ -503,99 +598,93 @@ class _FilterScreenState extends State<FilterScreen> {
         });
         return;
       }
-      
-      
-      
+
       // Try to get cached couriers first
       final cachedCouriers = CourierService.getCachedCouriers(acno);
       if (cachedCouriers != null && cachedCouriers.isNotEmpty) {
-        
-        final loadedCouriers = cachedCouriers.map((e) => {
-          'id': e['id'].toString(), 
-          'name': (e['account_title']?.toString().isNotEmpty == true && e['courier_name']?.toString().isNotEmpty == true) 
-            ? '${e['account_title']} (${e['courier_name']})' 
-            : (e['account_title']?.toString() ?? e['courier_name']?.toString() ?? '')
-        }).where((e) => (e['name']?.isNotEmpty ?? false)).toList();
-        
+        final loadedCouriers = cachedCouriers
+            .map(
+              (e) => {
+                'id': e['id'].toString(),
+                'name':
+                    (e['account_title']?.toString().isNotEmpty == true &&
+                        e['courier_name']?.toString().isNotEmpty == true)
+                    ? '${e['account_title']} (${e['courier_name']})'
+                    : (e['account_title']?.toString() ??
+                          e['courier_name']?.toString() ??
+                          ''),
+              },
+            )
+            .where((e) => (e['name']?.isNotEmpty ?? false))
+            .toList();
+
         setState(() {
           couriers = loadedCouriers;
           _cachedCouriers = List<Map<String, dynamic>>.from(loadedCouriers);
         });
-       
+
         return;
       }
-      
-    
-      
+
       // Fetch from API directly
       final response = await Dio().post(
         ApiConfig.getEndpointUrl(ApiConfig.courierAccountsEndpoint),
         data: {"acno": acno},
         options: Options(headers: {'Content-Type': 'application/json'}),
       );
-      
-   
-      
+
       List<dynamic> data = [];
       if (response.data is List) {
         data = response.data;
-       
       } else if (response.data is Map) {
         if (response.data['data'] is List) {
           data = response.data['data'];
-          
         } else if (response.data['payload'] is List) {
           data = response.data['payload'];
-          
         } else {
-          
           data = [];
         }
       }
-      
+
       if (data.isEmpty) {
-        
         setState(() {
           _courierError = 'No courier data available';
           couriers = [];
         });
         return;
       }
-      
-      
-      
-      final loadedCouriers = data.map((e) {
-        final id = e['id']?.toString() ?? '';
-        final accountTitle = e['account_title']?.toString() ?? '';
-        final courierName = e['courier_name']?.toString() ?? '';
-        
-        String displayName;
-        if (accountTitle.isNotEmpty && courierName.isNotEmpty) {
-          displayName = '$accountTitle ($courierName)';
-        } else if (accountTitle.isNotEmpty) {
-          displayName = accountTitle;
-        } else if (courierName.isNotEmpty) {
-          displayName = courierName;
-        } else {
-          displayName = 'Unknown Courier';
-        }
-        
-        return {
-          'id': id,
-          'name': displayName,
-        };
-              }).where((e) => (e['id']?.isNotEmpty ?? false) && e['name'] != 'Unknown Courier').toList();
-        
-     
-      
+
+      final loadedCouriers = data
+          .map((e) {
+            final id = e['id']?.toString() ?? '';
+            final accountTitle = e['account_title']?.toString() ?? '';
+            final courierName = e['courier_name']?.toString() ?? '';
+
+            String displayName;
+            if (accountTitle.isNotEmpty && courierName.isNotEmpty) {
+              displayName = '$accountTitle ($courierName)';
+            } else if (accountTitle.isNotEmpty) {
+              displayName = accountTitle;
+            } else if (courierName.isNotEmpty) {
+              displayName = courierName;
+            } else {
+              displayName = 'Unknown Courier';
+            }
+
+            return {'id': id, 'name': displayName};
+          })
+          .where(
+            (e) =>
+                (e['id']?.isNotEmpty ?? false) &&
+                e['name'] != 'Unknown Courier',
+          )
+          .toList();
+
       setState(() {
         couriers = loadedCouriers;
         _cachedCouriers = List<Map<String, dynamic>>.from(loadedCouriers);
         _courierError = null;
       });
-      
-    
-      
     } catch (e) {
       print('🔍 [FILTER DEBUG] Error fetching couriers: $e');
       setState(() {
@@ -605,7 +694,6 @@ class _FilterScreenState extends State<FilterScreen> {
     }
   }
 
-  
   void clearDropdownCache() {
     _cachedPlatforms = null;
     _cachedCouriers = null;
@@ -614,18 +702,15 @@ class _FilterScreenState extends State<FilterScreen> {
   }
 
   Future<void> refreshCouriers() async {
-    
     _cachedCouriers = null;
     await _fetchCouriers();
   }
 
   Future<void> refreshAllData() async {
-   
     clearDropdownCache();
     await fetchDropdownData();
   }
 
-  
   static void clearAllFilterCaches() {
     _cachedPlatforms = null;
     _cachedCouriers = null;
@@ -633,11 +718,12 @@ class _FilterScreenState extends State<FilterScreen> {
     _cachedStatuses = null;
   }
 
-  
   static Future<void> preloadFilterData() async {
-    
-    if (_cachedPlatforms != null && _cachedCouriers != null && _cachedCities != null && _cachedStatuses != null) {
-      return; 
+    if (_cachedPlatforms != null &&
+        _cachedCouriers != null &&
+        _cachedCities != null &&
+        _cachedStatuses != null) {
+      return;
     }
 
     try {
@@ -645,7 +731,6 @@ class _FilterScreenState extends State<FilterScreen> {
       final acno = authService.getCurrentAcno();
       if (acno == null) return;
 
-      
       await Future.wait([
         _preloadPlatforms(authService, acno),
         _preloadCities(),
@@ -653,34 +738,37 @@ class _FilterScreenState extends State<FilterScreen> {
         _preloadCouriers(authService, acno),
       ]);
     } catch (e) {
-      
       print('Filter data preload failed: $e');
     }
   }
 
-  
-  static Future<void> _preloadPlatforms(AuthService authService, String acno) async {
+  static Future<void> _preloadPlatforms(
+    AuthService authService,
+    String acno,
+  ) async {
     if (_cachedPlatforms != null) return;
-    
+
     try {
       final service = StatementService();
       final shops = await service.fetchShopNames(acno);
-      final loadedPlatforms = shops.map((e) =>
-        (e['website_name']?.toString().isNotEmpty == true)
-          ? e['website_name'].toString()
-          : (e['platform_name']?.toString() ?? '')
-      ).where((e) => e.isNotEmpty).toList();
-      
+      final loadedPlatforms = shops
+          .map(
+            (e) => (e['website_name']?.toString().isNotEmpty == true)
+                ? e['website_name'].toString()
+                : (e['platform_name']?.toString() ?? ''),
+          )
+          .where((e) => e.isNotEmpty)
+          .toList();
+
       _cachedPlatforms = List<String>.from(loadedPlatforms);
     } catch (e) {
       print('Failed to preload platforms: $e');
     }
   }
 
-  
   static Future<void> _preloadCities() async {
     if (_cachedCities != null) return;
-    
+
     try {
       final response = await Dio().post(
         ApiConfig.getEndpointUrl(ApiConfig.citiesEndpoint),
@@ -697,8 +785,16 @@ class _FilterScreenState extends State<FilterScreen> {
         } else {
           cityList = [];
         }
-        final loadedCities = cityList.map((e) => {'id': e['id'].toString(), 'name': (e['name'] ?? e['city_name'] ?? '').toString()}).where((e) => (e['name']?.isNotEmpty ?? false)).toList();
-        
+        final loadedCities = cityList
+            .map(
+              (e) => {
+                'id': e['id'].toString(),
+                'name': (e['name'] ?? e['city_name'] ?? '').toString(),
+              },
+            )
+            .where((e) => (e['name']?.isNotEmpty ?? false))
+            .toList();
+
         _cachedCities = List<Map<String, dynamic>>.from(loadedCities);
       }
     } catch (e) {
@@ -706,86 +802,86 @@ class _FilterScreenState extends State<FilterScreen> {
     }
   }
 
-  
   static Future<void> _preloadStatuses() async {
     if (_cachedStatuses != null) return;
-    
+
     try {
       final response = await Dio().post(
         ApiConfig.getEndpointUrl(ApiConfig.commonStatusEndpoint),
-        data: {"status_type": ["Customer Service","System","Rider"]},
+        data: {
+          "status_type": ["Customer Service", "System", "Rider"],
+        },
         options: Options(headers: {'Content-Type': 'application/json'}),
       );
       final List<dynamic> data = response.data;
-      final loadedStatuses = data.map((e) => {'id': e['id'].toString(), 'name': e['name'].toString()}).toList();
-      
+      final loadedStatuses = data
+          .map((e) => {'id': e['id'].toString(), 'name': e['name'].toString()})
+          .toList();
+
       _cachedStatuses = List<Map<String, dynamic>>.from(loadedStatuses);
     } catch (e) {
       print('Failed to preload statuses: $e');
     }
   }
 
-  
-  static Future<void> _preloadCouriers(AuthService authService, String acno) async {
+  static Future<void> _preloadCouriers(
+    AuthService authService,
+    String acno,
+  ) async {
     if (_cachedCouriers != null) return;
-    
+
     try {
       print('🔍 [FILTER PRELOAD] Preloading couriers for acno: $acno');
-      
+
       final response = await Dio().post(
         ApiConfig.getEndpointUrl(ApiConfig.courierAccountsEndpoint),
         data: {"acno": acno},
         options: Options(headers: {'Content-Type': 'application/json'}),
       );
-      
+
       if (response.statusCode == 200 && response.data != null) {
-        
-        
         List<dynamic> data = [];
         if (response.data is List) {
           data = response.data;
-         
         } else if (response.data is Map) {
           if (response.data['data'] is List) {
             data = response.data['data'];
-            
           } else if (response.data['payload'] is List) {
             data = response.data['payload'];
-           
           } else {
-            
             data = [];
           }
         }
-        
-        if (data.isNotEmpty) {
-          final loadedCouriers = data.map((e) {
-            final id = e['id']?.toString() ?? '';
-            final accountTitle = e['account_title']?.toString() ?? '';
-            final courierName = e['courier_name']?.toString() ?? '';
-            
-            String displayName;
-            if (accountTitle.isNotEmpty && courierName.isNotEmpty) {
-              displayName = '$accountTitle ($courierName)';
-            } else if (accountTitle.isNotEmpty) {
-              displayName = accountTitle;
-            } else if (courierName.isNotEmpty) {
-              displayName = courierName;
-            } else {
-              displayName = 'Unknown Courier';
-            }
-            
-            return {
-              'id': id,
-              'name': displayName,
-            };
-          }).where((e) => (e['id']?.isNotEmpty ?? false) && e['name'] != 'Unknown Courier').toList();
-          
-          _cachedCouriers = List<Map<String, dynamic>>.from(loadedCouriers);
 
-        } else {
-         
-        }
+        if (data.isNotEmpty) {
+          final loadedCouriers = data
+              .map((e) {
+                final id = e['id']?.toString() ?? '';
+                final accountTitle = e['account_title']?.toString() ?? '';
+                final courierName = e['courier_name']?.toString() ?? '';
+
+                String displayName;
+                if (accountTitle.isNotEmpty && courierName.isNotEmpty) {
+                  displayName = '$accountTitle ($courierName)';
+                } else if (accountTitle.isNotEmpty) {
+                  displayName = accountTitle;
+                } else if (courierName.isNotEmpty) {
+                  displayName = courierName;
+                } else {
+                  displayName = 'Unknown Courier';
+                }
+
+                return {'id': id, 'name': displayName};
+              })
+              .where(
+                (e) =>
+                    (e['id']?.isNotEmpty ?? false) &&
+                    e['name'] != 'Unknown Courier',
+              )
+              .toList();
+
+          _cachedCouriers = List<Map<String, dynamic>>.from(loadedCouriers);
+        } else {}
       }
     } catch (e) {
       print('🔍 [FILTER PRELOAD] Failed to preload couriers: $e');
@@ -815,9 +911,9 @@ class _FilterScreenState extends State<FilterScreen> {
             title: title,
           ),
         );
-                        if (result != null) {
-                          onConfirm(result);
-                        }
+        if (result != null) {
+          onConfirm(result);
+        }
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 16),
@@ -839,12 +935,18 @@ class _FilterScreenState extends State<FilterScreen> {
             Expanded(
               child: Text(
                 selectedItems.isEmpty ? title : selectedItems.join(', '),
-                style: GoogleFonts.poppins(fontSize: 15, color: selectedItems.isEmpty ? Colors.black : Colors.black),
+                style: GoogleFonts.poppins(
+                  fontSize: 15,
+                  color: selectedItems.isEmpty ? Colors.black : Colors.black,
+                ),
                 overflow: TextOverflow.ellipsis,
                 maxLines: 1,
               ),
             ),
-            const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
+            const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: Color(0xFF222222),
+            ),
           ],
         ),
       ),
@@ -856,9 +958,7 @@ class _FilterScreenState extends State<FilterScreen> {
       content: Text(message),
       backgroundColor: Colors.red,
       behavior: SnackBarBehavior.floating,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       margin: const EdgeInsets.all(16),
       duration: const Duration(seconds: 3),
     );
@@ -868,15 +968,23 @@ class _FilterScreenState extends State<FilterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final String? selectedCourierLabel = selectedCouriers.isEmpty ? null : selectedCouriers.first['name'];
-    final List<String> courierLabels = couriers.map((e) => e['name'] as String).toList();
+    final String? selectedCourierLabel = selectedCouriers.isEmpty
+        ? null
+        : selectedCouriers.first['name'];
+    final List<String> courierLabels = couriers
+        .map((e) => e['name'] as String)
+        .toList();
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded, color: Colors.black, size: 24),
+          icon: const Icon(
+            Icons.arrow_back_rounded,
+            color: Colors.black,
+            size: 24,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: const Text(
@@ -891,264 +999,334 @@ class _FilterScreenState extends State<FilterScreen> {
         centerTitle: false,
         bottom: PreferredSize(
           preferredSize: Size.fromHeight(1),
-          child: Container(
-            height: 1,
-            color: Colors.grey[300],
-          ),
+          child: Container(height: 1, color: Colors.grey[300]),
         ),
       ),
       body: GestureDetector(
-              behavior: HitTestBehavior.translucent,
-              onTap: () {
-                _SelectOrdersDropdownState.closeAnyOpenDropdown();
-              },
-              child: AnimationLimiter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
-                  child: Column(
-                    children: AnimationConfiguration.toStaggeredList(
-                      duration: const Duration(milliseconds: 500),
-                      childAnimationBuilder: (widget) => SlideAnimation(
-                        verticalOffset: 50.0,
-                        child: FadeInAnimation(
-                          child: widget,
+        behavior: HitTestBehavior.translucent,
+        onTap: () {
+          _SelectOrdersDropdownState.closeAnyOpenDropdown();
+        },
+        child: AnimationLimiter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 24, 16, 16),
+            child: Column(
+              children: AnimationConfiguration.toStaggeredList(
+                duration: const Duration(milliseconds: 500),
+                childAnimationBuilder: (widget) => SlideAnimation(
+                  verticalOffset: 50.0,
+                  child: FadeInAnimation(child: widget),
+                ),
+                children: [
+                  Builder(
+                    builder: (context) {
+                      return GestureDetector(
+                        onTap: () async {
+                          _SelectOrdersDropdownState.closeAnyOpenDropdown();
+                          final options = ['Booked', 'Unbooked'];
+                          final result = await showModalBottomSheet<String>(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (ctx) => _SingleSelectDialog(
+                              items: options,
+                              initialValue: selectedOrder,
+                              title: 'Select Orders',
+                            ),
+                          );
+                          if (result != null) {
+                            setState(() => selectedOrder = result);
+                          }
+                        },
+                        child: Container(
+                          margin: const EdgeInsets.only(bottom: 16),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: const Color(0xFFE5E5EA),
+                              width: 1,
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey.withOpacity(0.08),
+                                blurRadius: 8,
+                                offset: Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  selectedOrder ?? 'Select Orders',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 15,
+                                    color: Colors.black,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                  maxLines: 1,
+                                ),
+                              ),
+                              Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                color: selectedOrder == null
+                                    ? Colors.black
+                                    : Color(0xFF222222),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  _statusError != null
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          child: Text(
+                            _statusError!,
+                            style: const TextStyle(color: Colors.red),
+                          ),
+                        )
+                      : _customMultiSelectField(
+                          context: context,
+                          title: 'Select Status',
+                          items: statuses
+                              .map((e) => e['name'] as String)
+                              .toList(),
+                          selectedItems: selectedStatuses
+                              .map((e) => e['name'] as String)
+                              .toList(),
+                          onConfirm: (values) {
+                            setState(() {
+                              selectedStatuses = statuses
+                                  .where((e) => values.contains(e['name']))
+                                  .toList();
+                              // Clear selected sub-statuses when status selection changes
+                              selectedSubStatuses = [];
+                            });
+                          },
+                        ),
+                  _subStatusError != null
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          child: Text(
+                            _subStatusError!,
+                            style: const TextStyle(color: Colors.red),
+                          ),
+                        )
+                      : _customMultiSelectField(
+                          context: context,
+                          title: 'Select Sub Status',
+                          items: subStatuses
+                              .map((e) => e['name'] as String)
+                              .toList(),
+                          selectedItems: selectedSubStatuses
+                              .map((e) => e['name'] as String)
+                              .toList(),
+                          onConfirm: (values) {
+                            setState(() {
+                              selectedSubStatuses = subStatuses
+                                  .where((e) => values.contains(e['name']))
+                                  .toList();
+                            });
+                          },
+                        ),
+                  _platformError != null
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          child: Text(
+                            _platformError!,
+                            style: const TextStyle(color: Colors.red),
+                          ),
+                        )
+                      : _customMultiSelectField(
+                          context: context,
+                          title: 'Select Platforms',
+                          items: platforms,
+                          selectedItems: selectedPlatforms,
+                          onConfirm: (values) {
+                            setState(() {
+                              selectedPlatforms = List<String>.from(values);
+                            });
+                          },
+                        ),
+                  _courierError != null
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.red.withOpacity(0.1),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: Colors.red.withOpacity(0.3),
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.error_outline,
+                                  color: Colors.red[700],
+                                  size: 16,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Text(
+                                    _courierError!,
+                                    style: TextStyle(
+                                      color: Colors.red[700],
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
+                                GestureDetector(
+                                  onTap: refreshCouriers,
+                                  child: Icon(
+                                    Icons.refresh,
+                                    color: Colors.red[700],
+                                    size: 16,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : _customMultiSelectField(
+                          context: context,
+                          title: 'Select Couriers',
+                          items: couriers
+                              .map((e) => e['name'] as String)
+                              .toList(),
+                          selectedItems: selectedCouriers
+                              .map((e) => e['name'] as String)
+                              .toList(),
+                          onConfirm: (values) {
+                            setState(() {
+                              selectedCouriers = couriers
+                                  .where((e) => values.contains(e['name']))
+                                  .toList();
+                            });
+                          },
+                        ),
+                  _cityError != null
+                      ? Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          child: Text(
+                            _cityError!,
+                            style: const TextStyle(color: Colors.red),
+                          ),
+                        )
+                      : _customMultiSelectField(
+                          context: context,
+                          title: 'Select Cities',
+                          items: cities
+                              .map((e) => e['name'] as String)
+                              .toList(),
+                          selectedItems: selectedCities
+                              .map((e) => e['name'] as String)
+                              .toList(),
+                          onConfirm: (values) {
+                            setState(() {
+                              selectedCities = cities
+                                  .where((e) => values.contains(e['name']))
+                                  .toList();
+                            });
+                          },
+                        ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        if (selectedOrder == null &&
+                            selectedPlatforms.isEmpty &&
+                            selectedCouriers.isEmpty &&
+                            selectedCities.isEmpty &&
+                            selectedStatuses.isEmpty &&
+                            selectedSubStatuses.isEmpty) {
+                          final rootContext = Navigator.of(
+                            context,
+                            rootNavigator: true,
+                          ).context;
+                          customSnackBar(
+                            'Error',
+                            'Please select at least one filter',
+                          );
+                          return;
+                        }
+
+                        final filters = {
+                          'order': selectedOrder,
+                          'status': selectedStatuses.toList(),
+                          'status_ids': selectedStatuses
+                              .map((e) => e['id'])
+                              .toList(),
+                          'sub_status': selectedSubStatuses.toList(),
+                          'sub_status_ids': selectedSubStatuses
+                              .map((e) => e['id'])
+                              .toList(),
+                          'platform': selectedPlatforms,
+                          'courier': selectedCouriers.toList(),
+                          'courier_ids': selectedCouriers
+                              .map((e) => e['id'])
+                              .toList(),
+                          'city': selectedCities.toList(),
+                          'city_ids': selectedCities
+                              .map((e) => e['id'])
+                              .toList(),
+                        };
+                        Navigator.of(context).pop(filters);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Color(0xFF007AFF),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: const Text(
+                        'Apply Filters',
+                        style: TextStyle(
+                          fontFamily: 'SF Pro Display',
+                          fontWeight: FontWeight.w600,
+                          fontSize: 16,
+                          color: Colors.white,
                         ),
                       ),
-                      children: [
-                        
-                        Builder(
-                          builder: (context) {
-                            return GestureDetector(
-                              onTap: () async {
-                                _SelectOrdersDropdownState.closeAnyOpenDropdown();
-                                final options = ['Booked', 'Unbooked'];
-                                final result = await showModalBottomSheet<String>(
-                                  context: context,
-                                  isScrollControlled: true,
-                                  backgroundColor: Colors.transparent,
-                                  builder: (ctx) => _SingleSelectDialog(
-                                    items: options,
-                                    initialValue: selectedOrder,
-                                    title: 'Select Orders',
-                                  ),
-                                );
-                                if (result != null) {
-                                  setState(() => selectedOrder = result);
-                                }
-                              },
-                              child: Container(
-                                margin: const EdgeInsets.only(bottom: 16),
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.grey.withOpacity(0.08),
-                                      blurRadius: 8,
-                                      offset: Offset(0, 2),
-                                    ),
-                                  ],
-                                ),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        selectedOrder ?? 'Select Orders',
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 15,
-                                          color: Colors.black,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
-                                        maxLines: 1,
-                                      ),
-                                    ),
-                                    Icon(Icons.keyboard_arrow_down_rounded, color: selectedOrder == null ? Colors.black : Color(0xFF222222)),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                        _statusError != null
-                            ? Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                                child: Text(_statusError!, style: const TextStyle(color: Colors.red)),
-                              )
-                            : _customMultiSelectField(
-                                context: context,
-                                title: 'Select Status',
-                                items: statuses.map((e) => e['name'] as String).toList(),
-                                selectedItems: selectedStatuses.map((e) => e['name'] as String).toList(),
-                                onConfirm: (values) {
-                                  setState(() {
-                                    selectedStatuses = statuses.where((e) => values.contains(e['name'])).toList();
-                                    // Clear selected sub-statuses when status selection changes
-                                    selectedSubStatuses = [];
-                                  });
-                                },
-                              ),
-                        _subStatusError != null
-                            ? Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                                child: Text(_subStatusError!, style: const TextStyle(color: Colors.red)),
-                              )
-                            : _customMultiSelectField(
-                                context: context,
-                                title: 'Select Sub Status',
-                                items: subStatuses.map((e) => e['name'] as String).toList(),
-                                selectedItems: selectedSubStatuses.map((e) => e['name'] as String).toList(),
-                                onConfirm: (values) {
-                                  setState(() {
-                                    selectedSubStatuses = subStatuses.where((e) => values.contains(e['name'])).toList();
-                                  });
-                                },
-                              ),
-                        _platformError != null
-                            ? Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                                child: Text(_platformError!, style: const TextStyle(color: Colors.red)),
-                              )
-                            : _customMultiSelectField(
-                                context: context,
-                                title: 'Select Platforms',
-                                items: platforms,
-                                selectedItems: selectedPlatforms,
-                                onConfirm: (values) {
-                                  setState(() {
-                                    selectedPlatforms = List<String>.from(values);
-                                  });
-                                },
-                              ),
-                        _courierError != null
-                            ? Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: Colors.red.withOpacity(0.1),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(color: Colors.red.withOpacity(0.3)),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(Icons.error_outline, color: Colors.red[700], size: 16),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                        child: Text(
-                                          _courierError!,
-                                          style: TextStyle(color: Colors.red[700], fontSize: 12),
-                                        ),
-                                      ),
-                                      GestureDetector(
-                                        onTap: refreshCouriers,
-                                        child: Icon(Icons.refresh, color: Colors.red[700], size: 16),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              )
-                            : _customMultiSelectField(
-                                      context: context,
-                                title: 'Select Couriers',
-                                items: couriers.map((e) => e['name'] as String).toList(),
-                                selectedItems: selectedCouriers.map((e) => e['name'] as String).toList(),
-                                onConfirm: (values) {
-                                      setState(() {
-                                    selectedCouriers = couriers.where((e) => values.contains(e['name'])).toList();
-                                  });
-                              },
-                            ),
-                        _cityError != null
-                            ? Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 16),
-                                child: Text(_cityError!, style: const TextStyle(color: Colors.red)),
-                              )
-                            : _customMultiSelectField(
-                                context: context,
-                                title: 'Select Cities',
-                                items: cities.map((e) => e['name'] as String).toList(),
-                                selectedItems: selectedCities.map((e) => e['name'] as String).toList(),
-                                onConfirm: (values) {
-                                  setState(() {
-                                    selectedCities = cities.where((e) => values.contains(e['name'])).toList();
-                                  });
-                                },
-                              ),
-                        const SizedBox(height: 8),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 48,
-                          child: ElevatedButton(
-                            onPressed: () {
-                              
-                              if (selectedOrder == null &&
-                                  selectedPlatforms.isEmpty &&
-                                  selectedCouriers.isEmpty &&
-                                  selectedCities.isEmpty &&
-                                  selectedStatuses.isEmpty &&
-                                  selectedSubStatuses.isEmpty) {
-                                final rootContext = Navigator.of(context, rootNavigator: true).context;
-                                customSnackBar('Error', 'Please select at least one filter');
-                                return;
-                              }
-                              
-                              final filters = {
-                                'order': selectedOrder,
-                                'status': selectedStatuses.toList(), 
-                                'status_ids': selectedStatuses.map((e) => e['id']).toList(),
-                                'sub_status': selectedSubStatuses.toList(), 
-                                'sub_status_ids': selectedSubStatuses.map((e) => e['id']).toList(),
-                                'platform': selectedPlatforms,
-                                'courier': selectedCouriers.toList(), 
-                                'courier_ids': selectedCouriers.map((e) => e['id']).toList(),
-                                'city': selectedCities.toList(), 
-                                'city_ids': selectedCities.map((e) => e['id']).toList(),
-                              };
-                              Navigator.of(context).pop(filters);
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Color(0xFF007AFF),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              elevation: 0,
-                            ),
-                            child: const Text(
-                              'Apply Filters',
-                              style: TextStyle(
-                                fontFamily: 'SF Pro Display',
-                                fontWeight: FontWeight.w600,
-                                fontSize: 16,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        GestureDetector(
-                          onTap: () {
-                            resetFilters();
-                            // Stay on the filter screen; do not navigate back and do not show snackbar
-                          },
-                          child: const Text(
-                            'Reset Filter',
-                            style: TextStyle(
-                              fontFamily: 'SF Pro Display',
-                              fontWeight: FontWeight.w500,
-                              fontSize: 16,
-                              color: Colors.red,
-                              decoration: TextDecoration.none,
-                            ),
-                          ),
-                        ),
-                      ],
                     ),
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  GestureDetector(
+                    onTap: () {
+                      resetFilters();
+                      // Stay on the filter screen; do not navigate back and do not show snackbar
+                    },
+                    child: const Text(
+                      'Reset Filter',
+                      style: TextStyle(
+                        fontFamily: 'SF Pro Display',
+                        fontWeight: FontWeight.w500,
+                        fontSize: 16,
+                        color: Colors.red,
+                        decoration: TextDecoration.none,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1158,7 +1336,12 @@ class _FilterDropdown extends StatelessWidget {
   final String? value;
   final List<String> items;
   final void Function(String?)? onChanged;
-  const _FilterDropdown({required this.hint, required this.value, required this.items, this.onChanged});
+  const _FilterDropdown({
+    required this.hint,
+    required this.value,
+    required this.items,
+    this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1175,24 +1358,37 @@ class _FilterDropdown extends StatelessWidget {
       ),
       child: DropdownButtonFormField<String>(
         value: value,
-        items: items.map((e) => DropdownMenuItem(
-          value: e,
-          child: SizedBox(
-            width: 120, 
-            child: Text(
-              e,
-              style: GoogleFonts.poppins(fontSize: 15, color: Colors.black),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        )).toList(),
+        items: items
+            .map(
+              (e) => DropdownMenuItem(
+                value: e,
+                child: SizedBox(
+                  width: 120,
+                  child: Text(
+                    e,
+                    style: GoogleFonts.poppins(
+                      fontSize: 15,
+                      color: Colors.black,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            )
+            .toList(),
         onChanged: items.isNotEmpty ? onChanged : null,
         decoration: InputDecoration(
           hintText: items.isNotEmpty ? hint : 'No items available',
-          hintStyle: GoogleFonts.poppins(fontSize: 15, color: Color(0xFF6B6B6B)),
+          hintStyle: GoogleFonts.poppins(
+            fontSize: 15,
+            color: Color(0xFF6B6B6B),
+          ),
           filled: true,
           fillColor: Colors.white,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 12,
+          ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
@@ -1206,18 +1402,25 @@ class _FilterDropdown extends StatelessWidget {
             borderSide: BorderSide(color: Colors.blue[300]!, width: 1.5),
           ),
         ),
-        icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
+        icon: const Icon(
+          Icons.keyboard_arrow_down_rounded,
+          color: Color(0xFF222222),
+        ),
         style: GoogleFonts.poppins(fontSize: 15, color: Colors.black),
       ),
     );
   }
-} 
+}
 
 class _SelectOrdersDropdown extends StatefulWidget {
   final String? selectedOrder;
   final List<String> orders;
   final ValueChanged<String?> onChanged;
-  const _SelectOrdersDropdown({required this.selectedOrder, required this.orders, required this.onChanged});
+  const _SelectOrdersDropdown({
+    required this.selectedOrder,
+    required this.orders,
+    required this.onChanged,
+  });
 
   @override
   State<_SelectOrdersDropdown> createState() => _SelectOrdersDropdownState();
@@ -1235,13 +1438,14 @@ class _SelectOrdersDropdownState extends State<_SelectOrdersDropdown> {
 
   void _showDropdown() {
     closeAnyOpenDropdown();
-    final RenderBox renderBox = _fieldKey.currentContext!.findRenderObject() as RenderBox;
+    final RenderBox renderBox =
+        _fieldKey.currentContext!.findRenderObject() as RenderBox;
     final Offset offset = renderBox.localToGlobal(Offset.zero);
     final Size size = renderBox.size;
     _overlayEntry = OverlayEntry(
       builder: (context) => Positioned(
         left: offset.dx,
-        top: offset.dy + size.height, 
+        top: offset.dy + size.height,
         width: size.width,
         child: Material(
           color: Colors.transparent,
@@ -1252,15 +1456,19 @@ class _SelectOrdersDropdownState extends State<_SelectOrdersDropdown> {
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: widget.orders.map((order) => ListTile(
-                title: Text(order),
-                onTap: () {
-                  widget.onChanged(order);
-                  _removeDropdown();
-                },
-                selected: widget.selectedOrder == order,
-                selectedTileColor: kBlue.withOpacity(0.1),
-              )).toList(),
+              children: widget.orders
+                  .map(
+                    (order) => ListTile(
+                      title: Text(order),
+                      onTap: () {
+                        widget.onChanged(order);
+                        _removeDropdown();
+                      },
+                      selected: widget.selectedOrder == order,
+                      selectedTileColor: kBlue.withOpacity(0.1),
+                    ),
+                  )
+                  .toList(),
             ),
           ),
         ),
@@ -1305,10 +1513,16 @@ class _SelectOrdersDropdownState extends State<_SelectOrdersDropdown> {
         child: InputDecorator(
           decoration: InputDecoration(
             hintText: 'Select Orders',
-            hintStyle: GoogleFonts.poppins(fontSize: 15, color: Color(0xFF6B6B6B)),
+            hintStyle: GoogleFonts.poppins(
+              fontSize: 15,
+              color: Color(0xFF6B6B6B),
+            ),
             filled: true,
             fillColor: Colors.white,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 12,
+            ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
               borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
@@ -1327,25 +1541,38 @@ class _SelectOrdersDropdownState extends State<_SelectOrdersDropdown> {
               Expanded(
                 child: Text(
                   widget.selectedOrder ?? 'Select Orders',
-                  style: GoogleFonts.poppins(fontSize: 15, color: widget.selectedOrder == null ? Color(0xFF6B6B6B) : Colors.black),
+                  style: GoogleFonts.poppins(
+                    fontSize: 15,
+                    color: widget.selectedOrder == null
+                        ? Color(0xFF6B6B6B)
+                        : Colors.black,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
+              const Icon(
+                Icons.keyboard_arrow_down_rounded,
+                color: Color(0xFF222222),
+              ),
             ],
           ),
         ),
       ),
     );
   }
-} 
+}
 
 class _SingleSelectDialog extends StatefulWidget {
   final List<String> items;
   final String? initialValue;
   final String title;
 
-  const _SingleSelectDialog({Key? key, required this.items, required this.initialValue, required this.title}) : super(key: key);
+  const _SingleSelectDialog({
+    Key? key,
+    required this.items,
+    required this.initialValue,
+    required this.title,
+  }) : super(key: key);
 
   @override
   State<_SingleSelectDialog> createState() => _SingleSelectDialogState();
@@ -1363,7 +1590,9 @@ class _SingleSelectDialogState extends State<_SingleSelectDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final filteredItems = widget.items.where((item) => item.toLowerCase().contains(_search.toLowerCase())).toList();
+    final filteredItems = widget.items
+        .where((item) => item.toLowerCase().contains(_search.toLowerCase()))
+        .toList();
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
@@ -1375,7 +1604,6 @@ class _SingleSelectDialogState extends State<_SingleSelectDialog> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          
           Container(
             margin: const EdgeInsets.only(top: 8),
             width: 40,
@@ -1385,7 +1613,7 @@ class _SingleSelectDialogState extends State<_SingleSelectDialog> {
               borderRadius: BorderRadius.circular(2),
             ),
           ),
-          
+
           Flexible(
             child: AnimationLimiter(
               child: SingleChildScrollView(
@@ -1397,18 +1625,58 @@ class _SingleSelectDialogState extends State<_SingleSelectDialog> {
                       duration: const Duration(milliseconds: 400),
                       childAnimationBuilder: (widget) => SlideAnimation(
                         verticalOffset: 30.0,
-                        child: FadeInAnimation(
-                          child: widget,
-                        ),
+                        child: FadeInAnimation(child: widget),
                       ),
                       children: [
-                        Text(widget.title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.black)),
+                        Text(
+                          widget.title,
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                            color: Colors.black,
+                          ),
+                        ),
                         const SizedBox(height: 12),
                         TextField(
                           decoration: InputDecoration(
+                            labelText: 'Search',
                             hintText: 'Search',
-                            prefixIcon: const Icon(Icons.search_rounded, color: Colors.black),
-                            border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                            prefixIcon: const Icon(
+                              Icons.search_rounded,
+                              color: Colors.black,
+                            ),
+                            filled: true,
+                            fillColor: Colors.white,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 14,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: BorderSide(
+                                color: Colors.grey[300]!,
+                                width: 1,
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: BorderSide(
+                                color: Colors.grey[300]!,
+                                width: 1,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: BorderSide(
+                                color: Colors.blue[300]!,
+                                width: 1.5,
+                              ),
+                            ),
+                          ),
+                          style: TextStyle(
+                            fontWeight: FontWeight.w400,
+                            fontSize: 15,
+                            color: Colors.black,
                           ),
                           onChanged: (val) => setState(() => _search = val),
                         ),
@@ -1428,7 +1696,11 @@ class _SingleSelectDialogState extends State<_SingleSelectDialog> {
                               return ListTile(
                                 title: Text(item),
                                 trailing: isSelected
-                                    ? const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF007AFF), size: 18)
+                                    ? const Icon(
+                                        Icons.arrow_forward_ios_rounded,
+                                        color: Color(0xFF007AFF),
+                                        size: 18,
+                                      )
                                     : null,
                                 onTap: () {
                                   setState(() {
@@ -1456,4 +1728,4 @@ class _SingleSelectDialogState extends State<_SingleSelectDialog> {
       ),
     );
   }
-} 
+}

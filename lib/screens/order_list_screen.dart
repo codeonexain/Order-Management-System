@@ -16,7 +16,7 @@ import '../utils/custom_snackbar.dart';
 import '../widgets/connectivity_wrapper.dart';
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../widgets/courier_logo_widget.dart';
+import '../widgets/cropped_courier_logo_widget.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
@@ -1049,8 +1049,8 @@ class _OrderListScreenState extends State<OrderListScreen> {
                   style: const TextStyle(
                     fontFamily: 'SF Pro Display',
                     fontWeight: FontWeight.w400,
-                    fontSize: 14,
-                    color: Colors.grey,
+                    fontSize: 15,
+                    color: Colors.black87,
                   ),
                 ),
               ),
@@ -1528,155 +1528,46 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                   child: Row(
                                                     crossAxisAlignment: CrossAxisAlignment.center,
                                                     children: [
-                                                      SizedBox(
-                                                        width: 100,
-                                                        child: Text('Name', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                      ),
-                                                      const SizedBox(width: 36),
                                                       Expanded(
-                                                        child: Text((order['consignee_name'] ?? '').isEmpty ? '-' : (order['consignee_name'] ?? ''), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
+                                                        child: Align(
+                                                          alignment: Alignment.centerLeft,
+                                                          child: Text((order['consignee_name'] ?? '').isEmpty ? '-' : (order['consignee_name'] ?? ''), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
+                                                        ),
                                                       ),
                                                     ],
                                                   ),
                                                 ),
                                               ],
                                             ),
+                                           
+                                            
                                             const SizedBox(height: 4),
                                             Row(
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
                                                 Expanded(
-                                                  child: Row(
-                                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                                    children: [
-                                                      SizedBox(
-                                                        width: 100,
-                                                        child: Text(order['is_shipment'] == '1' ? 'Booking Date' : 'Order Date', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                      ),
-                                                      const SizedBox(width: 36),
-                                                      Expanded(
-                                                        child: Text((() {
-                                                          final dateField = order['is_shipment'] == '1' ? order['booking_date'] : order['created_at'];
-                                                          return (dateField ?? '').isEmpty ? '-' : (dateField ?? '');
-                                                        })(), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                      ),
-                                                    ],
+                                                  child: Align(
+                                                    alignment: Alignment.centerLeft,
+                                                    child: Text((order['consignee_contact'] ?? '').toString().isEmpty ? '-' : order['consignee_contact']?.toString() ?? '', style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
                                                   ),
                                                 ),
                                               ],
                                             ),
-                                            const SizedBox(height: 4),
                                             Row(
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
                                                 Expanded(
-                                                  child: Row(
-                                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                                    children: [
-                                                      SizedBox(
-                                                        width: 100,
-                                                        child: Text('Order Ref', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                      ),
-                                                      const SizedBox(width: 36),
-                                                      Expanded(
-                                                        child: Text((order['order_ref'] ?? '').toString().isEmpty ? '-' : order['order_ref']?.toString() ?? '', style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                      ),
-                                                    ],
+                                                  child: Align(
+                                                    alignment: Alignment.centerLeft,
+                                                    child: Text((order['consignee_address'] ?? '').toString().isEmpty ? '-' : order['consignee_address']?.toString() ?? '', style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
                                                   ),
                                                 ),
                                               ],
                                             ),
-                                            const SizedBox(height: 4),
-                                            Row(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Expanded(
-                                                  child: Row(
-                                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                                    children: [
-                                                      SizedBox(
-                                                        width: 100,
-                                                        child: Text('Contact', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                      ),
-                                                      const SizedBox(width: 36),
-                                                      Expanded(
-                                                        child: Text((order['consignee_contact'] ?? '').toString().isEmpty ? '-' : order['consignee_contact']?.toString() ?? '', style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Row(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Expanded(
-                                                  child: Row(
-                                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                                    children: [
-                                                      SizedBox(
-                                                        width: 100,
-                                                        child: Text('Order Amount', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                      ),
-                                                      const SizedBox(width: 36),
-                                                      Expanded(
-                                                        child: Text((order['order_amount'] ?? '').toString().isEmpty ? '-' : 'Rs. ${order['order_amount']?.toString() ?? ''}', style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
+                                           
                                             if (order['is_shipment'] != '0') ...[
                                               const SizedBox(height: 4),
-                                              Row(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
-                                                children: [
-                                                  Expanded(
-                                                    child: Row(
-                                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                                      children: [
-                                                        SizedBox(
-                                                          width: 100,
-                                                          child: Text('CN', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                        ),
-                                                        const SizedBox(width: 36),
-                                                        Expanded(
-                                                          child: Text((() {
-                                                            final consignmentNo = order['consigment_no'];
-                                                            
-                                                            return (consignmentNo ?? '').toString().isEmpty ? '-' : consignmentNo?.toString() ?? '';
-                                                          })(), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                        ),
-                                                      ],
-                                                    ),
-                                                  ),
-                                                ],
-                                              ),
-                                              if (order['is_shipment'] == '1' && order['account_title'] != null && order['account_title'].toString().isNotEmpty) ...[
-                                                const SizedBox(height: 4),
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Expanded(
-                                                      child: Row(
-                                                        crossAxisAlignment: CrossAxisAlignment.center,
-                                                        children: [
-                                                          SizedBox(
-                                                            width: 100,
-                                                            child: Text('Account', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                          ),
-                                                          const SizedBox(width: 36),
-                                                          Expanded(
-                                                            child: Text(order['account_title'].toString(), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                          ),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ],
+                                              // ...existing code...
                                               const SizedBox(height: 4),
                                               Row(
                                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -1685,40 +1576,23 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                     child: Row(
                                                       crossAxisAlignment: CrossAxisAlignment.center,
                                                       children: [
-                                                        SizedBox(
-                                                          width: order['courier_name'] != null && 
-                                                                 order['courier_name'].toString().length > 10 
-                                                               ? 113 
-                                                               : 98,
-                                                          child: Text('Courier', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                        ),
-                                                        const SizedBox(width: 26),
+                                                        // Remove label and left align logo
                                                         order['courier_name'] != null && order['courier_name'].toString().isNotEmpty
                                                         ? (() {
                                                             final courierName = order['courier_name'].toString();
-                                                            final pngUrl = '${ApiConfig.assetPngBaseUrl}${Uri.encodeComponent(courierName.trim())}.png';
-                                                            
-                                                            
                                                             if (courierName.toLowerCase() == 'bluex') {
-                                                              
                                                               return const SizedBox(height: 24); 
                                                             }
-                                                            return (() {
-                                                              final isManaged = courierName.toLowerCase().trim() == 'managed';
-                                                              final courierId = order['courier_id']?.toString();
-                                                              
-                                                              
-                                                              
-                                                              return CourierLogoWidget(
-                                                                pngUrl: courierName,
-                                                                courierId: courierId,
-                                                                accountTitle: order['account_title']?.toString(),
-                                                                width: 78,
-                                                                height: 36,
-                                                                fit: BoxFit.contain,
-                                                              );
-                                                            })();
-                                                          })()
+                                                            return CroppedCourierLogoWidget(
+                                                              pngUrl: courierName,
+                                                              courierId: order['courier_id']?.toString(),
+                                                              accountTitle: order['account_title']?.toString(),
+                                                              width: 78,
+                                                              height: 36,
+                                                              fit: BoxFit.contain,
+                                                              leftCrop: 7,
+                                                            );
+                                                        })()
                                                         : const SizedBox(height: 24),
                                                     ],
                                                   ),
@@ -1726,88 +1600,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                               ],
                                             ),
                                             ],
-                                            const SizedBox(height: 4),
-                                            Row(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
-                                              children: [
-                                                Expanded(
-                                                  child: Row(
-                                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                                    children: [
-                                                      if ((order['is_shipment'] != '1' && (order['parent_status']?.toString().toLowerCase() != 'cancelled')) || 
-                                                          (order['is_shipment'] == '1' && (order['parent_status']?.toString().toLowerCase() != 'cancelled')))
-                                                        Row(
-                                                          crossAxisAlignment: CrossAxisAlignment.center,
-                                                          children: [
-                                                            SizedBox(
-                                                              width: 100,
-                                                              child: Text('Actions', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                                            ),
-                                                            const SizedBox(width: 36),
-                                                            
-                                                            if (order['is_shipment'] != '1')
-                                                              GestureDetector(
-                                                                onTap: () async {
-                                                                  
-                                                                  setState(() {
-                                                                    selectedOrders.clear();
-                                                                    selectAll = false;
-                                                                  });
-                                                                  final result = await Get.to(() => QuickEditScreen(order: order));
-                                                                  if (result == true) {
-                                                                    await fetchOrders(reset: true, force: true);
-                                                                    setState(() {});
-                                                                  }
-                                                                },
-                                                                child: Row(
-                                                                  children: [
-                                                                    SvgPicture.asset(
-                                                                      'assets/Edit.svg',
-                                                                      width: 20,
-                                                                      height: 20,
-                                                                      color: const Color(0xFF007AFF),
-                                                                    ),
-                                                                    const SizedBox(width: 4),
-                                                                    Text('Edit', style: GoogleFonts.inter(color: Colors.black, fontWeight: FontWeight.w500)),
-                                                                  ],
-                                                                ),
-                                                              ),
-                                                            
-                                                            if (order['is_shipment'] != '1')
-                                                              const SizedBox(width: 24),
-                                                            
-                                                            GestureDetector(
-                                                              onTap: () async {
-                                                                final confirmed = await showModalBottomSheet<bool>(
-                                                                  context: context,
-                                                                  isScrollControlled: true,
-                                                                  backgroundColor: Colors.transparent,
-                                                                  builder: (context) => _DeleteConfirmationBottomSheet(),
-                                                                );
-                                                                if (confirmed == true) {
-                                                                  await _deleteOrder(order['id'].toString(), order: order);
-                                                                }
-                                                              },
-                                                              child: Row(
-                                                                children: [
-                                                                  SvgPicture.asset(
-                                                                    'assets/Delete.svg',
-                                                                    width: 18,
-                                                                    height: 18,
-                                                                    color: const Color(0xFF007AFF),
-                                                                  ),
-                                                                  const SizedBox(width: 4),
-                                                                  Text('Delete', style: GoogleFonts.inter(color: Colors.black, fontWeight: FontWeight.w500)),
-                                                                ],
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
+                                            
 
                                             const SizedBox(height: 12), 
                                             GestureDetector(
@@ -1820,7 +1613,9 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                   color: const Color(0xFF007AFF),
                                                   fontWeight: FontWeight.w500,
                                                   fontSize: 14,
-                                                  decoration: TextDecoration.none,
+                                                  decoration: TextDecoration.underline,
+                                                  decorationColor: const Color(0xFF007AFF),
+
                                                 ),
                                               ),
                                             ),
@@ -1862,240 +1657,304 @@ class _OrderListScreenState extends State<OrderListScreen> {
   }
 
   void _showOrderDetailsBottomSheet(BuildContext context, dynamic order) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
-          width: double.infinity,
-          padding: EdgeInsets.only(
-            left: 0,
-            right: 0,
-            bottom: MediaQuery.of(context).viewInsets.bottom,
-          ),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          ),
-          child: AnimationLimiter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: AnimationConfiguration.toStaggeredList(
-                    duration: const Duration(milliseconds: 500),
-                    childAnimationBuilder: (widget) => SlideAnimation(
-                      verticalOffset: 30.0,
-                      child: FadeInAnimation(
-                        child: widget,
-                      ),
-                    ),
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              const Text(
-                                'Order Details',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 18,
-                                  fontFamily: 'SF Pro Display',
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Container(
-                                constraints: const BoxConstraints(minWidth: 70, maxWidth: 100),
-                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: () {
-                                    final parent_status = order['parent_status']?.toString().toLowerCase().trim();
-                                    if (parent_status == 'cancelled') return Colors.red.withOpacity(0.1);
-                                    if (parent_status == 'booked') return const Color(0xFF8e24aa).withOpacity(0.1);
-                                    if (parent_status == 'new') return const Color(0xFF1DA1F2).withOpacity(0.1);
-                                    if (parent_status == 'pickup ready') return const Color(0xFF43A047).withOpacity(0.1);
-                                    if (parent_status == 'in transit') return const Color(0xFFea7317).withOpacity(0.1);
-                                    if (parent_status == 'out for delivery') return const Color(0xFFf2d016).withOpacity(0.1);
-                                    if (parent_status == 'delivered')  return const Color(0xFF43A047).withOpacity(0.1);
-                                    if (parent_status == 'shipped') return const Color(0xFF4191ff).withOpacity(0.1);
-                                    if (parent_status == 'onroute') return const Color(0xFFf2d016).withOpacity(0.1);
-                                    if (parent_status == 'confirmed')return const Color.fromARGB(255, 36, 101, 170).withOpacity(0.1);
-                                    if (parent_status == 'accepted') return const Color(0xFF9b51e0).withOpacity(0.1);
-                                    if (parent_status == 'rejected') return const Color(0xFFff7400).withOpacity(0.1);
-                                    if (parent_status == 'returned') return const Color(0xFFf83245).withOpacity(0.1);
-                                    if (parent_status == 'replacement') return const Color(0xFF66cccc).withOpacity(0.1);
-                                    if (parent_status == 'error' || parent_status == 'badge-error') return const Color(0xFFf64e60).withOpacity(0.1);
-                                    return const Color(0xFF1DA1F2).withOpacity(0.1);                                            
-                                  }(),
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  order['parent_status']?.toString().capitalize ?? '',
-                                  style: GoogleFonts.inter(
-                                  color: () {
-                                    final parent_status = order['parent_status']?.toString().toLowerCase();
-                                    if (parent_status == 'cancelled') return Colors.red;
-                                    if (parent_status == 'booked') return Color(0xFF8e24aa); 
-                                    if (parent_status == 'new') return Color(0xFF1DA1F2); 
-                                    if (parent_status == 'pickup ready') return Color(0xFF43A047);
-                                    if (parent_status == 'in transit') return const Color(0xFFea7317);
-                                    if (parent_status == 'out for delivery') return Colors.black87;
-                                    if (parent_status == 'delivered')  return Color(0xFF43A047);
-                                    if (parent_status == 'shipped') return const Color(0xFF4191ff);
-                                    if (parent_status == 'onroute') return Colors.black87;
-                                    if (parent_status == 'confirmed')return const Color(0xFF1DA1F2);
-                                    if (parent_status == 'accepted') return const Color(0xFF9b51e0);
-                                    if (parent_status == 'rejected') return const Color(0xFFff7400);
-                                    if (parent_status == 'returned') return const Color(0xFFf83245);
-                                    if (parent_status == 'replacement') return const Color(0xFF66cccc);
-                                    if (parent_status == 'error' || parent_status == 'badge-error') return const Color(0xFFf64e60);
-                                    return const Color(0xFF1DA1F2);
-                                  }(),
-                                    fontWeight: FontWeight.w500, 
-                                    fontSize: 15
-                                ),
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (context) {
+      return Container(
+        width: double.infinity,
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        ),
+        child: AnimationLimiter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: AnimationConfiguration.toStaggeredList(
+                  duration: const Duration(milliseconds: 500),
+                  childAnimationBuilder: (widget) => SlideAnimation(
+                    verticalOffset: 30,
+                    child: FadeInAnimation(child: widget),
+                  ),
+                  children: [
+
+                    /// ================= HEADER =================
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Text(
+                          'Order Details',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w600,
+                            fontSize: 18,
+                            fontFamily: 'SF Pro Display',
                           ),
-                          IconButton(
-                            icon: const Icon(Icons.close_rounded),
-                            onPressed: () => Navigator.of(context).pop(),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      
-                      _orderDetailRow('Order ID', order['id']?.toString() ?? ''),
-                      SizedBox(height: 10),
-                      _orderDetailRow('Name', order['consignee_name'] ?? ''),
-                      SizedBox(height: 10),
-                      _orderDetailRow('Contact', order['consignee_contact'] ?? ''),
-                      SizedBox(height: 10),
-                      _orderDetailRow('Address', order['consignee_address'] ?? ''),
-                      SizedBox(height: 10),
-                      _orderDetailRow('CN', order['consigment_no'] ?? ''),
-                      SizedBox(height: 10),
-                      _orderDetailRow('Order Amount', order['order_amount'] ?? ''),
-                      SizedBox(height: 10),
-                      _orderDetailRow('Booking Date', order['booking_date'] ?? ''),
-                      SizedBox(height: 10),
-                      _orderDetailRow('Create Date', order['created_at'] ?? ''),
-                      SizedBox(height: 10),
-                      _orderDetailRow('Store Name', order['store_name'] ?? ''),
-                      if (order['is_shipment'] != '0') ...[
-                        SizedBox(height: 10),
-                        _orderDetailRow('Courier Name', order['courier_name'] ?? ''),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.close_rounded),
+                          onPressed: () => Navigator.pop(context),
+                        ),
                       ],
-                      SizedBox(height: 10),
-                      _orderDetailRow('Payment Type', order['payment_type'] ?? ''),
-                      SizedBox(height: 10),
-                      _orderDetailRow('Tags', order['tags_name'] ?? ''),
-                      SizedBox(height: 12),
+                    ),
+
+                    const SizedBox(height: 14),
+
+                    _orderDetailRow('Order ID', order['id']?.toString() ?? ''),
+                    const SizedBox(height: 6),
+                    _orderDetailRow('Name', order['consignee_name'] ?? ''),
+                    const SizedBox(height: 6),
+                    _orderDetailRow('Contact', order['consignee_contact'] ?? ''),
+                    const SizedBox(height: 6),
+                    _orderDetailRow('Address', order['consignee_address'] ?? ''),
+                    const SizedBox(height: 6),
+                    _orderDetailRow('CN', order['consigment_no'] ?? ''),
+                    const SizedBox(height: 6),
+                    _orderDetailRow('Order Amount', order['order_amount'] ?? ''),
+                    const SizedBox(height: 6),
+                    _orderDetailRow('Booking Date', order['booking_date'] ?? ''),
+                    const SizedBox(height: 6),
+                    _orderDetailRow('Create Date', order['created_at'] ?? ''),
+                    const SizedBox(height: 6),
+                    _orderDetailRow('Store Name', order['store_name'] ?? ''),
+
+                    if (order['is_shipment'] != '0') ...[
+                      const SizedBox(height: 6),
+                      _orderDetailRow('Courier Name', order['courier_name'] ?? ''),
+                    ],
+
+                    const SizedBox(height: 6),
+                    _orderDetailRow('Payment Type', order['payment_type'] ?? ''),
+                    const SizedBox(height: 6),
+                    _orderDetailRow('Tags', order['tags_name'] ?? ''),
+
+                    /// ================= TRACKING =================
+                    if (order['is_shipment'] != '0') ...[
+                      const SizedBox(height: 14),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          if (order['is_shipment'] != '0') ...[
-                            SizedBox(
-                              width: 90,
-                              child: Text('Actions', style: GoogleFonts.inter(fontWeight: FontWeight.w500, fontSize: 15)),
+                          SizedBox(
+                            width: 100,
+                            child: Text(
+                              'Tracking',
+                              style: GoogleFonts.inter(
+                                fontWeight: FontWeight.w500,
+                                fontSize: 15,
+                              ),
                             ),
-                            const SizedBox(width: 36),
+                          ),
+                          const SizedBox(width: 36),
+                          GestureDetector(
+                            onTap: () async {
+                              String? acno =
+                                  Get.find<AuthService>().getCurrentAcno();
+                              if (acno == null || acno.isEmpty) {
+                                customSnackBar(
+                                    'Error', 'Account number not found.');
+                                return;
+                              }
+
+                              final int orderId =
+                                  int.tryParse(order['id']?.toString() ?? '') ??
+                                      0;
+                              final String consignmentNo =
+                                  order['consigment_no']?.toString() ?? '';
+
+                              if (orderId == 0 || consignmentNo.isEmpty) {
+                                customSnackBar(
+                                    'Error', 'Tracking data not found.');
+                                return;
+                              }
+
+                              final orderService = OrderService();
+
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (_) => const Center(
+                                    child: CircularProgressIndicator()),
+                              );
+
+                              try {
+                                final payload =
+                                    await orderService.fetchTrackingDetails(
+                                  acno: acno,
+                                  orderId: orderId,
+                                  consignmentNo: consignmentNo,
+                                );
+
+                                Navigator.pop(context);
+
+                                showModalBottomSheet(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  backgroundColor: Colors.transparent,
+                                  builder: (_) => Container(
+                                    decoration: const BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.vertical(
+                                          top: Radius.circular(24)),
+                                    ),
+                                    child: TrackingDetailsDialog(
+                                        payload: payload!),
+                                  ),
+                                );
+                              } catch (e) {
+                                Navigator.pop(context);
+                                customSnackBar('Error', e.toString());
+                              }
+                            },
+                            child: Row(
+                              children: [
+                                SvgPicture.asset(
+                                  'assets/Tracking.svg',
+                                  width: 20,
+                                  height: 20,
+                                  color: const Color(0xFF007AFF),
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  'View',
+                                  style: GoogleFonts.inter(
+                                    color: const Color(0xFF007AFF),
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+
+                    /// ================= ACTIONS =================
+                    if ((order['is_shipment'] != '1' &&
+                            (order['parent_status']
+                                    ?.toString()
+                                    .toLowerCase() !=
+                                'cancelled')) ||
+                        (order['is_shipment'] == '1' &&
+                            (order['parent_status']
+                                    ?.toString()
+                                    .toLowerCase() !=
+                                'cancelled'))) ...[
+                      const SizedBox(height: 14),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: 100,
+                            child: Text(
+                              'Actions',
+                              style: GoogleFonts.inter(
+                                fontWeight: FontWeight.w400,
+                                fontSize: 15,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 36),
+
+                          /// Edit
+                          if (order['is_shipment'] != '1')
                             GestureDetector(
                               onTap: () async {
-                                String? acno = Get.find<AuthService>().getCurrentAcno();
-                                if (acno == null || acno.isEmpty) {
-                                  customSnackBar('Error', 'Account number not found. Please log in again.');
-                                  return;
-                                }
-                                final int orderId = int.tryParse(order['id']?.toString() ?? '') ?? 0;
-                                final String consignmentNo = order['consigment_no']?.toString() ?? '';
-                                if (orderId == 0) {
-                                  customSnackBar('Error', 'Order ID not found.');
-                                  return;
-                                }
-                                if (consignmentNo.isEmpty) {
-                                  customSnackBar('Error', 'Consignment No not found.');
-                                  return;
-                                }
-                                final orderService = OrderService();
-                                showDialog(
-                                  context: context,
-                                  barrierDismissible: false,
-                                  builder: (_) => Center(child: CircularProgressIndicator()),
-                                );
-                                try {
-                                  final payload = await orderService.fetchTrackingDetails(
-                                    acno: acno,
-                                    orderId: orderId,
-                                    consignmentNo: consignmentNo,
-                                  );
-                                  Navigator.pop(context); 
-                                  showModalBottomSheet(
-                                    context: context,
-                                    isScrollControlled: true,
-                                    backgroundColor: Colors.transparent,
-                                    builder: (context) {
-                                      return Container(
-                                        width: double.infinity,
-                                        padding: EdgeInsets.only(
-                                          left: 0,
-                                          right: 0,
-                                          bottom: MediaQuery.of(context).viewInsets.bottom,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white,
-                                          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                                          boxShadow: [],
-                                        ),
-                                        child: TrackingDetailsDialog(payload: payload!),
-                                      );
-                                    },
-                                  );
-                                } catch (e) {
-                                  Navigator.pop(context); 
-                                  showDialog(
-                                    context: context,
-                                    builder: (_) => AlertDialog(
-                                      title: Text('Error'),
-                                      content: Text(e.toString()),
-                                    ),
-                                  );
+                                setState(() {
+                                  selectedOrders.clear();
+                                  selectAll = false;
+                                });
+
+                                final result = await Get.to(
+                                    () => QuickEditScreen(order: order));
+
+                                if (result == true) {
+                                  await fetchOrders(reset: true, force: true);
+                                  setState(() {});
                                 }
                               },
                               child: Row(
-                                mainAxisSize: MainAxisSize.min,
                                 children: [
                                   SvgPicture.asset(
-                                    'assets/Tracking.svg',
+                                    'assets/Edit.svg',
                                     width: 20,
                                     height: 20,
                                     color: const Color(0xFF007AFF),
                                   ),
                                   const SizedBox(width: 4),
-                                  Text('Tracking', style: GoogleFonts.inter(color: Color(0xFF007AFF), fontWeight: FontWeight.w500)),
+                                  Text(
+                                    'Edit',
+                                    style: GoogleFonts.inter(
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
                                 ],
                               ),
                             ),
-                          ],
+
+                          if (order['is_shipment'] != '1')
+                            const SizedBox(width: 24),
+
+                          /// Delete
+                          GestureDetector(
+                            onTap: () async {
+                              final confirmed =
+                                  await showModalBottomSheet<bool>(
+                                context: context,
+                                isScrollControlled: true,
+                                backgroundColor: Colors.transparent,
+                                builder: (context) =>
+                                    _DeleteConfirmationBottomSheet(),
+                              );
+
+                              if (confirmed == true) {
+                                await _deleteOrder(
+                                  order['id'].toString(),
+                                  order: order,
+                                );
+                              }
+                            },
+                            child: Row(
+                              children: [
+                                SvgPicture.asset(
+                                  'assets/Delete.svg',
+                                  width: 18,
+                                  height: 18,
+                                  color: const Color(0xFF007AFF),
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  'Delete',
+                                  style: GoogleFonts.inter(
+                                    color: Colors.black,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ],
                       ),
                     ],
-                  ),
+                  ],
                 ),
               ),
             ),
           ),
-        );
-      },
-    );
-  }
+        ),
+      );
+    },
+  );
+}
+
+
+
 
   Widget _orderDetailRow(String label, String value) {
     return Row(
@@ -2474,4 +2333,3 @@ class _DeleteConfirmationBottomSheet extends StatelessWidget {
   }
 }
 
- 
