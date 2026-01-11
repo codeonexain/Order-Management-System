@@ -334,7 +334,7 @@ class _MenuScreenState extends State<MenuScreen> {
                           ),
                           children: [
                             _MenuItem(
-                            icon: Icons.playlist_add_check_rounded,
+                            svgAsset: 'assets/PickList.svg',
                             label: 'Picklist',
                             onTap: () {
                               Navigator.of(context).push(

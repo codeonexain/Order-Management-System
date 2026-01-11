@@ -11,7 +11,6 @@ import '../utils/custom_snackbar.dart';
 import 'order_list_screen.dart';
 import '../utils/Layout/app_bottom_bar.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../widgets/courier_logo_widget.dart';
 import '../widgets/cropped_courier_logo_widget.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';

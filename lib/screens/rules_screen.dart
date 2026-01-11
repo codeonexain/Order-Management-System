@@ -13,6 +13,7 @@ import '../widgets/connectivity_wrapper.dart';
 import 'create_rule_screen.dart';
 import 'edit_rule_screen.dart';
 import '../widgets/courier_logo_widget.dart';
+import '../widgets/cropped_courier_logo_widget.dart';
 import '../utils/custom_snackbar.dart';
 import 'order_list_screen.dart';
 import 'report.dart' as report;
@@ -490,6 +491,8 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+// ...existing code...
+// Place this inside the itemBuilder where 'rule' is defined
                 const SizedBox(height: 8),
                 
                 Padding(
@@ -663,138 +666,82 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
               itemBuilder: (context, i) {
                 final rule = list[i];
                 return Container(
-                    margin: const EdgeInsets.only(top: 4, bottom: 4),
-                    decoration: BoxDecoration(
+                  margin: const EdgeInsets.only(top: 4, bottom: 4),
+                  decoration: BoxDecoration(
                     color: const Color(0xFFF3F3F3),
                     borderRadius: BorderRadius.circular(12),
-                    ),
+                  ),
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        
+                        // Top row: Rule ID left, badge right
                         Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.only(top: 4),
-                                child: Text(
-                                  'Rule ID: ${rule['id']?.toString() ?? 'N/A'}',
-                                  style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15),
-                                ),
+                            Text(
+                              rule['id']?.toString() ?? 'N/A',
+                              style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15),
+                            ),
+                            Container(
+                              constraints: const BoxConstraints(minWidth: 60, maxWidth: 90),
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: rule['status'] == '1'
+                                    ? const Color(0xFF28C76F).withOpacity(0.1)
+                                    : const Color(0xFFFF0000).withOpacity(0.1),
+                                borderRadius: BorderRadius.circular(16),
                               ),
-                            ),
-                            Column(
-                              children: [
-                                SizedBox(height: 2),
-                                Container(
-                                  constraints: const BoxConstraints(minWidth: 60, maxWidth: 90),
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: rule['status'] == '1'
-                                        ? const Color(0xFF28C76F).withOpacity(0.1)
-                                        : const Color(0xFFFF0000).withOpacity(0.1),
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    rule['status'] == '1' ? 'Active' : 'Inactive',
-                                    style: GoogleFonts.inter(
-                                      color: rule['status'] == '1'
-                                          ? const Color(0xFF28C76F)
-                                          : const Color(0xFFFF0000),
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: 15
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                rule['status'] == '1' ? 'Active' : 'Inactive',
+                                style: GoogleFonts.inter(
+                                  color: rule['status'] == '1'
+                                      ? const Color(0xFF28C76F)
+                                      : const Color(0xFFFF0000),
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 15
                                 ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        
-                        
-                        Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                            Expanded(
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  SizedBox(
-                                    width: 100,
-                                    child: Text('Rule Title', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                  ),
-                                  const SizedBox(width: 36),
-                                  Expanded(
-                                    child: Text(rule['rule_title'] ?? rule['rule_name'] ?? 'Unnamed Rule', style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                  ),
-                                ],
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                           ],
                         ),
                         const SizedBox(height: 4),
-                        
-                        
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    SizedBox(
-                                    width: rule['courier_name'] != null &&
-                                           rule['courier_name'].toString().length > 10
-                                         ? 113
-                                         : 98,
-                                    child: Text('Courier', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                    ),
-                                  const SizedBox(width: 26), 
-                                    if ((rule['courier_name'] ?? '').toString().isNotEmpty)
-                                      CourierLogoWidget(
-                                        pngUrl: rule['courier_name']?.toString() ?? '',
-                                        courierId: rule['courier_id']?.toString(),
-                                        accountTitle: _getAccountTitleFromCustomerCourierId(rule['customer_courier_id']?.toString()),
-                                        width: 78,
-                                        height: 36,
-                                        fit: BoxFit.contain,
-                                    )
-                                  else
-                                    const SizedBox(height: 24),
-                                ],
-                              ),
-                            ),
-                          ],
+                        // Rule Title
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            rule['rule_title'] ?? rule['rule_name'] ?? 'Unnamed Rule',
+                            style: GoogleFonts.inter(fontWeight: FontWeight.w300),
+                          ),
                         ),
                         const SizedBox(height: 4),
-                        
-                        
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  SizedBox(
-                                    width: 100,
-                                    child: Text('Service Code', style: GoogleFonts.inter(fontWeight: FontWeight.w400)),
-                                  ),
-                                  const SizedBox(width: 36),
-                                  Expanded(
-                                    child: Text(_getServiceNameFromCode(rule['service_code']?.toString()), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                  ),
-                                ],
-                              ),
-                                      ),
-                                  ],
-                                ),
+                        // Courier
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: (rule['courier_name'] ?? '').toString().isNotEmpty
+                              ? CroppedCourierLogoWidget(
+                                  pngUrl: rule['courier_name']?.toString() ?? '',
+                                  courierId: rule['courier_id']?.toString(),
+                                  accountTitle: _getAccountTitleFromCustomerCourierId(rule['customer_courier_id']?.toString()),
+                                  width: 78,
+                                  height: 32,
+                                  fit: BoxFit.contain,
+                                  leftCrop: 9,
+                                )
+                              : const SizedBox(height: 24),
+                        ),
+                        const SizedBox(height: 4),
+                        // Service Code
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            _getServiceNameFromCode(rule['service_code']?.toString()),
+                            style: GoogleFonts.inter(fontWeight: FontWeight.w300),
+                          ),
+                        ),
                         const SizedBox(height: 4),
                         
                         
@@ -867,7 +814,9 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
                               color: const Color(0xFF007AFF),
                               fontWeight: FontWeight.w500,
                               fontSize: 14,
-                              decoration: TextDecoration.none,
+                              decoration: TextDecoration.underline,
+                              decorationColor: const Color(0xFF007AFF),
+                              decorationThickness: 2,
                             ),
                           ),
                         ),
@@ -962,15 +911,30 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      _ruleDetailRow('Rule ID', rule['id']?.toString() ?? ''),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(rule['id']?.toString() ?? '', style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15)),
+                      ),
                       SizedBox(height: 10),
-                      _ruleDetailRow('Rule Name', rule['rule_name'] ?? ''),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(rule['rule_name'] ?? '', style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
+                      ),
                       SizedBox(height: 10),
-                      _ruleDetailRow('Rule Title', rule['rule_title'] ?? ''),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(rule['rule_title'] ?? '', style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
+                      ),
                       SizedBox(height: 10),
-                      _ruleDetailRow('Courier Name', rule['courier_name'] ?? ''),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(rule['courier_name'] ?? '', style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
+                      ),
                       SizedBox(height: 10),
-                      _ruleDetailRow('Service Code', _getServiceNameFromCode(rule['service_code']?.toString())),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(_getServiceNameFromCode(rule['service_code']?.toString()), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
+                      ),
                       SizedBox(height: 10),
                       _ruleDetailRow('Platform', rule['platform_name'] ?? ''),
                       SizedBox(height: 10),

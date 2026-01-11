@@ -420,7 +420,7 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
     return Container(
       padding: const EdgeInsets.all(6),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8F9FA),
+        color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.grey[300]!),
       ),
@@ -719,7 +719,7 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
       margin: const EdgeInsets.only(top: 10, bottom: 10),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFE3E3E4),
+        color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -921,7 +921,7 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
       margin: const EdgeInsets.only(top: 10, bottom: 10),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFE9ECEF),
+        color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -1094,7 +1094,7 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
       margin: const EdgeInsets.only(top: 10, bottom: 10),
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFE9ECEF),
+        color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -1275,7 +1275,7 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFE9ECEF),
+        color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -1525,7 +1525,7 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
         Container(
           padding: const EdgeInsets.all(7),
           decoration: BoxDecoration(
-            color: const Color(0xFFE9ECEF),
+            color: const Color(0xFFF3F2F2),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: Colors.grey[300]!),
           ),
@@ -1596,7 +1596,7 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
         Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: const Color(0xFFE9ECEF),
+            color: const Color(0xFFF3F2F2),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: Colors.grey[300]!),
           ),
@@ -1835,7 +1835,7 @@ class _CourierPerformanceCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFE9ECEF),
+        color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -1945,7 +1945,7 @@ class _ProvincePerformanceCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFE9ECEF),
+        color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -2031,7 +2031,7 @@ class _KpiCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       constraints: const BoxConstraints(minHeight: 90),
       decoration: BoxDecoration(
-        color: const Color(0xFFE9ECEF),
+        color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -2113,7 +2113,7 @@ class _ArrivedKpiCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       constraints: const BoxConstraints(minHeight: 90),
       decoration: BoxDecoration(
-        color: const Color(0xFFE9ECEF),
+        color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -2203,7 +2203,7 @@ class _SuccessRateCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       constraints: const BoxConstraints(minHeight: 90),
       decoration: BoxDecoration(
-        color: const Color(0xFFE9ECEF),
+        color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(

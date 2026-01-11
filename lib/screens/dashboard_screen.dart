@@ -350,18 +350,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                   
                   
                   
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
-                  
                   SizedBox(height: 16),
                   Text(
                     '',
@@ -430,141 +418,163 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                         ),
                       ),
                       children: [
-                        
-                        Container(
-                          width: MediaQuery.of(context).size.width,
-                          margin: EdgeInsets.zero,
-                          padding: const EdgeInsets.fromLTRB(0, 28, 0, 24),
-                          decoration: const BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Color(0xFF5CA8FF),
-                                Color(0xFF9FD0FF),
-                                Color(0xFFEAF4FF),
-                              ],
-                              stops: [0.0, 0.5, 1.0],
-                            ),
-                            borderRadius: BorderRadius.only(
-                              topLeft: Radius.circular(36),
-                              topRight: Radius.circular(36),
-                            ),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  'Dashboard',
-                                  style: GoogleFonts.inter(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.black,
-                                  ),
+                        // Overlapping header and card using Stack
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            // Gradient background
+                            Container(
+                              width: MediaQuery.of(context).size.width,
+                              height: 110,
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Color(0xFF7BBEFF), // slightly darker blue
+                                    Color(0xFFB3D8FF), // lighter blue
+                                    Color(0xFFEAF4FF), // very light blue
+                                  ],
+                                  stops: [0.0, 0.5, 1.0],
                                 ),
-                                Obx(() {
-                                  final range = _currentDateRange.value;
-                                  final today = DateTime.now();
-                                  final isEndDateToday = range.end.year == today.year && 
-                                                       range.end.month == today.month && 
-                                                       range.end.day == today.day;
-                                  String displayText;
-                                  if (isEndDateToday) {
-                                    final days = range.end.difference(range.start).inDays + 1;
-                                    displayText = 'Last $days Days';
-                                  } else {
-                                    displayText = _getDateRangeFormatted(range.start, range.end);
-                                  }
-                                  return Text(
-                                    displayText,
-                                    style: GoogleFonts.poppins(
-                                      color: Colors.black,
-                                      fontSize: isEndDateToday ? 12 : 10,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  );
-                                }),
-                              ],
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: 4),
-
-                        
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Container(
-                            width: double.infinity,
-                            padding: EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Colors.white, width: 2),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
+                                borderRadius: BorderRadius.only(
+                                  topLeft: Radius.circular(36),
+                                  topRight: Radius.circular(36),
+                                ),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
-                                      'Current Outstandings',
+                                      'Dashboard',
                                       style: GoogleFonts.inter(
-                                        fontSize: 14,
-                                        color: Color(0xFF666666),
-                                        fontWeight: FontWeight.w500,
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.black,
                                       ),
                                     ),
-                                    const SizedBox(width: 4),
-                                    SvgPicture.asset(
-                                      'assets/i.svg',
-                                      width: 15,
-                                      height: 15,
-                                      color: Color(0xFF666666),
-                                    ),
-                                  ],
-                                ),
-                                SizedBox(height: 2),
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Obx(() => Text(
-                                        'PKR ${_formatNumber(controller.totalCurrentOutstanding.value)}',
-                                        style: GoogleFonts.inter(
-                                          fontSize: 20,
-                                          fontWeight: FontWeight.bold,
+                                    Obx(() {
+                                      final range = _currentDateRange.value;
+                                      final today = DateTime.now();
+                                      final isEndDateToday = range.end.year == today.year && 
+                                                          range.end.month == today.month && 
+                                                          range.end.day == today.day;
+                                      String displayText;
+                                      if (isEndDateToday) {
+                                        final days = range.end.difference(range.start).inDays + 1;
+                                        displayText = 'Last $days Days';
+                                      } else {
+                                        displayText = _getDateRangeFormatted(range.start, range.end);
+                                      }
+                                      return Text(
+                                        displayText,
+                                        style: GoogleFonts.poppins(
                                           color: Colors.black,
+                                          fontSize: isEndDateToday ? 12 : 10,
+                                          fontWeight: FontWeight.w500,
                                         ),
-                                      )),
-                                    ),
-                                    SizedBox(
-                                      width: 100,
-                                      height: 50,
-                                      child: Obx(() => CustomPaint(
-                                        painter: SineWavePainter(
-                                          color: const Color(0xFF007AFF),
-                                          amplitude: _calculateAmplitude(controller.totalCurrentOutstanding.value),
-                                          frequency: _calculateFrequency(controller.totalCurrentOutstanding.value),
-                                        ),
-                                        size: const Size(100, 50),
-                                      )),
-                                    ),
+                                      );
+                                    }),
                                   ],
                                 ),
-                              ],
+                              ),
                             ),
-                          ),
+                            // Overlapping card
+                            Positioned(
+                              left: 16,
+                              right: 16,
+                              top: 80,
+                              child: Material(
+                                elevation: 8,
+                                borderRadius: BorderRadius.circular(16),
+                                shadowColor: Colors.black26,
+                                child: Container(
+                                  padding: EdgeInsets.fromLTRB(16, 20, 16, 20),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      // Move the label up
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 0, bottom: 2),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              'Total Outstanding',
+                                              style: GoogleFonts.inter(
+                                                fontSize: 14,
+                                                color: Color(0xFF666666),
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 4),
+                                            SvgPicture.asset(
+                                              'assets/i.svg',
+                                              width: 15,
+                                              height: 15,
+                                              color: Color(0xFF666666),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      // Add more space between label and amount
+                                      const SizedBox(height: 16),
+                                      Row(
+                                        crossAxisAlignment: CrossAxisAlignment.end,
+                                        children: [
+                                          // Move amount a bit down
+                                          Padding(
+                                            padding: const EdgeInsets.only(bottom: 6),
+                                            child: Obx(() => Text(
+                                              'Rs. ${_formatNumber(controller.totalCurrentOutstanding.value)}',
+                                              style: GoogleFonts.inter(
+                                                fontSize: 24,
+                                                fontWeight: FontWeight.bold,
+                                                color: Colors.black,
+                                              ),
+                                            )),
+                                          ),
+                                          const Spacer(),
+                                          // Make the graph dynamic based on totalCurrentOutstanding
+                                          SizedBox(
+                                            width: 70,
+                                            height: 60,
+                                            child: Obx(() {
+                                              final num value = controller.totalCurrentOutstanding.value;
+                                              final double safeValue = value < 0 ? 0.0 : value.toDouble();
+                                              return CustomPaint(
+                                                painter: SineWavePainter(
+                                                  color: const Color(0xFF007AFF),
+                                                  amplitude: _calculateAmplitude(safeValue),
+                                                  frequency: _calculateFrequency(safeValue),
+                                                ),
+                                                size: const Size(70, 60),
+                                              );
+                                            }),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        SizedBox(height: 20),
+                        const SizedBox(height: 130),
 
                         // Total Outstanding Card
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Container(
                             width: double.infinity,
-                            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(12),
@@ -577,7 +587,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      'Total Outstanding',
+                                      'Current Outstanding',
                                       style: GoogleFonts.inter(
                                         fontSize: 14,
                                         color: Color(0xFF666666),

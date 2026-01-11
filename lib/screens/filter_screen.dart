@@ -43,178 +43,199 @@ class _CustomMultiSelectDialogState<T>
   }
 
   @override
-  Widget build(BuildContext context) {
-    final filteredItems = widget.items
-        .where(
-          (item) => item.label.toLowerCase().contains(_search.toLowerCase()),
-        )
-        .toList();
+Widget build(BuildContext context) {
+  final filteredItems = widget.items
+      .where(
+        (item) => item.label.toLowerCase().contains(_search.toLowerCase()),
+      )
+      .toList();
 
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.only(
-          topLeft: Radius.circular(20),
-          topRight: Radius.circular(20),
-        ),
+  return Container(
+    decoration: const BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.only(
+        topLeft: Radius.circular(20),
+        topRight: Radius.circular(20),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            margin: const EdgeInsets.only(top: 8),
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.grey[300],
-              borderRadius: BorderRadius.circular(2),
-            ),
+    ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Drag Handle
+        Container(
+          margin: const EdgeInsets.only(top: 8),
+          width: 40,
+          height: 4,
+          decoration: BoxDecoration(
+            color: Colors.grey[300],
+            borderRadius: BorderRadius.circular(2),
           ),
+        ),
 
-          Flexible(
-            child: AnimationLimiter(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: AnimationConfiguration.toStaggeredList(
-                      duration: const Duration(milliseconds: 400),
-                      childAnimationBuilder: (widget) => SlideAnimation(
-                        verticalOffset: 30.0,
-                        child: FadeInAnimation(child: widget),
+        Flexible(
+          child: AnimationLimiter(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: AnimationConfiguration.toStaggeredList(
+                    duration: const Duration(milliseconds: 400),
+                    childAnimationBuilder: (widget) => SlideAnimation(
+                      verticalOffset: 30.0,
+                      child: FadeInAnimation(child: widget),
+                    ),
+                    children: [
+                      // Title
+                      Text(
+                        widget.title,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                          color: kBlue,
+                        ),
                       ),
-                      children: [
-                        Text(
-                          widget.title,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 18,
+
+                      const SizedBox(height: 12),
+
+                      // ✅ Material Floating Label TextField
+                      TextField(
+                        onChanged: (val) => setState(() => _search = val),
+                        decoration: InputDecoration(
+                          labelText: 'Search',
+                          floatingLabelBehavior:
+                              FloatingLabelBehavior.auto,
+
+                          prefixIcon: Icon(
+                            Icons.search_rounded,
                             color: kBlue,
                           ),
-                        ),
-                        const SizedBox(height: 12),
-                        TextField(
-                          decoration: InputDecoration(
-                            labelText: 'Search',
-                            hintText: 'Search',
-                            prefixIcon: Icon(
-                              Icons.search_rounded,
-                              color: kBlue,
-                            ),
-                            filled: true,
-                            fillColor: Colors.white,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 14,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide(
-                                color: Colors.grey[300]!,
-                                width: 1,
-                              ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide(
-                                color: Colors.grey[300]!,
-                                width: 1,
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide(
-                                color: Colors.blue[300]!,
-                                width: 1.5,
-                              ),
+
+                          filled: true,
+                          fillColor: Colors.white,
+
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(
+                              color: Colors.grey,
+                              width: 1,
                             ),
                           ),
-                          style: TextStyle(
-                            fontWeight: FontWeight.w400,
-                            fontSize: 15,
+
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(8),
+                            borderSide: const BorderSide(
+                              color: Color(0xFF007AFF),
+                              width: 1.5,
+                            ),
+                          ),
+
+                          labelStyle: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
                             color: Colors.black,
                           ),
-                          onChanged: (val) => setState(() => _search = val),
                         ),
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          height: 300,
-                          child: ListView.separated(
-                            shrinkWrap: true,
-                            itemCount: filteredItems.length,
-                            separatorBuilder: (_, __) => Container(
-                              height: 1,
-                              color: kBlue.withOpacity(0.2),
-                              margin: const EdgeInsets.symmetric(horizontal: 8),
-                            ),
-                            itemBuilder: (context, i) {
-                              final item = filteredItems[i];
-                              final isChecked = _selected.contains(item.value);
-                              return ListTile(
-                                title: Text(item.label),
-                                trailing: Checkbox(
-                                  value: isChecked,
-                                  activeColor: Color(0xFF007AFF),
-                                  onChanged: (checked) {
-                                    setState(() {
-                                      if (checked == true) {
-                                        _selected.add(item.value);
-                                      } else {
-                                        _selected.remove(item.value);
-                                      }
-                                    });
-                                  },
-                                ),
-                                onTap: () {
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                          color: Colors.black,
+                        ),
+                      ),
+
+                      const SizedBox(height: 12),
+
+                      // List
+                      SizedBox(
+                        height: 300,
+                        child: ListView.separated(
+                          itemCount: filteredItems.length,
+                          separatorBuilder: (_, __) => Container(
+                            height: 1,
+                            color: kBlue.withOpacity(0.2),
+                            margin:
+                                const EdgeInsets.symmetric(horizontal: 8),
+                          ),
+                          itemBuilder: (context, i) {
+                            final item = filteredItems[i];
+                            final isChecked =
+                                _selected.contains(item.value);
+
+                            return ListTile(
+                              title: Text(item.label),
+                              trailing: Checkbox(
+                                value: isChecked,
+                                activeColor:
+                                    const Color(0xFF007AFF),
+                                onChanged: (checked) {
                                   setState(() {
-                                    if (isChecked) {
-                                      _selected.remove(item.value);
-                                    } else {
+                                    if (checked == true) {
                                       _selected.add(item.value);
+                                    } else {
+                                      _selected.remove(item.value);
                                     }
                                   });
                                 },
-                              );
-                            },
+                              ),
+                              onTap: () {
+                                setState(() {
+                                  if (isChecked) {
+                                    _selected.remove(item.value);
+                                  } else {
+                                    _selected.add(item.value);
+                                  }
+                                });
+                              },
+                            );
+                          },
+                        ),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      // OK Button
+                      SizedBox(
+                        width: 100,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor:
+                                const Color(0xFF007AFF),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 14),
+                          ),
+                          onPressed: () {
+                            Navigator.of(context).pop(_selected);
+                          },
+                          child: const Text(
+                            'OK',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 15,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 16),
-                        SizedBox(
-                          width: 100,
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Color(0xFF007AFF),
-                              elevation: 0,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                            ),
-                            onPressed: () {
-                              Navigator.of(context).pop(_selected);
-                            },
-                            child: const Text(
-                              'OK',
-                              style: TextStyle(
-                                fontWeight: FontWeight.w500,
-                                fontSize: 15,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
+}
+
 }
 
 class FilterScreen extends StatefulWidget {
@@ -1640,40 +1661,34 @@ class _SingleSelectDialogState extends State<_SingleSelectDialog> {
                         TextField(
                           decoration: InputDecoration(
                             labelText: 'Search',
-                            hintText: 'Search',
-                            prefixIcon: const Icon(
+                            labelStyle: TextStyle(
+                              fontFamily: 'SF Pro Display',
+                              fontWeight: FontWeight.w500,
+                              fontSize: 14,
+                              color: Colors.black,
+                            ),
+                            prefixIcon: Icon(
                               Icons.search_rounded,
                               color: Colors.black,
                             ),
                             filled: true,
                             fillColor: Colors.white,
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 14,
-                            ),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide(
-                                color: Colors.grey[300]!,
-                                width: 1,
-                              ),
+                              borderSide: BorderSide(color: Colors.grey, width: 1),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide(
-                                color: Colors.grey[300]!,
-                                width: 1,
-                              ),
+                              borderSide: BorderSide(color: Colors.grey, width: 1),
                             ),
                             focusedBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide(
-                                color: Colors.blue[300]!,
-                                width: 1.5,
-                              ),
+                              borderSide: BorderSide(color: Colors.blue, width: 1.5),
                             ),
                           ),
                           style: TextStyle(
+                            fontFamily: 'SF Pro Display',
                             fontWeight: FontWeight.w400,
                             fontSize: 15,
                             color: Colors.black,

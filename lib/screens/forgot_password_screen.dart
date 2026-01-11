@@ -152,51 +152,45 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           Obx(() => Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(blockW * 2),
-                                  border: Border.all(
-                                    color: emailError.value ? Colors.red : const Color(0xFFE5E5EA),
-                                    width: emailError.value ? 1.5 : 1,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.grey.withOpacity(0.08),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 2),
-                                    ),
-                                  ],
+                              TextField(
+                                controller: _emailController,
+                                keyboardType: TextInputType.emailAddress,
+                                style: GoogleFonts.inter(
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: blockW * 3.5,
+                                  color: Colors.black,
                                 ),
-                                child: TextField(
-                                  controller: _emailController,
-                                  autofillHints: null, 
-                                  style: GoogleFonts.inter(
+                                decoration: InputDecoration(
+                                  labelText: 'Email',
+                                  labelStyle: GoogleFonts.inter(
                                     fontWeight: FontWeight.w400,
                                     fontSize: blockW * 3.5,
-                                    color: Colors.black,
+                                    color: emailError.value ? Colors.red : Colors.black,
                                   ),
-                                  decoration: InputDecoration(
-                                    hintText: 'Email',
-                                    hintStyle: GoogleFonts.inter(
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: blockW * 3.5,
-                                      color: const Color(0xFFBDBDBD),
+                                  errorText: emailError.value ? (emailErrorMessage.value.isEmpty ? 'Email is required' : emailErrorMessage.value) : null,
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                  contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                    borderSide: BorderSide(
+                                      color: emailError.value ? Colors.red : const Color(0xFFE0E0E0),
+                                      width: 1.2,
                                     ),
-                                    border: InputBorder.none,
-                                    contentPadding: EdgeInsets.symmetric(horizontal: blockW * 4, vertical: blockH * 1.5),
                                   ),
-                                  keyboardType: TextInputType.emailAddress,
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(8),
+                                    borderSide: BorderSide(
+                                      color: emailError.value ? Colors.red : const Color(0xFF007AFF),
+                                      width: 1.5,
+                                    ),
+                                  ),
                                 ),
                               ),
-                              if (emailError.value)
-                                Padding(
-                                  padding: EdgeInsets.only(left: blockW * 4, top: 2, bottom: 2),
-                                  child: Obx(() => Text(
-                                    emailErrorMessage.value.isEmpty ? 'Email is required' : emailErrorMessage.value,
-                                    style: TextStyle(color: Colors.red, fontSize: blockW * 3.2),
-                                  )),
-                                ),
+                              // Error text handled by InputDecoration
                             ],
                           )),
                           const SizedBox(height: 16),

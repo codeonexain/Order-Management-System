@@ -151,7 +151,7 @@ class _BankSearchDialogState extends State<_BankSearchDialog> {
 
 Widget _profileField(String label, TextEditingController controller, bool isEditing, {bool hasError = false}) {
   return Padding(
-    padding: const EdgeInsets.only(bottom: 12),
+    padding: const EdgeInsets.only(bottom: 8),
     child: TextField(
       enabled: isEditing,
       controller: controller,
@@ -168,11 +168,15 @@ Widget _profileField(String label, TextEditingController controller, bool isEdit
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
+          borderSide: isEditing
+              ? BorderSide(color: Colors.grey[300]!, width: 1)
+              : BorderSide(color: Colors.grey[200]!, width: 1),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
+          borderSide: isEditing
+              ? BorderSide(color: Colors.grey[300]!, width: 1)
+              : BorderSide(color: Colors.grey[200]!, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
@@ -180,7 +184,7 @@ Widget _profileField(String label, TextEditingController controller, bool isEdit
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.red, width: 1.5),
+          borderSide: BorderSide(color: Colors.red, width: 1),
         ),
       ),
       style: TextStyle(
@@ -1169,14 +1173,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       _profileField('Business Name', businessNameController, isEditing, hasError: fieldErrors['Business Name'] == true),
                       _profileField('Business Address', businessAddressController, isEditing, hasError: fieldErrors['Business Address'] == true),
                       _profileField('NTN', ntnController, isEditing, hasError: fieldErrors['NTN'] == true),
-                      
-                      // Bank field - show in both view and edit modes
-                      if (isEditing) 
-                        _bankDropdownSection()
+                      if (isEditing)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 6), // Reduced spacing between NTN and Bank
+                          child: _bankDropdownSection(),
+                        )
                       else
                         _profileField('Bank Name', TextEditingController(text: selectedBank?['name'] ?? 'N/A'), false),
-                      
-                      _profileField('Account Title', accountTitleController, isEditing, hasError: fieldErrors['Account Title'] == true),
+                      if (isEditing)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 6), // Reduced spacing between Bank and Account Title
+                          child: _profileField('Account Title', accountTitleController, isEditing, hasError: fieldErrors['Account Title'] == true),
+                        )
+                      else
+                        _profileField('Account Title', accountTitleController, isEditing, hasError: fieldErrors['Account Title'] == true),
                       _profileField('Account Number', accountNumberController, isEditing, hasError: fieldErrors['Account Number'] == true),
                 
                         if (!(isEditing && isWalletBank))
@@ -1379,8 +1389,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               color: const Color(0xFFF5F5F7),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: isEditing ? const Color(0xFF007AFF).withOpacity(0.3) : const Color(0xFFE0E0E0),
-                width: isEditing ? 2 : 1,
+                color: isEditing
+                  ? const Color(0xFF007AFF).withOpacity(0.3)
+                  : const Color(0xFFF3F3F3), // match enabledBorder color
+                width: isEditing ? 2 : 1.2,
               ),
             ),
             child: ClipRRect(
@@ -1539,18 +1551,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.only(bottom: 8),
-          child: Text(
-            'Bank Name',
-            style: TextStyle(
-              fontFamily: 'SF Pro Display',
-              fontWeight: FontWeight.w500,
-              fontSize: 14,
-              color: Colors.black,
-            ),
-          ),
-        ),
+        
         if (_isLoadingBanks)
           Container(
             margin: const EdgeInsets.only(bottom: 12),
