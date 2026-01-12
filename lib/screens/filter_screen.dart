@@ -1113,23 +1113,66 @@ class _FilterScreenState extends State<FilterScreen> {
                             style: const TextStyle(color: Colors.red),
                           ),
                         )
-                      : _customMultiSelectField(
-                          context: context,
-                          title: 'Select Status',
-                          items: statuses
-                              .map((e) => e['name'] as String)
-                              .toList(),
-                          selectedItems: selectedStatuses
-                              .map((e) => e['name'] as String)
-                              .toList(),
-                          onConfirm: (values) {
-                            setState(() {
-                              selectedStatuses = statuses
-                                  .where((e) => values.contains(e['name']))
-                                  .toList();
-                              // Clear selected sub-statuses when status selection changes
-                              selectedSubStatuses = [];
-                            });
+                      : Builder(
+                          builder: (context) {
+                            return GestureDetector(
+                              onTap: () async {
+                                _SelectOrdersDropdownState.closeAnyOpenDropdown();
+                                final options = statuses.map((e) => e['name'] as String).toList();
+                                final result = await showModalBottomSheet<String>(
+                                  context: context,
+                                  isScrollControlled: true,
+                                  backgroundColor: Colors.transparent,
+                                  builder: (ctx) => _SingleSelectDialog(
+                                    items: options,
+                                    initialValue: selectedStatuses.isNotEmpty ? selectedStatuses.first['name'] as String? : null,
+                                    title: 'Select Status',
+                                  ),
+                                );
+                                if (result != null) {
+                                  setState(() {
+                                    selectedStatuses = statuses.where((e) => e['name'] == result).toList();
+                                    // Clear selected sub-statuses when status selection changes
+                                    selectedSubStatuses = [];
+                                  });
+                                }
+                              },
+                              child: Container(
+                                margin: const EdgeInsets.only(bottom: 16),
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(14),
+                                  border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.grey.withOpacity(0.08),
+                                      blurRadius: 8,
+                                      offset: Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        selectedStatuses.isEmpty ? 'Select Status' : selectedStatuses.first['name'] as String,
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 15,
+                                          color: Colors.black,
+                                        ),
+                                        overflow: TextOverflow.ellipsis,
+                                        maxLines: 1,
+                                      ),
+                                    ),
+                                    const Icon(
+                                      Icons.keyboard_arrow_down_rounded,
+                                      color: Color(0xFF222222),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
                           },
                         ),
                   _subStatusError != null
@@ -1140,22 +1183,28 @@ class _FilterScreenState extends State<FilterScreen> {
                             style: const TextStyle(color: Colors.red),
                           ),
                         )
-                      : _customMultiSelectField(
-                          context: context,
-                          title: 'Select Sub Status',
-                          items: subStatuses
-                              .map((e) => e['name'] as String)
-                              .toList(),
-                          selectedItems: selectedSubStatuses
-                              .map((e) => e['name'] as String)
-                              .toList(),
-                          onConfirm: (values) {
-                            setState(() {
-                              selectedSubStatuses = subStatuses
-                                  .where((e) => values.contains(e['name']))
-                                  .toList();
-                            });
-                          },
+                      : AbsorbPointer(
+                          absorbing: selectedStatuses.isEmpty,
+                          child: Opacity(
+                            opacity: selectedStatuses.isEmpty ? 0.5 : 1.0,
+                            child: _customMultiSelectField(
+                              context: context,
+                              title: 'Select Sub Status',
+                              items: subStatuses
+                                  .map((e) => e['name'] as String)
+                                  .toList(),
+                              selectedItems: selectedSubStatuses
+                                  .map((e) => e['name'] as String)
+                                  .toList(),
+                              onConfirm: (values) {
+                                setState(() {
+                                  selectedSubStatuses = subStatuses
+                                      .where((e) => values.contains(e['name']))
+                                      .toList();
+                                });
+                              },
+                            ),
+                          ),
                         ),
                   _platformError != null
                       ? Padding(
@@ -1399,10 +1448,12 @@ class _FilterDropdown extends StatelessWidget {
             .toList(),
         onChanged: items.isNotEmpty ? onChanged : null,
         decoration: InputDecoration(
-          hintText: items.isNotEmpty ? hint : 'No items available',
-          hintStyle: GoogleFonts.poppins(
+          labelText: items.isNotEmpty ? hint : 'No items available',
+          floatingLabelBehavior: FloatingLabelBehavior.auto,
+          labelStyle: GoogleFonts.poppins(
             fontSize: 15,
-            color: Color(0xFF6B6B6B),
+            color: Colors.black,
+            fontWeight: FontWeight.w500,
           ),
           filled: true,
           fillColor: Colors.white,
@@ -1456,6 +1507,35 @@ class _SelectOrdersDropdownState extends State<_SelectOrdersDropdown> {
   }
 
   final GlobalKey _fieldKey = GlobalKey();
+  late final TextEditingController _controller;
+  late final FocusNode _focusNode;
+
+  @override
+  void initState() {
+    super.initState();
+      _controller = TextEditingController(text: widget.selectedOrder ?? '');
+    _focusNode = FocusNode();
+  }
+
+  @override
+  void didUpdateWidget(covariant _SelectOrdersDropdown oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedOrder != widget.selectedOrder) {
+      _controller.text = widget.selectedOrder ?? '';
+    }
+  }
+
+  void _onOrderSelected(String value) {
+    if (_controller.text != value) {
+      setState(() {
+        _controller.text = value;
+      });
+    }
+    widget.onChanged(value);
+    // Move focus away to trigger floating label
+    _focusNode.unfocus();
+    _removeDropdown();
+  }
 
   void _showDropdown() {
     closeAnyOpenDropdown();
@@ -1482,8 +1562,7 @@ class _SelectOrdersDropdownState extends State<_SelectOrdersDropdown> {
                     (order) => ListTile(
                       title: Text(order),
                       onTap: () {
-                        widget.onChanged(order);
-                        _removeDropdown();
+                        _onOrderSelected(order);
                       },
                       selected: widget.selectedOrder == order,
                       selectedTileColor: kBlue.withOpacity(0.1),
@@ -1506,6 +1585,8 @@ class _SelectOrdersDropdownState extends State<_SelectOrdersDropdown> {
   @override
   void dispose() {
     _removeDropdown();
+    _controller.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
@@ -1514,6 +1595,7 @@ class _SelectOrdersDropdownState extends State<_SelectOrdersDropdown> {
     return GestureDetector(
       key: _fieldKey,
       onTap: () {
+        _focusNode.requestFocus();
         if (_overlayEntry == null) {
           _showDropdown();
         } else {
@@ -1531,12 +1613,25 @@ class _SelectOrdersDropdownState extends State<_SelectOrdersDropdown> {
             ),
           ],
         ),
-        child: InputDecorator(
+        child: TextFormField(
+          readOnly: true,
+          controller: _controller,
+          focusNode: _focusNode,
+          onTap: () {
+            _focusNode.requestFocus();
+            if (_overlayEntry == null) {
+              _showDropdown();
+            } else {
+              _removeDropdown();
+            }
+          },
           decoration: InputDecoration(
-            hintText: 'Select Orders',
-            hintStyle: GoogleFonts.poppins(
+            labelText: 'Select Orders',
+            floatingLabelBehavior: FloatingLabelBehavior.auto,
+            labelStyle: GoogleFonts.poppins(
               fontSize: 15,
-              color: Color(0xFF6B6B6B),
+              color: Colors.black,
+              fontWeight: FontWeight.w500,
             ),
             filled: true,
             fillColor: Colors.white,
@@ -1546,36 +1641,24 @@ class _SelectOrdersDropdownState extends State<_SelectOrdersDropdown> {
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
+              borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
+              borderSide: BorderSide(color: Colors.grey.shade300, width: 1),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide(color: Colors.blue[300]!, width: 1.5),
+              borderSide: BorderSide(color: Colors.blue.shade300, width: 1.5),
+            ),
+            suffixIcon: const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: Color(0xFF222222),
             ),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  widget.selectedOrder ?? 'Select Orders',
-                  style: GoogleFonts.poppins(
-                    fontSize: 15,
-                    color: widget.selectedOrder == null
-                        ? Color(0xFF6B6B6B)
-                        : Colors.black,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              const Icon(
-                Icons.keyboard_arrow_down_rounded,
-                color: Color(0xFF222222),
-              ),
-            ],
+          style: GoogleFonts.poppins(
+            fontSize: 15,
+            color: _controller.text.isEmpty ? const Color(0xFF6B6B6B) : Colors.black,
           ),
         ),
       ),

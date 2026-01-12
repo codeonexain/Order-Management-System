@@ -24,6 +24,7 @@ import 'controllers/help_video_controller.dart';
 import 'screens/courier_performance_screen.dart';
 import 'screens/picklist_screen.dart';
 import 'screens/general_settings_screen.dart';
+import 'screens/onboarding_screen.dart';
 
 void main() {
   
@@ -46,38 +47,36 @@ class _InitialScreenSelectorState extends State<InitialScreenSelector> {
   }
 
  Future<void> _determineInitialScreen() async {
-  try {
-    
-    await Future.delayed(const Duration(seconds: 2));
-
-    final prefs = await SharedPreferences.getInstance();
-    final rememberMe = prefs.getBool('remember_me') ?? false;
-    final savedEmail = prefs.getString('remember_email') ?? '';
-    final savedPassword = prefs.getString('remember_password') ?? '';
-
-    if (rememberMe && savedEmail.isNotEmpty && savedPassword.isNotEmpty) {
-      final authService = Get.find<AuthService>();
-      final loginSuccess = await authService.login(savedEmail, savedPassword);
-      if (loginSuccess) {
-        await prefs.setBool('is_logged_in', true);
-        Get.offAll(() => DashboardScreen());
+    try {
+      await Future.delayed(const Duration(seconds: 2));
+      final prefs = await SharedPreferences.getInstance();
+      final onboardingComplete = prefs.getBool('onboarding_complete') ?? false;
+      if (!onboardingComplete) {
+        Get.offAllNamed('/onboarding');
         return;
-      } else {
-        
-        await prefs.remove('remember_email');
-        await prefs.remove('remember_password');
-        await prefs.setBool('remember_me', false);
-        await prefs.setBool('is_logged_in', false);
       }
+      final rememberMe = prefs.getBool('remember_me') ?? false;
+      final savedEmail = prefs.getString('remember_email') ?? '';
+      final savedPassword = prefs.getString('remember_password') ?? '';
+      if (rememberMe && savedEmail.isNotEmpty && savedPassword.isNotEmpty) {
+        final authService = Get.find<AuthService>();
+        final loginSuccess = await authService.login(savedEmail, savedPassword);
+        if (loginSuccess) {
+          await prefs.setBool('is_logged_in', true);
+          Get.offAll(() => DashboardScreen());
+          return;
+        } else {
+          await prefs.remove('remember_email');
+          await prefs.remove('remember_password');
+          await prefs.setBool('remember_me', false);
+          await prefs.setBool('is_logged_in', false);
+        }
+      }
+      Get.offAll(() => SignInScreen());
+    } catch (e) {
+      Get.offAll(() => SignInScreen());
     }
-
-    
-    Get.offAll(() => SignInScreen());
-  } catch (e) {
-    
-    Get.offAll(() => SignInScreen());
   }
-}
 
 
 
@@ -131,6 +130,7 @@ class MyApp extends StatelessWidget {
         GetPage(name: '/courier-performance', page: () => CourierPerformanceScreen()),
         GetPage(name: '/picklist', page: () => PicklistScreen()),
         GetPage(name: '/general-settings', page: () => GeneralSettingsScreen()),
+        GetPage(name: '/onboarding', page: () => OnboardingScreen()),
       ],
       unknownRoute: GetPage(
         name: '/notfound',

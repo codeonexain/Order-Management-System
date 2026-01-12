@@ -676,12 +676,12 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Top row: Rule ID left, badge right
+                        // Top row: Rule Title left, badge right
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              rule['id']?.toString() ?? 'N/A',
+                              rule['rule_title'] ?? rule['rule_name'] ?? 'Unnamed Rule',
                               style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15),
                             ),
                             Container(
@@ -708,16 +708,7 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 4),
-                        // Rule Title
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            rule['rule_title'] ?? rule['rule_name'] ?? 'Unnamed Rule',
-                            style: GoogleFonts.inter(fontWeight: FontWeight.w300),
-                          ),
-                        ),
-                        const SizedBox(height: 4),
+                        const SizedBox(height: 8),
                         // Courier
                         Align(
                           alignment: Alignment.centerLeft,
@@ -729,7 +720,7 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
                                   width: 78,
                                   height: 32,
                                   fit: BoxFit.contain,
-                                  leftCrop: 9,
+                                  leftCrop: 0,
                                 )
                               : const SizedBox(height: 24),
                         ),
@@ -911,30 +902,17 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
                         ],
                       ),
                       const SizedBox(height: 12),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(rule['id']?.toString() ?? '', style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15)),
-                      ),
+                      _ruleDetailRow('Rule ID', rule['id']?.toString() ?? ''),
                       SizedBox(height: 10),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(rule['rule_name'] ?? '', style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                      ),
+                      _ruleDetailRow('Rule', rule['rule']?.toString() ?? ''),
                       SizedBox(height: 10),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(rule['rule_title'] ?? '', style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                      ),
+                      _ruleDetailRow('Rule Title', rule['rule_title'] ?? ''),
                       SizedBox(height: 10),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(rule['courier_name'] ?? '', style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                      ),
+                      _ruleDetailRow('Rule Name', rule['rule_name'] ?? ''),
                       SizedBox(height: 10),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(_getServiceNameFromCode(rule['service_code']?.toString()), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                      ),
+                      _ruleDetailRow('Courier', rule['courier_name'] ?? ''),
+                      SizedBox(height: 10),
+                      _ruleDetailRow('Service Code Label', _getServiceNameFromCode(rule['service_code']?.toString())),
                       SizedBox(height: 10),
                       _ruleDetailRow('Platform', rule['platform_name'] ?? ''),
                       SizedBox(height: 10),

@@ -274,7 +274,7 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
         },
         child: _isLoading
             ? const Center(
-                child: CircularProgressIndicator(),
+                child: CircularProgressIndicator(color: Color(0xFF007AFF)),
               )
             : SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),

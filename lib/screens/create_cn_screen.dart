@@ -1731,6 +1731,9 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                                   setState(() {
                                     widget.orders.remove(order);
                                   });
+                                  if (widget.orders.isEmpty) {
+                                    Navigator.of(context).pop(true);
+                                  }
                                 },
                                 child: Container(
                                   padding: const EdgeInsets.all(8),

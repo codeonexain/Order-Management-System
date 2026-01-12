@@ -62,7 +62,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
   String? selectedCity;
   List<String> cityList = [];
   String selectedPaymentType = 'COD';
-  final List<String> paymentTypes = ['COD', 'JazzCash', 'EasyPaisa', 'CC'];
+  final List<String> paymentTypes = ['COD','CC'];
 
   final AuthService _authService = Get.find<AuthService>();
   bool _isSaving = false;
@@ -74,8 +74,8 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
   String _platformSearch = '';
   
   final List<GlobalKey<_OrderFieldState>> _orderFieldKeys = List.generate(9, (_) => GlobalKey<_OrderFieldState>());
-  
   final List<TextEditingController> _controllers = List.generate(9, (_) => TextEditingController());
+  final List<FocusNode> _focusNodes = List.generate(9, (_) => FocusNode());
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   List<Map<String, dynamic>> cityListData = [];
   
@@ -176,20 +176,16 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
 
   void _addOrder(OrderItem item) {
     setState(() {
-      
-      final existingIndex = _orders.indexWhere((existingItem) => 
-        existingItem.sku == item.sku && 
+      final existingIndex = _orders.indexWhere((existingItem) =>
+        existingItem.sku == item.sku &&
         existingItem.productId == item.productId &&
         existingItem.locationId == item.locationId
       );
-      
       if (existingIndex != -1) {
-        
         final existingItem = _orders[existingIndex];
         final newQuantity = existingItem.qty + item.qty;
         final newTotalPrice = (existingItem.price * existingItem.qty) + (item.price * item.qty);
         final newAveragePrice = newTotalPrice / newQuantity;
-        
         _orders[existingIndex] = OrderItem(
           name: existingItem.name,
           sku: existingItem.sku,
@@ -203,14 +199,13 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
           weight: existingItem.weight,
         );
       } else {
-        
         _orders.add(item);
       }
-      
-      
       final totalWeight = _orders.fold<double>(0, (sum, orderItem) => sum + (orderItem.weight * orderItem.qty));
       _controllers[6].text = totalWeight.toStringAsFixed(2);
     });
+    // Request focus on the full name field after adding a product
+    FocusScope.of(context).requestFocus(_focusNodes[0]);
   }
 
   void _showSelectPlatformDialog(BuildContext context) {
@@ -1079,10 +1074,10 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                               padding: const EdgeInsets.symmetric(horizontal: 16),
                               child: Column(
                                 children: [
-                                  _OrderField(key: _orderFieldKeys[0], controller: _controllers[0], hint: 'Full Name', isRequired: true, showRedBorderAndLabel: _missingRequiredFields.contains(0)),
-                                  const SizedBox(height: 8),
-                                  _OrderField(key: _orderFieldKeys[1], controller: _controllers[1], hint: 'Email', isRequired: false, keyboardType: TextInputType.emailAddress, prefixIcon: Icons.email_outlined, fieldType: 'email'),
-                                  const SizedBox(height: 8),
+                                  _OrderField(key: _orderFieldKeys[0], controller: _controllers[0], focusNode: _focusNodes[0], hint: 'Full Name', isRequired: true, showRedBorderAndLabel: _missingRequiredFields.contains(0)),
+                                  const SizedBox(height: 4),
+                                  _OrderField(key: _orderFieldKeys[1], controller: _controllers[1], focusNode: _focusNodes[1], hint: 'Email', isRequired: false, keyboardType: TextInputType.emailAddress, prefixIcon: Icons.email_outlined, fieldType: 'email'),
+                                  const SizedBox(height: 2),
                                   _OrderField(key: _orderFieldKeys[2], controller: _controllers[2], hint: 'Phone No', keyboardType: TextInputType.phone, isRequired: true, prefixIcon: Icons.phone_outlined, fieldType: 'phone', showRedBorderAndLabel: _missingRequiredFields.contains(2)),
                                   const SizedBox(height: 8),
                                   _OrderField(key: _orderFieldKeys[3], controller: _controllers[3], hint: 'Order Reference Code', isRequired: true, prefixIcon: Icons.confirmation_number_outlined, showRedBorderAndLabel: _missingRequiredFields.contains(3)),
@@ -1092,16 +1087,14 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                   _OrderField(key: _orderFieldKeys[5], controller: _controllers[5], hint: 'Landmark', isRequired: false, prefixIcon: Icons.landscape_outlined),
                                   const SizedBox(height: 8),
                                   
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(vertical: 4),
-                                    child: Material(
-                                      elevation: 0,
-                                      shadowColor: Colors.transparent,
-                                      borderRadius: BorderRadius.circular(12),
-                                      child: Container(
+                                  Material(
+                                    elevation: 0,
+                                    shadowColor: Colors.transparent,
+                                    borderRadius: BorderRadius.circular(14),
+                                    child: Container(
                                       decoration: BoxDecoration(
                                         color: Colors.white,
-                                        borderRadius: BorderRadius.circular(12),
+                                        borderRadius: BorderRadius.circular(14),
                                         boxShadow: [
                                           BoxShadow(
                                             color: Colors.grey.withOpacity(0.08),
@@ -1110,92 +1103,107 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                           ),
                                         ],
                                       ),
-                                        child: TextFormField(
-                                          enabled: false,
-                                          controller: TextEditingController(text: selectedCountry),
-                                          style: GoogleFonts.poppins(fontSize: 13, color: Colors.black), 
+                                      child: TextFormField(
+                                        enabled: false,
+                                        controller: TextEditingController(text: selectedCountry),
+                                        style: GoogleFonts.poppins(fontSize: 13, color: Colors.black),
+                                        decoration: InputDecoration(
+                                          labelText: 'Country',
+                                          labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w500, fontSize: 13, color: Colors.grey[700]),
+                                          filled: true,
+                                          fillColor: Colors.white,
+                                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(14),
+                                            borderSide: BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                                          ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(14),
+                                            borderSide: BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(14),
+                                            borderSide: BorderSide(color: Color(0xFF007AFF), width: 1.5),
+                                          ),
+                                          disabledBorder: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(14),
+                                            borderSide: BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                                          ),
+                                          isDense: true,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  const SizedBox(height: 4),
+                                  
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 8),
+                                    child: GestureDetector(
+                                      onTap: () async {
+                                        final selected = await showModalBottomSheet<String>(
+                                          context: context,
+                                          isScrollControlled: true,
+                                          backgroundColor: Colors.transparent,
+                                          builder: (context) => _CitySearchDialog(
+                                            cities: cityList,
+                                            initialCity: selectedCity,
+                                          ),
+                                        );
+                                        if (selected != null) {
+                                          setState(() {
+                                            selectedCity = selected;
+                                          });
+                                        }
+                                      },
+                                      child: AbsorbPointer(
+                                        child: InputDecorator(
+                                          isEmpty: selectedCity == null || selectedCity == '' || selectedCity == 'Select City',
                                           decoration: InputDecoration(
-                                            labelText: 'Country',
-                                            labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w500, fontSize: 13, color: Colors.grey[700]),
-                                            filled: true,
-                                            fillColor: Colors.white,
-                                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                            labelText: 'City',
+                                            labelStyle: GoogleFonts.poppins(
+                                              fontSize: 13,
+                                              color: const Color(0xFF8E8E93),
+                                              fontWeight: FontWeight.w500,
+                                            ),
                                             border: OutlineInputBorder(
                                               borderRadius: BorderRadius.circular(14),
-                                              borderSide: BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                                              borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
                                             ),
                                             enabledBorder: OutlineInputBorder(
                                               borderRadius: BorderRadius.circular(14),
-                                              borderSide: BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                                              borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
                                             ),
                                             focusedBorder: OutlineInputBorder(
                                               borderRadius: BorderRadius.circular(14),
-                                              borderSide: BorderSide(color: Color(0xFF007AFF), width: 1.5),
+                                              borderSide: const BorderSide(color: Color(0xFF007AFF), width: 1.5),
                                             ),
-                                            disabledBorder: OutlineInputBorder(
-                                              borderRadius: BorderRadius.circular(14),
-                                              borderSide: BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                                            floatingLabelBehavior: FloatingLabelBehavior.auto,
+                                            suffixIcon: Icon(
+                                              Icons.keyboard_arrow_down_rounded,
+                                              color: (selectedCity == null || selectedCity == '' || selectedCity == 'Select City') ? Colors.grey : Color(0xFF222222),
                                             ),
+                                            filled: true,
+                                            fillColor: Colors.white,
                                             isDense: true,
+                                          ),
+                                          child: Text(
+                                            (selectedCity == null || selectedCity == '' || selectedCity == 'Select City')
+                                                ? ''
+                                                : selectedCity!,
+                                            style: TextStyle(
+                                              fontSize: 13,
+                                              color: (selectedCity == null || selectedCity == '' || selectedCity == 'Select City')
+                                                  ? Colors.grey
+                                                  : Colors.black,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: 4),
-                                  
-                                  GestureDetector(
-                                          onTap: () async {
-                                            final selected = await showModalBottomSheet<String>(
-                                              context: context,
-                                              isScrollControlled: true,
-                                              backgroundColor: Colors.transparent,
-                                              builder: (context) => _CitySearchDialog(
-                                                cities: cityList,
-                                                initialCity: selectedCity,
-                                              ),
-                                            );
-                                            if (selected != null) {
-                                              setState(() {
-                                                selectedCity = selected;
-                                              });
-                                            }
-                                          },
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                                            decoration: BoxDecoration(
-                                              color: Colors.white,
-                                              borderRadius: BorderRadius.circular(14),
-                                              border: Border.all(color: Color(0xFFE5E5EA), width: 1),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.grey.withOpacity(0.08),
-                                                  blurRadius: 8,
-                                                  offset: const Offset(0, 2),
-                                                ),
-                                              ],
-                                            ),
-                                            child: Row(
-                                              children: [
-                                                Expanded(
-                                                  child: Text(
-                                                    (selectedCity == null || selectedCity == '' || selectedCity == 'Select City')
-                                                        ? 'Select City'
-                                                        : selectedCity!,
-                                                    style: TextStyle(
-                                                      fontSize: 15,
-                                                      color: (selectedCity == null || selectedCity == '' || selectedCity == 'Select City')
-                                                          ? Colors.grey
-                                                          : Colors.black,
-                                                    ),
-                                                    overflow: TextOverflow.ellipsis,
-                                                  ),
-                                                ),
-                                                Icon(Icons.keyboard_arrow_down_rounded, color: (selectedCity == null || selectedCity == '' || selectedCity == 'Select City') ? Colors.grey : Color(0xFF222222)),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
                                   const SizedBox(height: 8),
                                   _OrderField(key: _orderFieldKeys[6], controller: _controllers[6], hint: 'Weight', keyboardType: TextInputType.number, isRequired: false, prefixIcon: Icons.scale_outlined, enabled: false),
                                   const SizedBox(height: 8),
@@ -1209,7 +1217,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                         isScrollControlled: true,
                                         backgroundColor: Colors.transparent,
                                         builder: (context) => _PaymentTypeDialog(
-                                          paymentTypes: ['COD', 'JazzCash', 'EasyPaisa', 'CC'],
+                                          paymentTypes: ['COD', 'CC'],
                                           selectedPaymentType: selectedPaymentType,
                                         ),
                                       );
@@ -1586,7 +1594,8 @@ class _OrderField extends StatefulWidget {
   final String? fieldType; 
   final bool showRedBorderAndLabel;
   final bool enabled;
-  const _OrderField({Key? key, required this.hint, this.keyboardType, this.isRequired = false, this.controller, this.prefixIcon, this.suffixIcon, this.fieldType, this.showRedBorderAndLabel = false, this.enabled = true}) : super(key: key);
+  final FocusNode? focusNode;
+  const _OrderField({Key? key, required this.hint, this.keyboardType, this.isRequired = false, this.controller, this.prefixIcon, this.suffixIcon, this.fieldType, this.showRedBorderAndLabel = false, this.enabled = true, this.focusNode}) : super(key: key);
 
   @override
   State<_OrderField> createState() => _OrderFieldState();
@@ -1642,6 +1651,7 @@ class _OrderFieldState extends State<_OrderField> {
             borderRadius: BorderRadius.circular(12),
             child: TextFormField(
               controller: _controller,
+              focusNode: widget.focusNode,
               keyboardType: widget.keyboardType,
               enabled: widget.enabled,
               style: GoogleFonts.poppins(fontSize: 13, color: widget.enabled ? Colors.black : Colors.grey[600]),

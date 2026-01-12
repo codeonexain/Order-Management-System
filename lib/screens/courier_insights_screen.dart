@@ -1000,7 +1000,7 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
                                                                 width: 78,
                                                                 height: 32,
                                                                 fit: BoxFit.contain,
-                                                                leftCrop: 8, // Match loadsheet pattern
+                                                                leftCrop: 0, // Match loadsheet pattern
                                                               )
                                                               : const SizedBox(height: 32),
                                                           ),

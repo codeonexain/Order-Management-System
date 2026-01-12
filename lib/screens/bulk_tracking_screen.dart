@@ -173,24 +173,21 @@ class _BulkTrackingScreenState extends State<BulkTrackingScreen> {
         final origin = shipment['origin']?.toString() ?? '-';
         final destination = shipment['destination']?.toString() ?? '-';
         final detailList = shipment['detail'] as List<dynamic>? ?? [];
-        Color statusColor = Colors.grey;
-        
-        switch (status.toLowerCase()) {
-          case 'cancelled':
-            statusColor = Colors.red;
-            break;
-          case 'booked':
-            statusColor = Color(0xFF8e24aa);
-            break;
-          case 'new':
-            statusColor = Color(0xFF1DA1F2);
-            break;
-          case 'pickup ready':
-            statusColor = Color(0xFF43A047);
-            break;
-          default:
-            statusColor = Colors.grey;
-        }
+        Color statusColor = (() {
+          final s = status.toLowerCase().trim();
+          if (s == 'cancelled' || s == 'deleted') return Colors.red;
+          if (s == 'new') return const Color(0xFF1DA1F2);
+          if (s == 'confirmed') return const Color.fromARGB(255, 36, 101, 170);
+          if (s == 'booked') return const Color(0xFF8e24aa);
+          if (s == 'pickup ready') return const Color(0xFF43A047);
+          if (s == 'in transit') return const Color(0xFFea7317);
+          if (s == 'delivered') return const Color(0xFF43A047);
+          if (s == 'return to shipper') return const Color(0xFFf83245);
+          if (s == 'failed attempt') return const Color(0xFFff7400);
+          if (s == 'replacement') return const Color(0xFF66cccc);
+          // Add more mappings if needed for consistency
+          return const Color(0xFF1DA1F2);
+        })();
         return AnimationConfiguration.staggeredList(
           position: i,
           duration: const Duration(milliseconds: 400),
@@ -224,7 +221,7 @@ class _BulkTrackingScreenState extends State<BulkTrackingScreen> {
                           children: [
                             SizedBox(height: 6),
                             Container(
-                              constraints: const BoxConstraints(minWidth: 60, maxWidth: 90),
+                              constraints: const BoxConstraints(minWidth: 90, maxWidth: 130),
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                               decoration: BoxDecoration(
                                 color: statusColor.withOpacity(0.1),
@@ -238,7 +235,7 @@ class _BulkTrackingScreenState extends State<BulkTrackingScreen> {
                                   fontWeight: FontWeight.w500, 
                                   fontSize: 15
                                 ),
-                                overflow: TextOverflow.ellipsis,
+                               
                               ),
                             ),
                           ],

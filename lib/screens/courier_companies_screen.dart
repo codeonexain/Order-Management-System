@@ -367,7 +367,7 @@ class _CourierCompaniesScreenState extends State<CourierCompaniesScreen> {
                                                                           width: 78,
                                                                           height: 32,
                                                                           fit: BoxFit.contain,
-                                                                          leftCrop: 8, // Adjusted for better left alignment
+                                                                          leftCrop: 0, // Adjusted for better left alignment
                                                                         )
                                                                       else
                                                                         const SizedBox(width: 78, height: 32),
@@ -702,16 +702,61 @@ class _CourierCompaniesScreenState extends State<CourierCompaniesScreen> {
                           SizedBox(height: 10),
                           _courierDetailRow('Account User', courierDetails['account_user'] ?? ''),
                           SizedBox(height: 10),
-                          _courierDetailRow('Account Password', courierDetails['account_password'] ?? ''),
-                          SizedBox(height: 10),
-                          _courierDetailRow('API Key', courierDetails['apikey'] ?? ''),
-                          SizedBox(height: 10),
                         ],
                         _courierDetailRow('Default', courierDetails['default'] == '1' ? 'Y' : 'N'),
                         SizedBox(height: 10),
                         _courierDetailRow('Courier Name', courierDetails['courier_name'] ?? ''),
                         SizedBox(height: 10),
                         _courierDetailRow('Account Number', courierDetails['acno'] ?? ''),
+                        // Actions row: only if not managed
+                        if (courierDetails['account_title']?.toString().toLowerCase().trim() != 'managed')
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              SizedBox(
+                                width: 100,
+                                child: Text(
+                                  'Actions',
+                                  style: GoogleFonts.inter(fontWeight: FontWeight.w600, fontSize: 15, color: Color(0xFF0A2A3A)),
+                                ),
+                              ),
+                              const SizedBox(width: 26),
+                              TextButton.icon(
+                                onPressed: () {
+                                  Navigator.of(context).pop();
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (context) => AddCourierCompanyScreen(
+                                        courierAccount: company,
+                                        isEdit: true,
+                                      ),
+                                    ),
+                                  );
+                                },
+                                icon: SvgPicture.asset(
+                                  'assets/Edit.svg',
+                                  width: 20,
+                                  height: 20,
+                                  color: Color(0xFF007AFF),
+                                ),
+                                label: const Text('Edit', style: TextStyle(color: Color(0xFF007AFF))),
+                              ),
+                              const SizedBox(width: 8),
+                              TextButton.icon(
+                                onPressed: () {
+                                  // Call delete logic here
+                                  _showDeleteConfirmation(context, () => _deleteCourier(context, company));
+                                },
+                                icon: SvgPicture.asset(
+                                  'assets/Delete.svg',
+                                  width: 20,
+                                  height: 20,
+                                  color: Color(0xFFFF3B30),
+                                ),
+                                label: const Text('Delete', style: TextStyle(color: Color(0xFFFF3B30))),
+                              ),
+                            ],
+                          ),
                       ],
                     ),
                   ),

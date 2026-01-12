@@ -151,7 +151,7 @@ class _BankSearchDialogState extends State<_BankSearchDialog> {
 
 Widget _profileField(String label, TextEditingController controller, bool isEditing, {bool hasError = false}) {
   return Padding(
-    padding: const EdgeInsets.only(bottom: 8),
+    padding: const EdgeInsets.only(bottom: 20),
     child: TextField(
       enabled: isEditing,
       controller: controller,
@@ -1132,41 +1132,44 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         children: [
                           _profileField('CNIC Expiry Date', cnicExpiryController, false, hasError: fieldErrors['CNIC Expiry Date'] == true),
                           if (isEditing)
-                            IconButton(
-                              icon: SvgPicture.asset(
-                                'assets/Calender.svg',
-                                width: 24,
-                                height: 24,
-                                colorFilter: const ColorFilter.mode(Color(0xFF007AFF), BlendMode.srcIn),
-                              ),
-                              onPressed: () async {
-                                final DateTime? picked = await showDatePicker(
-                                  context: context,
-                                  initialDate: DateTime.now(),
-                                  firstDate: DateTime.now(),
-                                  lastDate: DateTime.now().add(const Duration(days: 365 * 10)), // 10 years from now
-                                  builder: (context, child) {
-                                    return SafeArea(
-                                      child: Theme(
-                                        data: Theme.of(context).copyWith(
-                                          colorScheme: const ColorScheme.light(
-                                            primary: Color(0xFF007AFF),
-                                            onPrimary: Colors.white,
-                                            surface: Colors.white,
-                                            onSurface: Colors.black,
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 13.0), // Move icon up
+                              child: IconButton(
+                                icon: SvgPicture.asset(
+                                  'assets/Calender.svg',
+                                  width: 24,
+                                  height: 24,
+                                  colorFilter: const ColorFilter.mode(Color(0xFF007AFF), BlendMode.srcIn),
+                                ),
+                                onPressed: () async {
+                                  final DateTime? picked = await showDatePicker(
+                                    context: context,
+                                    initialDate: DateTime.now(),
+                                    firstDate: DateTime.now(),
+                                    lastDate: DateTime.now().add(const Duration(days: 365 * 10)), // 10 years from now
+                                    builder: (context, child) {
+                                      return SafeArea(
+                                        child: Theme(
+                                          data: Theme.of(context).copyWith(
+                                            colorScheme: const ColorScheme.light(
+                                              primary: Color(0xFF007AFF),
+                                              onPrimary: Colors.white,
+                                              surface: Colors.white,
+                                              onSurface: Colors.black,
+                                            ),
                                           ),
+                                          child: child!,
                                         ),
-                                        child: child!,
-                                      ),
-                                    );
-                                  },
-                                );
-                                if (picked != null) {
-                                  setState(() {
-                                    cnicExpiryController.text = "${picked.day.toString().padLeft(2, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.year}";
-                                  });
-                                }
-                              },
+                                      );
+                                    },
+                                  );
+                                  if (picked != null) {
+                                    setState(() {
+                                      cnicExpiryController.text = "${picked.day.toString().padLeft(2, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.year}";
+                                    });
+                                  }
+                                },
+                              ),
                             ),
                         ],
                       ),

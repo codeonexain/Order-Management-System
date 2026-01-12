@@ -17,6 +17,17 @@ import '../widgets/courier_logo_widget.dart';
 import '../widgets/custom_date_selector.dart';
 import '../utils/Layout/app_bottom_bar.dart';
 
+// Top-level helper for shipment count by status
+int _getShipmentsFor(ThirdPartyStatus status, String targetStatus) {
+  final lowerTarget = targetStatus.toLowerCase();
+  for (final d in status.detail) {
+    if (d.statusName.toLowerCase() == lowerTarget) {
+      return d.shipments;
+    }
+  }
+  return 0;
+}
+
 
 class DashboardScreen extends StatefulWidget {
   DashboardScreen({Key? key}) : super(key: key);
@@ -275,92 +286,13 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
               },
             ),
           ],
-          bottom: PreferredSize(
-            preferredSize: Size.fromHeight(1),
-            child: Container(
-              height: 1,
-              color: Colors.grey[300],
-            ),
-        ),
+          // Removed header line (bottom border)
       ),
       body: SafeArea(
         child: Obx(() {
           if (controller.isLoading.value) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  
-                  Container(
-                    width: 80,
-                    height: 80,
-                    child: Stack(
-                      children: [
-                        
-                        Center(
-                          child: SizedBox(
-                            width: 60,
-                            height: 60,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 3,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                Color(0xFF007AFF).withOpacity(0.3),
-                              ),
-                            ),
-                          ),
-                        ),
-                        
-                        Center(
-                          child: SizedBox(
-                            width: 40,
-                            height: 40,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                Color(0xFF007AFF),
-                              ),
-                            ),
-                          ),
-                        ),
-                        
-                        Center(
-                          child: TweenAnimationBuilder<double>(
-                            duration: Duration(milliseconds: 1000),
-                            tween: Tween(begin: 0.0, end: 1.0),
-                            builder: (context, value, child) {
-                              return Transform.scale(
-                                scale: 0.5 + (0.5 * value),
-                                child: Container(
-                                  width: 12,
-                                  height: 12,
-                                  decoration: BoxDecoration(
-                                    color: Color(0xFF007AFF),
-                                    shape: BoxShape.circle,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 24),
-                  
-                  
-                  
-                  
-                  SizedBox(height: 16),
-                  Text(
-                    '',
-                    style: GoogleFonts.inter(
-                      fontSize: 14,
-                      color: Colors.grey[600],
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ],
-              ),
+            return const Center(
+              child: CircularProgressIndicator(color: Color(0xFF007AFF)),
             );
           }
           
@@ -422,62 +354,64 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                         Stack(
                           clipBehavior: Clip.none,
                           children: [
-                            // Gradient background
-                            Container(
-                              width: MediaQuery.of(context).size.width,
-                              height: 110,
-                              decoration: const BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [
-                                    Color(0xFF7BBEFF), // slightly darker blue
-                                    Color(0xFFB3D8FF), // lighter blue
-                                    Color(0xFFEAF4FF), // very light blue
-                                  ],
-                                  stops: [0.0, 0.5, 1.0],
-                                ),
-                                borderRadius: BorderRadius.only(
-                                  topLeft: Radius.circular(36),
-                                  topRight: Radius.circular(36),
-                                ),
+                            // Gradient background with rounded corners always visible
+                            ClipRRect(
+                              borderRadius: BorderRadius.only(
+                                topLeft: Radius.circular(36),
+                                topRight: Radius.circular(36),
                               ),
-                              child: Padding(
-                                padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      'Dashboard',
-                                      style: GoogleFonts.inter(
-                                        fontSize: 24,
-                                        fontWeight: FontWeight.bold,
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                    Obx(() {
-                                      final range = _currentDateRange.value;
-                                      final today = DateTime.now();
-                                      final isEndDateToday = range.end.year == today.year && 
-                                                          range.end.month == today.month && 
-                                                          range.end.day == today.day;
-                                      String displayText;
-                                      if (isEndDateToday) {
-                                        final days = range.end.difference(range.start).inDays + 1;
-                                        displayText = 'Last $days Days';
-                                      } else {
-                                        displayText = _getDateRangeFormatted(range.start, range.end);
-                                      }
-                                      return Text(
-                                        displayText,
-                                        style: GoogleFonts.poppins(
+                              child: Container(
+                                width: MediaQuery.of(context).size.width,
+                                height: 110,
+                                decoration: const BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Color(0xFF7BBEFF), // slightly darker blue
+                                      Color(0xFFB3D8FF), // lighter blue
+                                      Color(0xFFEAF4FF), // very light blue
+                                    ],
+                                    stops: [0.0, 0.5, 1.0],
+                                  ),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        'Dashboard',
+                                        style: GoogleFonts.inter(
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.bold,
                                           color: Colors.black,
-                                          fontSize: isEndDateToday ? 12 : 10,
-                                          fontWeight: FontWeight.w500,
                                         ),
-                                      );
-                                    }),
-                                  ],
+                                      ),
+                                      Obx(() {
+                                        final range = _currentDateRange.value;
+                                        final today = DateTime.now();
+                                        final isEndDateToday = range.end.year == today.year && 
+                                            range.end.month == today.month && 
+                                            range.end.day == today.day;
+                                        String displayText;
+                                        if (isEndDateToday) {
+                                          final days = range.end.difference(range.start).inDays + 1;
+                                          displayText = 'Last $days Days';
+                                        } else {
+                                          displayText = _getDateRangeFormatted(range.start, range.end);
+                                        }
+                                        return Text(
+                                          displayText,
+                                          style: GoogleFonts.poppins(
+                                            color: Colors.black,
+                                            fontSize: isEndDateToday ? 12 : 10,
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                        );
+                                      }),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -487,88 +421,109 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                               right: 16,
                               top: 80,
                               child: Material(
-                                elevation: 8,
+                                elevation: 0,
                                 borderRadius: BorderRadius.circular(16),
-                                shadowColor: Colors.black26,
-                                child: Container(
-                                  padding: EdgeInsets.fromLTRB(16, 20, 16, 20),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      // Move the label up
-                                      Padding(
-                                        padding: const EdgeInsets.only(top: 0, bottom: 2),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              'Total Outstanding',
-                                              style: GoogleFonts.inter(
-                                                fontSize: 14,
-                                                color: Color(0xFF666666),
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                            ),
-                                            const SizedBox(width: 4),
-                                            SvgPicture.asset(
-                                              'assets/i.svg',
-                                              width: 15,
-                                              height: 15,
-                                              color: Color(0xFF666666),
-                                            ),
-                                          ],
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(16),
+                                  onTap: () {
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) => AlertDialog(
+                                        title: const Text('Total Outstanding'),
+                                        content: const Text(
+                                          'This represents the overall outstanding amount on your account since it was created. It includes all pending receivables accumulated over time.'
                                         ),
-                                      ),
-                                      // Add more space between label and amount
-                                      const SizedBox(height: 16),
-                                      Row(
-                                        crossAxisAlignment: CrossAxisAlignment.end,
-                                        children: [
-                                          // Move amount a bit down
-                                          Padding(
-                                            padding: const EdgeInsets.only(bottom: 6),
-                                            child: Obx(() => Text(
-                                              'Rs. ${_formatNumber(controller.totalCurrentOutstanding.value)}',
-                                              style: GoogleFonts.inter(
-                                                fontSize: 24,
-                                                fontWeight: FontWeight.bold,
-                                                color: Colors.black,
-                                              ),
-                                            )),
-                                          ),
-                                          const Spacer(),
-                                          // Make the graph dynamic based on totalCurrentOutstanding
-                                          SizedBox(
-                                            width: 70,
-                                            height: 60,
-                                            child: Obx(() {
-                                              final num value = controller.totalCurrentOutstanding.value;
-                                              final double safeValue = value < 0 ? 0.0 : value.toDouble();
-                                              return CustomPaint(
-                                                painter: SineWavePainter(
-                                                  color: const Color(0xFF007AFF),
-                                                  amplitude: _calculateAmplitude(safeValue),
-                                                  frequency: _calculateFrequency(safeValue),
-                                                ),
-                                                size: const Size(70, 60),
-                                              );
-                                            }),
+                                        actions: [
+                                          TextButton(
+                                            onPressed: () => Navigator.of(context).pop(),
+                                            child: const Text('OK'),
                                           ),
                                         ],
                                       ),
-                                    ],
+                                    );
+                                  },
+                                  child: Container(
+                                    padding: EdgeInsets.fromLTRB(16, 20, 16, 32),
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        // Move the label up
+                                        Padding(
+                                          padding: const EdgeInsets.only(top: 0, bottom: 2),
+                                          child: Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              Text(
+                                                'Total Outstanding',
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 14,
+                                                  color: Color(0xFF666666),
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 16),
+                                              SvgPicture.asset(
+                                                'assets/i.svg',
+                                                width: 15,
+                                                height: 15,
+                                                color: Color(0xFF666666),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        // Add more space between label and amount
+                                        const SizedBox(height: 16),
+                                        Row(
+                                          crossAxisAlignment: CrossAxisAlignment.end,
+                                          children: [
+                                            // Move amount a bit down
+                                            Padding(
+                                              padding: const EdgeInsets.only(bottom: 6),
+                                              child: Obx(() => Text(
+                                                'Rs. ${_formatNumber(controller.totalCurrentOutstanding.value)}',
+                                                style: GoogleFonts.inter(
+                                                  fontSize: 24,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.black,
+                                                ),
+                                              )),
+                                            ),
+                                            const Spacer(),
+                                            // Make the graph dynamic based on totalCurrentOutstanding
+                                            SizedBox(
+                                              width: 70,
+                                              height: 60,
+                                              child: Obx(() {
+                                                final num value = controller.totalCurrentOutstanding.value;
+                                                final double safeValue = value < 0 ? 0.0 : value.toDouble();
+                                                return CustomPaint(
+                                                  painter: SineWavePainter(
+                                                    color: const Color(0xFF007AFF),
+                                                    amplitude: _calculateAmplitude(safeValue),
+                                                    frequency: _calculateFrequency(safeValue),
+                                                  ),
+                                                  size: const Size(70, 60),
+                                                );
+                                              }),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 130),
+                        const SizedBox(height: 140),
 
+                        // Move Current Outstanding Card further down
+                     
                         // Total Outstanding Card
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -595,11 +550,37 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                                       ),
                                     ),
                                     const SizedBox(width: 4),
-                                    SvgPicture.asset(
-                                      'assets/i.svg',
-                                      width: 15,
-                                      height: 15,
-                                      color: Color(0xFF666666),
+                                    Material(
+                                      color: Colors.transparent,
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(20),
+                                        onTap: () {
+                                          showDialog(
+                                            context: context,
+                                            builder: (context) => AlertDialog(
+                                              title: const Text('Current Outstanding'),
+                                              content: const Text(
+                                                'This shows the outstanding amount for the selected date range. It helps you track receivables specific to a given period or report filter.'
+                                              ),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () => Navigator.of(context).pop(),
+                                                  child: const Text('OK'),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        },
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(10),
+                                          child: SvgPicture.asset(
+                                            'assets/i.svg',
+                                            width: 15,
+                                            height: 15,
+                                            color: Color(0xFF666666),
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -646,11 +627,37 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                                       ),
                                     ),
                                     const SizedBox(width: 4),
-                                    SvgPicture.asset(
-                                      'assets/i.svg',
-                                      width: 15,
-                                      height: 15,
-                                      color: Color(0xFF666666),
+                                    Material(
+                                      color: Colors.transparent,
+                                      child: InkWell(
+                                        borderRadius: BorderRadius.circular(20),
+                                        onTap: () {
+                                          showDialog(
+                                            context: context,
+                                            builder: (context) => AlertDialog(
+                                              title: const Text('Estimated Available for Withdrawl'),
+                                              content: const Text(
+                                                'This indicates the amount expected to be received from the courier (s) i.e., the portion of outstanding payments that is available for withdrawal.'
+                                              ),
+                                              actions: [
+                                                TextButton(
+                                                  onPressed: () => Navigator.of(context).pop(),
+                                                  child: const Text('OK'),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        },
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(10),
+                                          child: SvgPicture.asset(
+                                            'assets/i.svg',
+                                            width: 15,
+                                            height: 15,
+                                            color: Color(0xFF666666),
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -949,183 +956,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                         SizedBox(height: 20),
 
                         
-                        Padding(
-                          padding: const EdgeInsets.only(left: 15.0), // Move text to the right
-                          child: Text(
-                            'Order Status',
-                            style: TextStyle(
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.black,
-                            ),
-                          ),
-                        ),
-                        SizedBox(height: 12),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: Container(
-                            width: double.infinity,
-                            padding: EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: Colors.white, width: 2),
-                            ),
-                            child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-
-                              Center(
-                                child: SizedBox(
-                                  width: 180,
-                                  height: 180,
-                                  child: Obx(() {
-                                    final statusData = controller.orderStatusSummary;
-                                    if (statusData.isEmpty) {
-                                      return Column(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            'No Data',
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              color: Color(0xFF8E8E93),
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
-                                          Text(
-                                            '0',
-                                            style: TextStyle(
-                                              fontSize: 28,
-                                              fontWeight: FontWeight.bold,
-                                              color: Colors.black,
-                                            ),
-                                          ),
-                                        ],
-                                      );
-                                    }
-                                    // Show all statuses, not just a filtered subset
-                                    final dynamicColors = [
-                                      Color(0xFF007AFF),
-                                      Color(0xFFFFD1DC),
-                                      Color(0xFFFFD60A),
-                                      Color(0xFFA3FFB0),
-                                      Color(0xFFB39DDB),
-                                      Color(0xFF80CBC4),
-                                      Color(0xFFFFAB91),
-                                      Color(0xFFB0BEC5),
-                                      Color(0xFFFFF59D),
-                                      Color(0xFFEF9A9A),
-                                      Color(0xFF81D4FA),
-                                      Color(0xFFC5E1A5),
-                                    ];
-                                    final allStatuses = List.of(statusData);
-                                    allStatuses.sort((a, b) => b.quantity.compareTo(a.quantity));
-                                    final sections = <PieChartSectionData>[];
-                                    int totalShownStatuses = 0;
-                                    for (int i = 0; i < allStatuses.length; i++) {
-                                      final item = allStatuses[i];
-                                      final color = dynamicColors[i % dynamicColors.length];
-                                      sections.add(
-                                        PieChartSectionData(
-                                          color: color,
-                                          value: item.quantity.toDouble(),
-                                          radius: 24,
-                                          showTitle: false,
-                                        ),
-                                      );
-                                      totalShownStatuses += item.quantity;
-                                    }
-                                    return Stack(
-                                      alignment: Alignment.center,
-                                      children: [
-                                        PieChart(
-                                          PieChartData(
-                                            sections: sections,
-                                            centerSpaceRadius: 48,
-                                            sectionsSpace: 0,
-                                            startDegreeOffset: -90,
-                                            borderData: FlBorderData(show: false),
-                                          ),
-                                        ),
-                                        Column(
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            Text(
-                                              'Total',
-                                              style: TextStyle(
-                                                fontSize: 14,
-                                                color: Color(0xFF8E8E93),
-                                                fontWeight: FontWeight.w400,
-                                              ),
-                                            ),
-                                            Text(
-                                              totalShownStatuses.toString(),
-                                              style: TextStyle(
-                                                fontSize: 28,
-                                                fontWeight: FontWeight.bold,
-                                                color: Colors.black,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    );
-                                  }),
-                                ),
-                              ),
-                              SizedBox(height: 16),
-                              
-                              Obx(() {
-                                final statusData = controller.orderStatusSummary;
-                                if (statusData.isEmpty) {
-                                  return Column(
-                                    children: [
-                                      _StatusRow(
-                                        color: Color(0xFF007AFF),
-                                        label: 'No Data',
-                                        value: '0',
-                                      ),
-                                    ],
-                                  );
-                                }
-                                // Show all statuses, not just a filtered subset
-                                final dynamicColors = [
-                                  Color(0xFF007AFF),
-                                  Color(0xFFFFD1DC),
-                                  Color(0xFFFFD60A),
-                                  Color(0xFFA3FFB0),
-                                  Color(0xFFB39DDB),
-                                  Color(0xFF80CBC4),
-                                  Color(0xFFFFAB91),
-                                  Color(0xFFB0BEC5),
-                                  Color(0xFFFFF59D),
-                                  Color(0xFFEF9A9A),
-                                  Color(0xFF81D4FA),
-                                  Color(0xFFC5E1A5),
-                                ];
-                                final sortedStatuses = List.of(statusData);
-                                sortedStatuses.sort((a, b) => b.quantity.compareTo(a.quantity));
-                                return Column(
-                                  children: List.generate(sortedStatuses.length, (i) {
-                                    final item = sortedStatuses[i];
-                                    final color = dynamicColors[i % dynamicColors.length];
-                                    return Padding(
-                                      padding: EdgeInsets.only(bottom: 8),
-                                      child: _StatusRow(
-                                        color: color,
-                                        label: item.name,
-                                        value: '${item.quantity}',
-                                      ),
-                                    );
-                                  }),
-                                );
-                              }),
-                            ],
-                          ),
-                        ),
-                        ),
-                        SizedBox(height: 24),
+                        // ...existing code...
                         Padding(
                           padding: const EdgeInsets.only(left: 20.0), // Move text to the right
                           child: Text(
@@ -1774,9 +1605,9 @@ class _ThirdPartyStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final delivered = _getShipmentsFor('Delivered');
-    final returned = _getShipmentsFor('Return To Shipper');
-    final inTransit = _getShipmentsFor('In Transit');
+    final delivered = _getShipmentsFor(status, 'Delivered');
+    final returned = _getShipmentsFor(status, 'Return To Shipper');
+    final inTransit = _getShipmentsFor(status, 'In Transit');
 
     // Build legend data and sort by value descending so that
     // Delivered / Return to Shipper / In Transit are shown
@@ -1801,34 +1632,72 @@ class _ThirdPartyStatusCard extends StatelessWidget {
 
     statusLegend.sort((a, b) => (b['value'] as int).compareTo(a['value'] as int));
 
+    // Build sections in the same order as sorted statusLegend
     final sections = <PieChartSectionData>[];
-    if (delivered > 0) {
-      sections.add(PieChartSectionData(
-        color: const Color(0xFF007AFF),
-        value: delivered.toDouble(),
-        showTitle: false,
-        radius: 24,
-      ));
-    }
-    if (returned > 0) {
-      sections.add(PieChartSectionData(
-        color: const Color(0xFFFF5A5F),
-        value: returned.toDouble(),
-        showTitle: false,
-        radius: 24,
-      ));
-    }
-    if (inTransit > 0 || sections.isEmpty) {
+    for (final legend in statusLegend) {
+      final value = (legend['value'] as int).toDouble();
       // Always show at least one section so the chart is visible
-      sections.add(PieChartSectionData(
-        color: const Color(0xFFFFC107),
-        value: math.max(inTransit.toDouble(), 1),
-        showTitle: false,
-        radius: 24,
-      ));
+      if (value > 0 || sections.isEmpty) {
+        sections.add(PieChartSectionData(
+          color: legend['color'] as Color,
+          value: value > 0 ? value : 1,
+          showTitle: false,
+          radius: 24,
+        ));
+      }
     }
 
     final cardWidth = MediaQuery.of(context).size.width - 32;
+
+    return _ThirdPartyStatusCardInteractive(
+      status: status,
+      statusLegend: statusLegend,
+      sections: sections,
+      cardWidth: cardWidth,
+    );
+  }
+
+}
+
+class _ThirdPartyStatusCardInteractive extends StatefulWidget {
+  final ThirdPartyStatus status;
+  final List<Map<String, dynamic>> statusLegend;
+  final List<PieChartSectionData> sections;
+  final double cardWidth;
+  const _ThirdPartyStatusCardInteractive({
+    required this.status,
+    required this.statusLegend,
+    required this.sections,
+    required this.cardWidth,
+  });
+  @override
+  State<_ThirdPartyStatusCardInteractive> createState() => _ThirdPartyStatusCardInteractiveState();
+}
+
+class _ThirdPartyStatusCardInteractiveState extends State<_ThirdPartyStatusCardInteractive> {
+  int? selectedIndex;
+  String? selectedLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final status = widget.status;
+    final statusLegend = widget.statusLegend;
+    final cardWidth = widget.cardWidth;
+
+    // Find the legend index that matches the selected label
+    int? effectiveSelectedIndex;
+    if (selectedLabel != null) {
+      effectiveSelectedIndex = statusLegend.indexWhere((e) => e['label'] == selectedLabel);
+      if (effectiveSelectedIndex == -1) effectiveSelectedIndex = null;
+    } else {
+      effectiveSelectedIndex = selectedIndex;
+    }
+
+    // Helper to get the correct legend entry
+    Map<String, dynamic>? selectedLegendEntry;
+    if (effectiveSelectedIndex != null && effectiveSelectedIndex >= 0 && effectiveSelectedIndex < statusLegend.length) {
+      selectedLegendEntry = statusLegend[effectiveSelectedIndex];
+    }
 
     return Container(
       width: cardWidth,
@@ -1841,6 +1710,57 @@ class _ThirdPartyStatusCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          // Badge at the center of the card (above the graph)
+          if (selectedLegendEntry != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Center(
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: selectedLegendEntry['color'] as Color,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.08),
+                        blurRadius: 6,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        selectedLegendEntry['label'] as String,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          selectedLegendEntry['value'].toString(),
+                          style: TextStyle(
+                            color: selectedLegendEntry['color'] as Color,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 13,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          // Pie chart
           SizedBox(
             width: 220,
             height: 220,
@@ -1850,7 +1770,20 @@ class _ThirdPartyStatusCard extends StatelessWidget {
                 centerSpaceRadius: 55,
                 borderData: FlBorderData(show: false),
                 startDegreeOffset: -90,
-                sections: sections,
+                sections: widget.sections,
+                pieTouchData: PieTouchData(
+                  touchCallback: (event, response) {
+                    if (response != null && response.touchedSection != null) {
+                      final touchedIdx = response.touchedSection!.touchedSectionIndex;
+                      // Map touched section to legend label
+                      if (touchedIdx >= 0 && touchedIdx < statusLegend.length) {
+                        setState(() {
+                          selectedLabel = statusLegend[touchedIdx]['label'] as String;
+                        });
+                      }
+                    }
+                  },
+                ),
               ),
             ),
           ),
@@ -1897,13 +1830,32 @@ class _ThirdPartyStatusCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               for (int i = 0; i < statusLegend.length; i++) ...[
-                _LegendDot(color: statusLegend[i]['color'] as Color),
-                const SizedBox(width: 4),
-                Text(
-                  statusLegend[i]['label'] as String,
-                  style: const TextStyle(fontSize: 10, color: Color(0xFF111111)),
+                GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      selectedLabel = statusLegend[i]['label'] as String;
+                    });
+                  },
+                  child: Row(
+                    children: [
+                      _LegendDot(color: statusLegend[i]['color'] as Color),
+                      const SizedBox(width: 4),
+                      Text(
+                        statusLegend[i]['label'] as String,
+                        style: TextStyle(
+                          fontSize: 10,
+                          color: (selectedLegendEntry != null && selectedLegendEntry['label'] == statusLegend[i]['label'])
+                              ? statusLegend[i]['color'] as Color
+                              : Color(0xFF111111),
+                          fontWeight: (selectedLegendEntry != null && selectedLegendEntry['label'] == statusLegend[i]['label'])
+                              ? FontWeight.bold
+                              : FontWeight.normal,
+                        ),
+                      ),
+                      if (i != statusLegend.length - 1) const SizedBox(width: 12),
+                    ],
+                  ),
                 ),
-                if (i != statusLegend.length - 1) const SizedBox(width: 12),
               ],
             ],
           ),
@@ -1937,15 +1889,16 @@ class _ThirdPartyStatusCard extends StatelessWidget {
     );
   }
 
-  int _getShipmentsFor(String targetStatus) {
-    final lowerTarget = targetStatus.toLowerCase();
-    for (final d in status.detail) {
-      if (d.statusName.toLowerCase() == lowerTarget) {
-        return d.shipments;
-      }
+// Top-level helper for shipment count by status
+int _getShipmentsFor(ThirdPartyStatus status, String targetStatus) {
+  final lowerTarget = targetStatus.toLowerCase();
+  for (final d in status.detail) {
+    if (d.statusName.toLowerCase() == lowerTarget) {
+      return d.shipments;
     }
-    return 0;
   }
+  return 0;
+}
 }
 
 class _ThirdPartyPlaceholderCard extends StatelessWidget {

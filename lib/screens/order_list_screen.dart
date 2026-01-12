@@ -403,6 +403,21 @@ class _OrderListScreenState extends State<OrderListScreen> {
         
       });
       
+      // Debug: Print body if filtering by courier
+      if (_activeFilters != null && _activeFilters!["courier_ids"] != null && (_activeFilters!["courier_ids"] as List).isNotEmpty) {
+        final courierIds = (_activeFilters!["courier_ids"] as List).map((e) => "'${e.toString()}'").join(',');
+        final debugBody = {
+          "acno": acno,
+          "start_date": _startDate.toIso8601String().split('T')[0],
+          "end_date": _endDate.toIso8601String().split('T')[0],
+          "start_limit": startLimit,
+          "end_limit": endLimit,
+          ...extraParams,
+          "customer_courier_id": courierIds
+        };
+        // ignore: avoid_print
+        print("[DEBUG] fetchOrders body (courier filter): $debugBody");
+      }
       // Add timeout protection for the API call
       final data = await OrderService.fetchOrders(
         startLimit: startLimit,
@@ -413,13 +428,22 @@ class _OrderListScreenState extends State<OrderListScreen> {
         extraParams: extraParams,
       ).timeout(
         const Duration(seconds: 30),
-        onTimeout: () {
-        
-          throw Exception('API call timed out');
-        },
-      );
-      
-      final List<dynamic> newOrders = data['data'] ?? [];
+          onTimeout: () {
+            throw Exception('API call timed out');
+          },
+        );
+
+      // Debug: Print the full API response
+      print('[DEBUG] fetchOrders API response: ' + (data != null ? data.toString() : 'null'));
+
+        if (data is! Map<String, dynamic> || data['data'] is! List) {
+          throw Exception('Order API response format error: Expected Map with "data" as List, got: '
+              'type=${data.runtimeType}, data["data"] type=${data is Map ? data['data'].runtimeType : 'N/A'}');
+        }
+        final List<dynamic> newOrders = data['data'] ?? [];
+
+        // Debug: Print the orders list used in the UI
+        print('[DEBUG] Orders used in UI: ' + newOrders.toString());
       
       // Debug: Show API response details for city filters
       if (_activeFilters != null && _activeFilters!['city_ids'] != null && (_activeFilters!['city_ids'] as List).isNotEmpty) {
@@ -782,46 +806,11 @@ class _OrderListScreenState extends State<OrderListScreen> {
   }
 
   String _getOrderListFilterSummary() {
-    if (_activeFilters == null) return '';
-    final summary = <String>[];
-    
-    if (_activeFilters!['parent_status'] != null && (_activeFilters!['parent_status'] is List)) {
-      final statusList = _activeFilters!['parent_status'] as List;
-      if (statusList.isNotEmpty && statusList.first is Map) {
-        summary.add(statusList.map((e) => e['name']).join(", "));
-      } else {
-        summary.add(statusList.join(", "));
-      }
-    }
-    
-    if (_activeFilters!['platform'] != null && (_activeFilters!['platform'] as List).isNotEmpty) summary.add((_activeFilters!['platform'] as List).join(", "));
-    
-    if (_activeFilters!['courier'] != null && (_activeFilters!['courier'] as List).isNotEmpty) {
-      final courierList = _activeFilters!['courier'] as List;
-      if (courierList.isNotEmpty && courierList.first is Map) {
-        summary.add(courierList.map((e) => e['name']).join(", "));
-      } else {
-        summary.add(courierList.join(", "));
-      }
-    }
-    
-    if (_activeFilters!['city'] != null && (_activeFilters!['city'] as List).isNotEmpty) {
-      final cityList = _activeFilters!['city'] as List;
-      if (cityList.isNotEmpty && cityList.first is Map) {
-        summary.add(cityList.map((e) => e['name']).join(", "));
-      } else {
-        summary.add(cityList.join(", "));
-      }
-    }
-    
-    if (_activeFilters!['order'] != null && _activeFilters!['order'].toString().isNotEmpty) summary.add(_activeFilters!['order'].toString());
-    
     final currentList = ((_searchQuery != null && _searchQuery!.isNotEmpty) || _activeFilters != null)
-      ? _filteredOrders
-      : orders;
+        ? _filteredOrders
+        : orders;
     final count = currentList.length;
-    final summaryString = summary.where((s) => s.isNotEmpty).join(", ");
-    return summaryString.isNotEmpty ? (summaryString + (count > 0 ? ' ($count)' : '')) : (count > 0 ? '($count)' : '');
+    return count > 0 ? '($count)' : '';
   }
 
   Widget _defListRowOrder(String label, Widget valueWidget) {
@@ -1113,7 +1102,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
                           });
                           await fetchOrders(reset: true); 
                           _applySearch();
-                          customSnackBar('Success', 'Filters cleared');
                         },
                         child: Icon(Icons.clear_rounded, size: 16, color: Colors.blue[700]),
                       ),
@@ -1356,14 +1344,14 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                     style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15),
                                                   ),
                                                 ),
-                                                const SizedBox(width: 12),
+                                                const SizedBox(width: 8),
                                                 if (order['status'] != null && order['status'].toString().isNotEmpty) ...[
                                                   if (order['parent_status'] != null && order['parent_status'].toString().isNotEmpty)
                                                     Column(
                                                       children: [
                                                         SizedBox(height: 6),
                                                         Container(
-                                                          constraints: const BoxConstraints(minWidth: 60, maxWidth: 90),
+                                                          constraints: const BoxConstraints(minWidth: 90, maxWidth: 150),
                                                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                                           decoration: BoxDecoration(
                                                             color: () {
@@ -1405,7 +1393,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                               fontWeight: FontWeight.w500, 
                                                               fontSize: 15
                                                           ),
-                                                            overflow: TextOverflow.ellipsis,
+                                                            
                                                           ),
                                                         ),
                                                       ],
@@ -1420,7 +1408,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                     children: [
                                                       SizedBox(height: 6),
                                                       Container(
-                                                        constraints: const BoxConstraints(minWidth: 60, maxWidth: 90),
+                                                        constraints: const BoxConstraints(minWidth: 90, maxWidth: 150),
                                                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                                         decoration: BoxDecoration(
                                                           color: () {
@@ -1452,7 +1440,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                             fontWeight: FontWeight.w500, 
                                                             fontSize: 15
                                                         ),
-                                                          overflow: TextOverflow.ellipsis,
+                                                      
                                                         ),
                                                       ),
                                                     ],
@@ -1464,7 +1452,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                       children: [
                                                         SizedBox(height: 6),
                                                         Container(
-                                                          constraints: const BoxConstraints(minWidth: 60, maxWidth: 90),
+                                                          constraints: const BoxConstraints(minWidth: 90, maxWidth: 150),
                                                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                                                           decoration: BoxDecoration(
                                                             color: () {
@@ -1506,7 +1494,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                               fontWeight: FontWeight.w500, 
                                                               fontSize: 15
                                                           ),
-                                                            overflow: TextOverflow.ellipsis,
+                                                            
                                                           ),
                                                         ),
                                                       ],
@@ -1590,7 +1578,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                               width: 78,
                                                               height: 36,
                                                               fit: BoxFit.contain,
-                                                              leftCrop: 7,
+                                                              leftCrop: 2,
                                                             );
                                                         })()
                                                         : const SizedBox(height: 24),
@@ -1717,6 +1705,8 @@ class _OrderListScreenState extends State<OrderListScreen> {
                     _orderDetailRow('CN', order['consigment_no'] ?? ''),
                     const SizedBox(height: 6),
                     _orderDetailRow('Order Amount', order['order_amount'] ?? ''),
+                    const SizedBox(height: 6),
+                    _orderDetailRow('Line Items', (order['line_items'] != null && order['line_items'].toString().trim().isNotEmpty) ? order['line_items'].toString() : '-'),
                     const SizedBox(height: 6),
                     _orderDetailRow('Booking Date', order['booking_date'] ?? ''),
                     const SizedBox(height: 6),
@@ -2020,23 +2010,21 @@ class _OrderListScreenState extends State<OrderListScreen> {
 
     try {
       final dio = Dio();
-      
-      
+      String lastSuccessMessage = '';
       for (final order in orders) {
         final orderId = int.tryParse(order['id']?.toString() ?? '');
         final statusId = selectedStatus!['id'] as int?;
-        
         if (orderId == null || statusId == null) {
           customSnackBar('Error', 'Invalid order ID or parent_status ID.');
           return;
         }
-
         final requestBody = {
-          "acno": acno,
+          "acno": acno.toString(),
           "order_id": orderId,
-          "status_id": statusId,
+          // Pass status_id as int from order['order_last_status_id']
+          "status_id": int.tryParse(order['order_last_status_id']?.toString() ?? ''),
         };
-
+        print('UpdateStatus API body: ' + requestBody.toString());
         final response = await dio.post(
           ApiConfig.getEndpointUrl(ApiConfig.updateStatusEndpoint),
           data: requestBody,
@@ -2047,14 +2035,14 @@ class _OrderListScreenState extends State<OrderListScreen> {
             },
           ),
         );
-
-        if (response.statusCode != 200 || (response.data['parent_status'] != 1 && response.data['success'] != true)) {
-          customSnackBar('Error', 'Failed to update parent_status for order ${order['id']}: ${response.data['message'] ?? response.data['error'] ?? 'Unknown error'}');
+        print('UpdateStatus API response: ' + response.toString());
+        if (response.statusCode != 200 || response.data['status'] != 1) {
+          customSnackBar('Error', 'Failed to update status for order ${order['id']}: ${response.data['message'] ?? response.data['error'] ?? 'Unknown error'}');
           return;
         }
+        lastSuccessMessage = response.data['message'] ?? '';
       }
-
-      customSnackBar('Success', 'Status updated successfully for ${orders.length} order${orders.length > 1 ? 's' : ''}!');
+      customSnackBar('Success', lastSuccessMessage.isNotEmpty ? lastSuccessMessage : 'Status updated successfully for ${orders.length} order${orders.length > 1 ? 's' : ''}!');
       
       setState(() {
         selectedOrders.clear();
@@ -2174,7 +2162,7 @@ class _StatusSelectDialogState extends State<_StatusSelectDialog> {
                         const SizedBox(height: 12),
                         TextField(
                           decoration: InputDecoration(
-                            hintText: 'Search parent_status...',
+                            hintText: 'Search status',
                             prefixIcon: const Icon(Icons.search_rounded, color: Colors.black),
                             border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                           ),

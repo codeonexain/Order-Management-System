@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'order_list_screen.dart';
 import '../utils/Layout/app_bottom_bar.dart';
 import '../services/cities_service.dart';
@@ -383,7 +384,6 @@ class _QuickEditScreenState extends State<QuickEditScreen> {
       );
       
       if (response.statusCode == 200 && (response.data['status'] == 1 || response.data['success'] == true)) {
-        
         try {
           final originalTags = (widget.order['tags_name'] ?? '').toString().trim();
           final newTags = tags.join(',');
@@ -400,10 +400,13 @@ class _QuickEditScreenState extends State<QuickEditScreen> {
           }
         } catch (_) {}
 
-        
         final status = widget.order['status']?.toString().toLowerCase();
         customSnackBar('Success', status == 'booked' ? 'Order updated successfully' : 'Order details updated successfully');
-        Navigator.of(context).pop(true);
+        // Navigate directly to OrderListScreen after update
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (_) => OrderListScreen()),
+          (route) => false,
+        );
         return;
       } else {
         
@@ -476,66 +479,72 @@ class _QuickEditScreenState extends State<QuickEditScreen> {
         child: SingleChildScrollView(
           child: Column(
             children: [
-            _labeledInputField('Full Name', nameController),
-            const SizedBox(height: 12),
-            _labeledInputField('Email', emailController),
-            const SizedBox(height: 12),
-            _labeledInputField('Phone', contactController),
-            const SizedBox(height: 12),
-            _labeledInputField('Address', addressController),
-            const SizedBox(height: 12),
-            
-            Align(
-              alignment: Alignment.centerLeft,
-              child: Text('Destination City', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.black)),
-            ),
-            const SizedBox(height: 6),
-            GestureDetector(
-              onTap: () async {
-                                    final result = await showModalBottomSheet<String>(
+              const SizedBox(height: 20),
+              _labeledInputField('Full Name', nameController),
+              const SizedBox(height: 12),
+              _labeledInputField('Email', emailController),
+              const SizedBox(height: 12),
+              _labeledInputField('Phone', contactController),
+              const SizedBox(height: 12),
+              _labeledInputField('Address', addressController),
+              const SizedBox(height: 12),
+              // City field with floating label inside border
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: GestureDetector(
+                  onTap: () async {
+                    final result = await showModalBottomSheet<String>(
                       context: context,
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
-                      builder: (ctx) => _SingleSelectDialog(
-                        items: cityList,
-                        initialValue: selectedCity,
-                        title: 'Select City',
-                      ),
+                      builder: (ctx) {
+                        return _SingleSelectDialog(
+                          items: cityList,
+                          initialValue: selectedCity,
+                          title: 'Select City',
+                        );
+                      },
                     );
-                    if (result != null) {
+                    if (result != null && result.isNotEmpty) {
                       setState(() => selectedCity = result);
                     }
                   },
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 8),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.08),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
+                  child: AbsorbPointer(
+                    child: InputDecorator(
+                      isEmpty: selectedCity.isEmpty,
+                      decoration: InputDecoration(
+                        labelText: 'City',
+                        labelStyle: GoogleFonts.poppins(
+                          fontSize: 15,
+                          color: const Color(0xFF8E8E93),
+                          fontWeight: FontWeight.w500,
                         ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            selectedCity.isEmpty ? 'Select City' : selectedCity,
-                            style: TextStyle(fontSize: 15, color: selectedCity.isEmpty ? Colors.grey : Colors.black),
-                            overflow: TextOverflow.ellipsis,
-                            maxLines: 1,
-                          ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
                         ),
-                        const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
-                      ],
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        floatingLabelBehavior: FloatingLabelBehavior.auto,
+                        suffixIcon: const Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: Color(0xFF222222),
+                        ),
+                      ),
+                      child: Text(
+                        selectedCity.isEmpty ? '' : selectedCity,
+                        style: GoogleFonts.poppins(fontSize: 15, color: Colors.black),
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: 1,
+                      ),
                     ),
                   ),
                 ),
+              ),
+              const SizedBox(height: 2),
             
             _labeledInputField('Weight', weightController, keyboardType: TextInputType.number),
             const SizedBox(height: 12),
@@ -585,52 +594,59 @@ class _QuickEditScreenState extends State<QuickEditScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text('Order Tags', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.black)),
-        const SizedBox(height: 6),
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.08),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+        Material(
+          elevation: 0,
+          shadowColor: Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          child: TextFormField(
+            controller: _tagInputController,
+            style: GoogleFonts.poppins(fontSize: 15, color: Colors.black),
+            decoration: InputDecoration(
+              labelText: 'Order Tags',
+              labelStyle: GoogleFonts.poppins(
+                fontWeight: FontWeight.w500,
+                fontSize: 15,
+                color: Colors.grey[700],
               ),
-            ],
-          ),
-          child: Column(
-            children: [
-              
-              if (tags.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: tags.map((tag) => _buildTagChip(tag)).toList(),
-                  ),
-                ),
-              
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: TextField(
-                  controller: _tagInputController,
-                  decoration: const InputDecoration(
-                    hintText: 'Enter tag',
-                    border: InputBorder.none,
-                    isDense: true,
-                    contentPadding: EdgeInsets.symmetric(vertical: 12),
-                  ),
-                  style: const TextStyle(fontSize: 16, color: Colors.black),
-                  onSubmitted: _addTag,
-                  textInputAction: TextInputAction.done,
-                ),
+              hintText: 'Enter tag',
+              hintStyle: GoogleFonts.poppins(
+                fontWeight: FontWeight.w400,
+                fontSize: 13,
+                color: Colors.grey[400],
               ),
-            ],
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+              ),
+              focusedBorder: const OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(14)),
+                borderSide: BorderSide(color: Color(0xFF007AFF), width: 1.5),
+              ),
+              disabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
+              ),
+            ),
+            onFieldSubmitted: _addTag,
+            textInputAction: TextInputAction.done,
           ),
         ),
+        if (tags.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: tags.map((tag) => _buildTagChip(tag)).toList(),
+            ),
+          ),
       ],
     );
   }
@@ -668,36 +684,49 @@ class _QuickEditScreenState extends State<QuickEditScreen> {
   }
 
   Widget _labeledInputField(String label, TextEditingController controller, {TextInputType keyboardType = TextInputType.text, String? hint}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.black)),
-        const SizedBox(height: 6),
-        TextField(
-          controller: controller,
-          keyboardType: keyboardType,
-          decoration: InputDecoration(
-            filled: true,
-            fillColor: Colors.white,
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-            hintText: hint,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: Color(0xFF007AFF), width: 2),
-            ),
+    return Material(
+      elevation: 0,
+      shadowColor: Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
+      child: TextFormField(
+        controller: controller,
+        keyboardType: keyboardType,
+        style: GoogleFonts.poppins(fontSize: 15, color: Colors.black),
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: GoogleFonts.poppins(
+            fontWeight: FontWeight.w500,
+            fontSize: 15,
+            color: Colors.grey[700],
           ),
-          style: const TextStyle(fontSize: 16, color: Colors.black),
+          hintText: hint,
+          hintStyle: GoogleFonts.poppins(
+            fontWeight: FontWeight.w400,
+            fontSize: 13,
+            color: Colors.grey[400],
+          ),
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+          ),
+          focusedBorder: const OutlineInputBorder(
+            borderRadius: BorderRadius.all(Radius.circular(14)),
+            borderSide: BorderSide(color: Color(0xFF007AFF), width: 1.5),
+          ),
+          disabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
+          ),
         ),
-      ],
+        autovalidateMode: AutovalidateMode.onUserInteraction,
+      ),
     );
   }
 }

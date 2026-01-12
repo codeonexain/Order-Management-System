@@ -289,9 +289,15 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
       final List<dynamic> data = response.data;
       
 
+      // Only keep 'new' and 'confirmed' statuses
+      final filtered = data.where((e) {
+        final name = (e['name']?.toString().toLowerCase() ?? '');
+        return name == 'new' || name == 'confirmed';
+      }).toList();
+
       setState(() {
-        statuses = data.map((e) => e['name']?.toString() ?? '').toList();
-        statusesWithIds = data.map((e) => {
+        statuses = filtered.map((e) => e['name']?.toString() ?? '').toList();
+        statusesWithIds = filtered.map((e) => {
           'id': e['id']?.toString() ?? '',
           'name': e['name']?.toString() ?? '',
         }).toList();
