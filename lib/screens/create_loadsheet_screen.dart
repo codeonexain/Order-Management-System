@@ -496,52 +496,82 @@ class _CreateLoadsheetScreenState extends State<CreateLoadsheetScreen> {
                     child: TextField(
                       controller: _searchController,
                       decoration: InputDecoration(
-                        hintText: 'Search',
-                        suffixIcon: Icon(Icons.search_rounded),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        filled: true,
-                        fillColor: const Color(0xFFF5F5F7),
-                        contentPadding: EdgeInsets.symmetric(vertical: 0, horizontal: 14),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Color(0xFF007AFF), width: 2),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
+  labelText: 'Search',
+  floatingLabelBehavior: FloatingLabelBehavior.auto,
+
+  suffixIcon: const Icon(Icons.search_rounded),
+
+  filled: true,
+  fillColor: Colors.white,
+
+  isDense: true,
+  contentPadding: const EdgeInsets.symmetric(
+    horizontal: 16,
+    vertical: 14,
+  ),
+
+
+                                    
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
+                                    ),
+
+  enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
+                                    ),
+
+ focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: BorderSide(color: Colors.blue[300]!, width: 1.5),
+                                    ),
+)
+
                     ),
                   ),
                   const SizedBox(height: 16),
                   
-                  Text('Enter CN', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
-                  const SizedBox(height: 6),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF3F3F3),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: TextField(
-                      controller: _cnController,
-                      decoration: InputDecoration(
-                        hintText: 'Enter CN',
-                        border: InputBorder.none,
-                        contentPadding: EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-                        hintStyle: TextStyle(
-                          color: Colors.grey[600],
-                          fontSize: 16,
-                        ),
-                      ),
-                      keyboardType: TextInputType.text, 
-                    ),
-                  ),
+           
+
+
+TextField(
+  controller: _cnController,
+  keyboardType: TextInputType.text,
+  decoration: InputDecoration(
+    labelText: 'Enter CN',
+    floatingLabelBehavior: FloatingLabelBehavior.auto,
+
+    filled: true,
+    fillColor: Colors.white,
+
+    isDense: true,
+    contentPadding: const EdgeInsets.symmetric(
+      horizontal: 16,
+      vertical: 14,
+    ),
+
+   border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
+                                    ),
+
+  enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
+                                    ),
+
+ focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(8),
+                                      borderSide: BorderSide(color: Colors.blue[300]!, width: 1.5),
+                                    ),
+  ),
+)
+,
                   const SizedBox(height: 8),
                   Center(
                     child: SizedBox(
-                      width: 180, // Increased width
+                      width: 335, // Increased width
                       height: 44,
                       child: ElevatedButton(
                         onPressed: _isLoading ? null : _searchOrderByCN,
@@ -557,7 +587,7 @@ class _CreateLoadsheetScreenState extends State<CreateLoadsheetScreen> {
                                 height: 18,
                                 child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF007AFF)),
                               )
-                            : const Text('Search', style: TextStyle(fontSize: 14, color: Colors.white)),
+                            : const Text('Search', style: TextStyle(fontSize: 16, color: Colors.white)),
                       ),
                     ),
                   ),

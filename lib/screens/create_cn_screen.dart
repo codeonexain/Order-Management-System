@@ -168,7 +168,6 @@ Widget SearchableField({
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: Colors.grey[300]!, width: 1),
       boxShadow: [
         BoxShadow(
           color: Colors.grey.withOpacity(0.08),
@@ -1014,13 +1013,15 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                                 const SizedBox(height: 8),
                                 ...item.entries.map((entry) => Padding(
                                       padding: const EdgeInsets.symmetric(vertical: 2),
-                                      child: Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text('${entry.key}: ', style: const TextStyle(fontWeight: FontWeight.bold)),
-                                          Expanded(child: Text('${entry.value}')),
-                                        ],
-                                      ),
+                                      child: entry.key.toLowerCase() == 'remarks'
+                                          ? Text('${entry.key}: ${entry.value}', style: const TextStyle(fontWeight: FontWeight.bold))
+                                          : Row(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text('${entry.key}: ', style: const TextStyle(fontWeight: FontWeight.bold)),
+                                                Expanded(child: Text('${entry.value}')),
+                                              ],
+                                            ),
                                     )),
                               ],
                             ),
@@ -1138,7 +1139,7 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
           ),
         ),
         body: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
           child: AnimationLimiter(
             child: ListView(
               children: AnimationConfiguration.toStaggeredList(
@@ -1703,7 +1704,6 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                       decoration: BoxDecoration(
                         color: const Color(0xFFF5F5F7),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.grey.withOpacity(0.08),
@@ -2414,6 +2414,7 @@ class _CnStatusDialog extends StatelessWidget {
                   
                   return Card(
                     margin: const EdgeInsets.symmetric(vertical: 8),
+                    color: const Color(0xFFF5F5F7),
                     child: Padding(
                       padding: const EdgeInsets.all(12),
                       child: Column(
@@ -2458,21 +2459,12 @@ class _CnStatusDialog extends StatelessWidget {
                           
                           const Text('Remarks:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                           const SizedBox(height: 4),
-                          Container(
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
-                              color: Colors.grey[50],
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.grey[300]!),
-                            ),
-                            child: Text(
-                              remarks,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                fontFamily: 'monospace',
-                                color: Colors.black87,
-                              ),
+                          Text(
+                            remarks,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              fontFamily: 'monospace',
+                              color: Colors.black87,
                             ),
                           ),
                         ],

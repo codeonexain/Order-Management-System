@@ -839,7 +839,7 @@ class _CustomMultiSelectDialogState extends State<_CustomMultiSelectDialog> {
                         ),
                         const SizedBox(height: 16),
                         SizedBox(
-                          width: 100,
+                          width: 335,
                           child: ElevatedButton(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Color(0xFF007AFF),

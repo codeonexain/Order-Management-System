@@ -885,7 +885,7 @@ class _LoadSheetScreenState extends State<LoadSheetScreen> {
                       width: 78,
                       height: 32,
                       fit: BoxFit.contain,
-                      leftCrop: 8, // Adjust this value as needed
+                      leftCrop: 0, // Adjust this value as needed
                     ),
                     const Spacer(),
                     GestureDetector(

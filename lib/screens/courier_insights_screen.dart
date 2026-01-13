@@ -800,23 +800,33 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
                         padding: const EdgeInsets.only(bottom: 4, top: 8),
                         child: Row(
                           children: [
-                            Text(
-                              _getDateRangeFormatted(),
-                              style: const TextStyle(
-                                fontFamily: 'SF Pro Display',
-                                fontWeight: FontWeight.w400,
-                                fontSize: 14,
-                                color: Colors.black,
+                            Expanded(
+                              child: Text(
+                                _getDateRangeFormatted(),
+                                style: const TextStyle(
+                                  fontFamily: 'SF Pro Display',
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 14,
+                                  color: Colors.black,
+                                ),
                               ),
                             ),
-                              const SizedBox(width: 102),
-                            Text(
-                              'Total: ${_searchQuery != null && _searchQuery!.isNotEmpty ? _filteredReports.length : totalReports}',
-                              style: const TextStyle(
-                                fontFamily: 'SF Pro Display',
-                                fontWeight: FontWeight.w400,
-                                fontSize: 15,
-                                color: Colors.black,
+                            Expanded(
+                              child: Align(
+                                alignment: Alignment.centerRight,
+                                child: Padding(
+                                  padding: EdgeInsets.only(right: 12),
+                                  child: Text(
+                                    'Total: ${_searchQuery != null && _searchQuery!.isNotEmpty ? _filteredReports.length : totalReports}',
+                                    style: const TextStyle(
+                                      fontFamily: 'SF Pro Display',
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 15,
+                                      color: Colors.black,
+                                    ),
+                                    textAlign: TextAlign.right,
+                                  ),
+                                ),
                               ),
                             ),
                           ],

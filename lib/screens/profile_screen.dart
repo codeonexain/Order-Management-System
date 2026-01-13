@@ -1116,6 +1116,84 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      // Profile Card Widget (top)
+                      Container(
+                        margin: const EdgeInsets.only(bottom: 24),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(24),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.08),
+                              blurRadius: 16,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 90,
+                              height: 90,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: const LinearGradient(
+                                  colors: [Color(0xFFFFA726), Color(0xFFFF7043)],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                              ),
+                              child: ClipOval(
+                                child: Image.asset(
+                                  'assets/Profile Icon.png',
+                                  fit: BoxFit.cover,
+                                  width: 90,
+                                  height: 90,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              profileData?['first_name'] != null && profileData?['last_name'] != null
+                                  ? '${profileData?['first_name']} ${profileData?['last_name']}'
+                                  : error != null
+                                      ? 'User'
+                                      : 'Loading...',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 22,
+                                color: Colors.black,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              profileData?['email'] ?? (error != null ? 'user@example.com' : 'Loading...'),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.normal,
+                                fontSize: 15,
+                                color: Color(0xFF8E8E93),
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      ),
+                      // Profile Details Text
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          'Profile Details',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w500,
+                            fontSize: 16,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                      // ...existing code...
                       _profileField('First Name', firstNameController, isEditing, hasError: fieldErrors['First Name'] == true),
                       _profileField('Last Name', lastNameController, isEditing, hasError: fieldErrors['Last Name'] == true),
                       // Email field - always read-only, but styled like others
@@ -1202,74 +1280,57 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       
                       if (isEditing) ...[
                         
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF5F5F7),
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                    color: Colors.transparent,
-                                    width: 1,
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: isUpdating ? null : _updateProfile,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Color(0xFF007AFF),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              elevation: 0,
+                            ),
+                            child: isUpdating
+                              ? const SizedBox(
+                                  height: 18,
+                                  width: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                                  ),
+                                )
+                              : const Text(
+                                  'Update Profile',
+                                  style: TextStyle(
+                                    fontFamily: 'SF Pro Display',
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 15,
+                                    color: Colors.white,
                                   ),
                                 ),
-                                child: Material(
-                                  color: Colors.transparent,
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(10),
-                                    onTap: () {
-                                      Get.to(() => const ChangePasswordScreen());
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(vertical: 16),
-                                      child: const Center(
-                                        child: Text(
-                                          'Change Password',
-                                          style: TextStyle(
-                                            fontFamily: 'SF Pro Display',
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: 15,
-                                            color: Colors.black,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        GestureDetector(
+                          onTap: () {
+                            Get.to(() => const ChangePasswordScreen());
+                          },
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Text(
+                              'Change Password',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                fontFamily: 'SF Pro Display',
+                                fontWeight: FontWeight.w500,
+                                fontSize: 16,
+                                color: Colors.black,
+                                decoration: TextDecoration.underline,
+                                decorationColor: Colors.black,
+                                decorationThickness: 2,
                               ),
                             ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: ElevatedButton(
-                                onPressed: isUpdating ? null : _updateProfile,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Color(0xFF007AFF),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                                  padding: const EdgeInsets.symmetric(vertical: 16),
-                                  elevation: 0,
-                                ),
-                                child: isUpdating
-                                  ? const SizedBox(
-                                      height: 20,
-                                      width: 20,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                                      ),
-                                    )
-                                  : const Text(
-                                      'Update Profile',
-                                      style: TextStyle(
-                                        fontFamily: 'SF Pro Display',
-                                        fontWeight: FontWeight.w500,
-                                        fontSize: 15,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                         const SizedBox(height: 24),
                       ],

@@ -288,8 +288,8 @@ class _CourierCompaniesScreenState extends State<CourierCompaniesScreen> {
                                                             color: const Color(0xFFF5F5F7),
                                                             borderRadius: BorderRadius.circular(12),
                                                           ),
-                                                            margin: const EdgeInsets.only(top: 4, bottom: 4),
-                                                            padding: const EdgeInsets.only(top: 24, bottom: 12, left: 16, right: 16),
+                                                            margin: const EdgeInsets.only(top: 2, bottom: 4),
+                                                            padding: const EdgeInsets.only(top: 12, bottom: 12, left: 16, right: 16),
                                                           child: Stack(
                                                             children: [
                                                               // Top right status badge
@@ -324,7 +324,7 @@ class _CourierCompaniesScreenState extends State<CourierCompaniesScreen> {
                                                                 crossAxisAlignment: CrossAxisAlignment.start,
                                                                 children: [
                                                                   // Add extra spacing to match Add Courier Company
-                                                                  const SizedBox(height: 8),
+                                                                 
                                                                   Row(
                                                                     crossAxisAlignment: CrossAxisAlignment.start,
                                                                     children: [

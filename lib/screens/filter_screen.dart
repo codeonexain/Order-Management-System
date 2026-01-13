@@ -199,7 +199,7 @@ Widget build(BuildContext context) {
 
                       // OK Button
                       SizedBox(
-                        width: 100,
+                        width: 335,
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             backgroundColor:

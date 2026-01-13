@@ -678,23 +678,7 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                                         );
                                       }),
                                     ),
-                                    SizedBox(
-                                      width: 100,
-                                      height: 50,
-                                      child: Obx(() {
-                                        final num available = controller.last3DaysOutstanding.value;
-                                        final double safeAvailable =
-                                            available < 0 ? 0.0 : available.toDouble();
-                                        return CustomPaint(
-                                          painter: SineWavePainter(
-                                            color: const Color(0xFF1BB535),
-                                            amplitude: _calculateAmplitude(safeAvailable),
-                                            frequency: _calculateFrequency(safeAvailable),
-                                          ),
-                                          size: const Size(100, 50),
-                                        );
-                                      }),
-                                    ),
+                                    
                                   ],
                                 ),
                               ],

@@ -1002,8 +1002,8 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                   child: OutlinedButton(
                                     onPressed: () => _showSelectPlatformDialog(context),
                                     style: OutlinedButton.styleFrom(
-                                      backgroundColor:Colors.grey.withOpacity(0.08),
-                                      side: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                                      backgroundColor: Colors.grey.withOpacity(0.08),
+                                      side: BorderSide.none,
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                                       padding: const EdgeInsets.symmetric(vertical: 12),
                                       shadowColor: Colors.grey.withOpacity(0.08),
