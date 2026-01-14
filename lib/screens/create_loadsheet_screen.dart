@@ -53,7 +53,7 @@ class _CreateLoadsheetScreenState extends State<CreateLoadsheetScreen> {
         endDate: endDate.toIso8601String().split('T')[0],
         extraParams: {"consigment_no": cnText},
       );
-      final List<dynamic> orders = orderResp['data'] ?? [];
+      final List<dynamic> orders = orderResp is List ? orderResp : [];
       final foundOrder = orders.firstWhere(
         (o) => (o['consigment_no']?.toString().trim().toLowerCase() ?? '') == cnText.trim().toLowerCase(),
         orElse: () => null,

@@ -527,16 +527,41 @@ class _CODStatementScreenState extends State<CODStatementScreen> {
                         
                         Padding(
                           padding: const EdgeInsets.only(bottom: 4, top: 8),
-                          child: Text(
-                            _getDateRangeFormatted(),
-                            style: GoogleFonts.poppins(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w400,
-                              color: Colors.black,
-                            ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _getDateRangeFormatted(),
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w400,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ),
+                              Row(
+                                children: [
+                                  Text(
+                                    'Total: ',
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                  Text(
+                                    (_searchQuery != null && _searchQuery!.isNotEmpty ? _filteredStatements.length : statements.length).toString(),
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
                           ),
                         ),
-                        
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 4),
                           child: TextField(
@@ -564,52 +589,7 @@ class _CODStatementScreenState extends State<CODStatementScreen> {
                         ),
                         
                         
-                        if (_activeFilters != null && (_activeFilters!['courier_name']?.toString().isNotEmpty ?? false)) ...[
-                          const SizedBox(height: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: Colors.blue.withOpacity(0.1),
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: Colors.blue.withOpacity(0.3)),
-                            ),
-                            child: Row(
-                              children: [
-                                Icon(Icons.filter_list_rounded, size: 16, color: Colors.blue[700]),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    'Courier: ${_activeFilters!['courier_name']} (${_filteredStatements.length})',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color: Colors.blue[700],
-                                      fontWeight: FontWeight.w400,
-                                    ),
-                                  ),
-                                ),
-                                GestureDetector(
-                                  onTap: () {
-                                    setState(() {
-                                      _activeFilters = null;
-                                    });
-                                    fetchStatements(reset: true);
-                                    final rootContext = Navigator.of(context, rootNavigator: true).context;
-                                    ScaffoldMessenger.of(rootContext).showSnackBar(
-                                      const SnackBar(
-                                        content: Text('Filters cleared'),
-                                        backgroundColor: Colors.green,
-                                        behavior: SnackBarBehavior.floating,
-                                        margin: EdgeInsets.all(16),
-                                        duration: Duration(seconds: 2),
-                                      ),
-                                    );
-                                  },
-                                  child: Icon(Icons.clear_rounded, size: 16, color: Colors.blue[700]),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                        // Removed filter count box
                         const SizedBox(height: 16),
                         Expanded(
                           child: (_searchQuery != null && _searchQuery!.isNotEmpty ? _filteredStatements : statements).isEmpty
@@ -708,7 +688,7 @@ class _CODStatementScreenState extends State<CODStatementScreen> {
                                                       width: 78,
                                                       height: 32,
                                                       fit: BoxFit.contain,
-                                                      leftCrop: 8,
+                                                      leftCrop: 0,
                                                     )
                                                   : const SizedBox(height: 24),
                                             ],

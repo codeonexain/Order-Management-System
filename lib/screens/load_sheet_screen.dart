@@ -554,7 +554,7 @@ class _LoadSheetScreenState extends State<LoadSheetScreen> {
                         });
                         await _loadLoadSheets(force: true);
                         _applySearch(); // Apply filters to the loaded data
-                        customSnackBar('Success', 'Filters cleared');
+                        // Removed 'Filters cleared' snackbar
                       },
                     ),
                   ),
@@ -737,7 +737,7 @@ class _LoadSheetScreenState extends State<LoadSheetScreen> {
                                     _selectedCustomerCourierId = null;
                                   });
                                   await _loadLoadSheets(force: true);
-                                  customSnackBar('Success', 'Filters cleared');
+                                  // Removed 'Filters cleared' snackbar
                                 },
                                 child: Icon(
                                   Icons.clear_rounded,
@@ -2208,81 +2208,50 @@ class _LoadSheetFilterScreenState extends State<LoadSheetFilterScreen> {
             child: Column(
               children: [
                 const SizedBox(height: 24),
-
-                GestureDetector(
-                  onTap: () async {
-                    final result = await _showSingleSelectDialog(
-                      context: context,
-                      title: 'Select Courier',
-                      options: courierLabels,
-                      selectedValue: selectedCourierLabel,
-                    );
-                    if (result != null) {
-                      final idx = courierLabels.indexOf(result);
-                      if (idx != -1) {
-                        setState(() {
-                          selectedCourier = courierAccounts[idx];
-                        });
+                AbsorbPointer(
+                  absorbing: false,
+                  child: TextFormField(
+                    readOnly: true,
+                    onTap: () async {
+                      final result = await _showSingleSelectDialog(
+                        context: context,
+                        title: 'Select Courier',
+                        options: courierLabels,
+                        selectedValue: selectedCourierLabel,
+                      );
+                      if (result != null) {
+                        final idx = courierLabels.indexOf(result);
+                        if (idx != -1) {
+                          setState(() {
+                            selectedCourier = courierAccounts[idx];
+                          });
+                        }
                       }
-                    }
-                  },
-                  child: Container(
-                    margin: const EdgeInsets.only(bottom: 16),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 14,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(
-                        color: const Color(0xFFE5E5EA),
-                        width: 1,
+                    },
+                    controller: TextEditingController(text: selectedCourierLabel ?? ''),
+                    style: const TextStyle(fontSize: 15, color: Colors.black),
+                    decoration: InputDecoration(
+                      labelText: 'Courier',
+                      floatingLabelStyle: TextStyle(color: Colors.black),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.08),
-                          blurRadius: 8,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            selectedCourierLabel ?? 'Select Courier',
-                            style: TextStyle(
-                              fontSize: 15,
-                              color: selectedCourierLabel == null
-                                  ? Colors.black
-                                  : Colors.black,
-                            ),
-                            overflow: TextOverflow.ellipsis,
-                            maxLines: 1,
-                          ),
-                        ),
-                        if (_isLoadingCouriers)
-                          Padding(
-                            padding: const EdgeInsets.only(right: 8),
-                            child: SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: const Color(0xFF007AFF),
-                              ),
-                            ),
-                          ),
-                        const Icon(
-                          Icons.keyboard_arrow_down_rounded,
-                          color: Color(0xFF222222),
-                        ),
-                      ],
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                      ),
+                      suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
+                      floatingLabelBehavior: FloatingLabelBehavior.auto,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     ),
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 16),
                 SizedBox(
                   width: double.infinity,
                   height: 48,

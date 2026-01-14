@@ -150,6 +150,7 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
   
   List<String> filterStatuses = [];
   List<String> filterCouriers = [];
+  List<String> filterCourierIds = [];
   // City names for display in UI
   List<String> filterCities = [];
   // City IDs for API filtering
@@ -237,17 +238,17 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
       setState(() => isLoading = false);
       return;
     }
-    
     final startDateStr = _startDate.toIso8601String().split('T')[0];
     final endDateStr = _endDate.toIso8601String().split('T')[0];
-      final params = {
+    final params = {
       'acno': acno,
       'startDate': startDateStr,
       'endDate': endDateStr,
       'filterStatuses': filterStatuses.join(','),
       'filterCouriers': filterCouriers.join(','),
-        'filterCities': filterCities.join(','), // names for readability
-        'filterCityIds': filterCityIds.join(','),
+      'filterCourierIds': filterCourierIds.join(','),
+      'filterCities': filterCities.join(','), // names for readability
+      'filterCityIds': filterCityIds.join(','),
       'filterPaymentMethod': filterPaymentMethod ?? '',
       'filterPaymentStatus': filterPaymentStatus ?? '',
     };
@@ -265,43 +266,29 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
       List<Map<String, dynamic>> filteredData = List<Map<String, dynamic>>.from(data);
       
       
-      if (filterStatuses.isNotEmpty) {
+      if (filterCouriers.isNotEmpty || filterCourierIds.isNotEmpty) {
         filteredData = filteredData.where((report) {
-          final reportStatus = report['status_name']?.toString() ?? '';
-          return filterStatuses.any((status) => 
-            reportStatus.toLowerCase().contains(status.toLowerCase()) ||
-            status.toLowerCase().contains(reportStatus.toLowerCase())
-          );
-        }).toList();
-      }
-      
-      
-      if (filterCouriers.isNotEmpty) {
-        filteredData = filteredData.where((report) {
-          final reportCourierName = report['courier_name']?.toString() ?? '';
-          final reportAccountTitle = report['account_title']?.toString() ?? '';
-          
-          
-          bool hasMatch = filterCouriers.any((courier) {
-            
-            if (courier.toLowerCase().contains('managed')) {
-              return reportAccountTitle.toLowerCase().contains('managed');
-            }
-            
-            else {
-              
-              bool courierMatches = reportCourierName.toLowerCase().contains(courier.toLowerCase()) ||
-                                   courier.toLowerCase().contains(reportCourierName.toLowerCase());
-              
-              
-              if (courierMatches) {
-                return !reportAccountTitle.toLowerCase().contains('managed');
-              }
+          // Always filter by customer_courier_id if courierIds filter is applied
+          List<String> filterIds = filterCourierIds.isNotEmpty
+              ? filterCourierIds.map((id) => id.toString()).toList()
+              : [];
+          if (filterIds.isNotEmpty) {
+            final reportCustomerCourierId = report['customer_courier_id']?.toString();
+            if (!filterIds.contains(reportCustomerCourierId)) {
               return false;
             }
-          });
-          
-          return hasMatch;
+            return true;
+          }
+          // Fallback to courier_name filter if courierIds are not present
+          if (filterCouriers.isNotEmpty) {
+            final courier = (report['courier_name']?.toString() ?? '').toLowerCase().trim();
+            final courierFilters = filterCouriers.map((c) => c.toString().toLowerCase().trim()).toList();
+            if (!courierFilters.any((filter) => courier.contains(filter) || filter.contains(courier))) {
+              return false;
+            }
+            return true;
+          }
+          return true;
         }).toList();
       }
       
@@ -374,28 +361,16 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
   }
 
   String _getFilterSummary() {
-    final summary = <String>[];
-    if (filterStatuses.isNotEmpty) {
-      summary.add('Status: ${filterStatuses.join(', ')}');
-    }
-    if (filterCouriers.isNotEmpty) {
-      summary.add('Courier: ${filterCouriers.join(', ')}');
-    }
-    if (filterCities.isNotEmpty) {
-      summary.add('City: ${filterCities.join(', ')}');
-    }
-    if (filterPaymentMethod != null && filterPaymentMethod!.isNotEmpty) {
-      summary.add('Payment Method: ${filterPaymentMethod}');
-    }
-    if (filterPaymentStatus != null && filterPaymentStatus!.isNotEmpty) {
-      summary.add('Payment Status: ${filterPaymentStatus}');
-    }
-    
-    
+    int filterCount = 0;
+    if (filterStatuses.isNotEmpty) filterCount++;
+    if (filterCouriers.isNotEmpty) filterCount++;
+    if (filterCities.isNotEmpty) filterCount++;
+    if (filterPaymentMethod != null && filterPaymentMethod!.isNotEmpty) filterCount++;
+    if (filterPaymentStatus != null && filterPaymentStatus!.isNotEmpty) filterCount++;
+
     final currentList = (_searchQuery != null && _searchQuery!.isNotEmpty) ? _filteredReports : reports;
     final count = currentList.length;
-    final summaryString = summary.where((s) => s.isNotEmpty).join(", ");
-    return summaryString.isNotEmpty ? (summaryString + (count > 0 ? ' ($count)' : '')) : (count > 0 ? '($count)' : '');
+    return filterCount > 0 ? '$filterCount filter${filterCount > 1 ? 's' : ''} applied ($count)' : (count > 0 ? '($count)' : '');
   }
 
   void _showTrackingDialog(BuildContext context, Map<String, dynamic> report) async {
@@ -688,6 +663,7 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
                               setState(() {
                                 filterStatuses = List<String>.from(filters['status'] ?? []);
                                 filterCouriers = List<String>.from(filters['courier'] ?? []);
+                                filterCourierIds = List<String>.from(filters['courier_ids'] ?? []);
                                 filterCities = List<String>.from(filters['city'] ?? []); // names
                                 filterCityIds = List<String>.from(filters['city_ids'] ?? []); // ids
                                 filterPaymentMethod = filters['paymentMethod'];
@@ -700,7 +676,9 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
                               setState(() {
                                 filterStatuses = [];
                                 filterCouriers = [];
+                                filterCourierIds = [];
                                 filterCities = [];
+                                filterCityIds = [];
                                 filterPaymentMethod = null;
                                 filterPaymentStatus = null;
                               });
@@ -710,7 +688,9 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
                             initialFilters: {
                               'status': filterStatuses,
                               'courier': filterCouriers,
+                              'courier_ids': filterCourierIds,
                               'city': filterCities,
+                              'city_ids': filterCityIds,
                               'paymentMethod': filterPaymentMethod,
                               'paymentStatus': filterPaymentStatus,
                             },
@@ -859,45 +839,7 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
                       ),
                       
                       if (_hasActiveFilters()) ...[
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: Colors.blue.withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: Colors.blue.withOpacity(0.3)),
-                          ),
-                          child: Row(
-                            children: [
-                              Icon(Icons.filter_list_rounded, size: 16, color: Colors.blue[700]),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  _getFilterSummary(),
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    color: Colors.blue[700],
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                              GestureDetector(
-                                onTap: () async {
-                                  setState(() {
-                                    filterStatuses = [];
-                                    filterCouriers = [];
-                                    filterCities = [];
-                                    filterPaymentMethod = null;
-                                    filterPaymentStatus = null;
-                                  });
-                                  await fetchCourierInsights();
-                                  customSnackBar('Success', 'Filters cleared');
-                                },
-                                child: Icon(Icons.clear_rounded, size: 16, color: Colors.blue[700]),
-                              ),
-                            ],
-                          ),
-                        ),
+                        // Removed filter summary box
                       ],
                       const SizedBox(height: 8),
                       
@@ -988,53 +930,76 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
                                                     ),
                                                     const SizedBox(height: 2),
                                                       Text(
-                                                        '03028777054',
-                                                        style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15, color: Color(0xFF6B6B6B)),
+                                                        (report['contact'] ?? '-').toString(),
+                                                        style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15, color: Colors.black),
                                                       ),
                                                     const SizedBox(height: 2),
                                                     Text(
                                                       'Rs. ${(report['order_amount'] ?? '-').toString()}',
                                                       style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15),
                                                     ),
-                                                    const SizedBox(height: 18),
+                                                    const SizedBox(height: 2),
+                                                    Text(
+                                                      'CN: ${(report['consigment_no'] ?? '-').toString()}',
+                                                      style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15, color: Colors.black),
+                                                    ),
+                                                    const SizedBox(height: 8),
                                                     Row(
                                                       children: [
                                                         Expanded(
                                                           child: Align(
                                                             alignment: Alignment.centerLeft,
-                                                            child: report['courier_name'] != null && report['courier_name'].toString().isNotEmpty
-                                                              ? CroppedCourierLogoWidget(
-                                                                pngUrl: report['courier_name'].toString(),
-                                                                courierId: report['courier_id']?.toString(),
-                                                                accountTitle: report['account_title']?.toString(),
-                                                                width: 78,
-                                                                height: 32,
-                                                                fit: BoxFit.contain,
-                                                                leftCrop: 0, // Match loadsheet pattern
-                                                              )
-                                                              : const SizedBox(height: 32),
+                                                            child: Column(
+                                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                                              children: [
+                                                                if (report['account_title'] != null && report['account_title'].toString().isNotEmpty) ...[
+                                                                  Text(
+                                                                    report['account_title'].toString(),
+                                                                    style: GoogleFonts.inter(
+                                                                      fontWeight: FontWeight.w500,
+                                                                      fontSize: 14,
+                                                                      color: Color(0xFF333333),
+                                                                    ),
+                                                                  ),
+                                                                  const SizedBox(height: 4),
+                                                                ],
+                                                                report['courier_name'] != null && report['courier_name'].toString().isNotEmpty
+                                                                  ? CroppedCourierLogoWidget(
+                                                                      pngUrl: report['courier_name'].toString(),
+                                                                      courierId: report['courier_id']?.toString(),
+                                                                      accountTitle: report['account_title']?.toString(),
+                                                                      width: 78,
+                                                                      height: 32,
+                                                                      fit: BoxFit.contain,
+                                                                      leftCrop: 0, // Match loadsheet pattern
+                                                                    )
+                                                                  : const SizedBox(height: 32),
+                                                              ],
+                                                            ),
                                                           ),
                                                         ),
-                                                        GestureDetector(
-                                                          onTap: () {
-                                                            _showOrderDetailsBottomSheet(context, report);
-                                                          },
-                                                          child: Row(
-                                                            mainAxisSize: MainAxisSize.min,
-                                                            children: [
-                                                             
-                                                              SizedBox(width: 4),
-                                                              Text(
-                                                                'View Details',
-                                                                style: GoogleFonts.inter(
-                                                                  color: const Color(0xFF007AFF),
-                                                                  fontWeight: FontWeight.w400,
-                                                                  fontSize: 13,
-                                                                  decoration: TextDecoration.underline,
-                                                                  decorationColor: const Color(0xFF007AFF),
+                                                        Padding(
+                                                          padding: const EdgeInsets.only(top: 32.0),
+                                                          child: GestureDetector(
+                                                            onTap: () {
+                                                              _showOrderDetailsBottomSheet(context, report);
+                                                            },
+                                                            child: Row(
+                                                              mainAxisSize: MainAxisSize.min,
+                                                              children: [
+                                                                SizedBox(width: 4),
+                                                                Text(
+                                                                  'View Details',
+                                                                  style: GoogleFonts.inter(
+                                                                    color: const Color(0xFF007AFF),
+                                                                    fontWeight: FontWeight.w500,
+                                                                    fontSize: 14,
+                                                                    decoration: TextDecoration.underline,
+                                                                    decorationColor: const Color(0xFF007AFF),
+                                                                  ),
                                                                 ),
-                                                              ),
-                                                            ],
+                                                              ],
+                                                            ),
                                                           ),
                                                         ),
                                                       ],

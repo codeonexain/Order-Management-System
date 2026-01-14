@@ -7,7 +7,7 @@ import 'package:get/get.dart';
 class OrderService {
   static final ApiService _apiService = ApiService();
 
-  static Future<Map<String, dynamic>> fetchOrders({
+  static Future<List<Map<String, dynamic>>> fetchOrders({
     required int startLimit,
     required int endLimit,
     required String acno,
@@ -15,7 +15,8 @@ class OrderService {
     required String endDate,
     String filterOrders = '',
     String? cityId,
-    String? statusId,
+    String? statusId, // sub status
+    String? parentStatusId, // main status
     String? storeName,
     String? customerCourierId,
     Map<String, dynamic>? extraParams,
@@ -28,15 +29,30 @@ class OrderService {
       "end_limit": endLimit,
       if (filterOrders.isNotEmpty) "filter_orders": filterOrders,
       if (cityId != null && cityId.isNotEmpty) "city_id": cityId,
-      if (statusId != null && statusId.isNotEmpty) "status_id": statusId,
+      if (parentStatusId != null && parentStatusId.isNotEmpty)
+        "parent_status_id": parentStatusId
+      else if (statusId != null && statusId.isNotEmpty)
+        "status_id": statusId,
       if (storeName != null && storeName.isNotEmpty) "store_name": storeName,
       if (customerCourierId != null && customerCourierId.isNotEmpty) "customer_courier_id": customerCourierId,
     };
+    // Remove courier_ids if present, always use customer_courier_id
+    body.remove('courier_ids');
     
     // Add extraParams after the individual parameters to allow override
     if (extraParams != null) {
       body.addAll(Map<String, Object>.from(extraParams));
     }
+
+    // Remove status_id/status_ids from body if parent_status_id is present
+    if (body.containsKey('parent_status_id')) {
+      body.remove('status_id');
+      body.remove('status_ids');
+    }
+
+    // Print only the actual body passed to the order list API, in pretty JSON format
+    // ignore: avoid_print
+    print('[DEBUG] fetchOrders API body:\n' + const JsonEncoder.withIndent('  ').convert(body));
     
    
    
@@ -53,25 +69,17 @@ class OrderService {
         data: jsonEncode(body),
         headers: ApiConfig.getAuthHeaders(apiKey),
       );
-      
       if (response.statusCode == 200) {
         final responseData = response.data is String ? jsonDecode(response.data) : response.data;
-        
-       
-        if (responseData is Map) {
-          
-          if (responseData.containsKey('data')) {
-            final dataList = responseData['data'];
-            if (dataList is List) {
-              
-              if (dataList.isNotEmpty && dataList.first is Map) {
-               
-              }
-            }
-          }
+        // If response is a List, return it directly
+        if (responseData is List) {
+          return List<Map<String, dynamic>>.from(responseData);
         }
-        
-        return responseData;
+        // If response is a Map with 'data' key as List, return that
+        if (responseData is Map && responseData['data'] is List) {
+          return List<Map<String, dynamic>>.from(responseData['data']);
+        }
+        throw Exception('Unexpected response format');
       } else {
         throw Exception('Failed to load orders');
       }

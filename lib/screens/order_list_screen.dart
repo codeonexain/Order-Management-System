@@ -197,37 +197,44 @@ class _OrderListScreenState extends State<OrderListScreen> {
     
     if (_activeFilters != null) {
       tempOrders = tempOrders.where((order) {
-        
+        // Parent status filter logic
         if (_activeFilters!['parent_status'] != null && (_activeFilters!['parent_status'] as List).isNotEmpty) {
           final parent_status = (order['parent_status']?.toString() ?? '').toLowerCase().trim();
           final statusFilters = (_activeFilters!['parent_status'] as List).map((s) => s.toString().toLowerCase().trim()).toList();
-          
           if (!statusFilters.any((filter) => parent_status.contains(filter) || filter.contains(parent_status))) {
             return false;
           }
         }
-        
+        // ...existing code for other filters...
         if (_activeFilters!['platform'] != null && (_activeFilters!['platform'] as List).isNotEmpty) {
           final store = order['store_name']?.toString() ?? '';
           if (!(_activeFilters!['platform'] as List).contains(store)) {
             return false;
           }
         }
-        
         if (_activeFilters!['courier'] != null && (_activeFilters!['courier'] as List).isNotEmpty) {
-          final courier = (order['courier_name']?.toString() ?? '').toLowerCase().trim();
-          final courierFilters = (_activeFilters!['courier'] as List).map((c) => c.toString().toLowerCase().trim()).toList();
-          if (!courierFilters.any((filter) => courier.contains(filter) || filter.contains(courier))) {
-            return false;
-          }
+            if (order['is_shipment'] == 0) {
+              return false;
+            }
+            // Filter by customer_courier_id if present in filters
+            if (_activeFilters!['courier_ids'] != null && (_activeFilters!['courier_ids'] as List).isNotEmpty) {
+              final filterIds = (_activeFilters!['courier_ids'] as List).map((id) => id.toString()).toList();
+              final orderCustomerCourierId = order['customer_courier_id']?.toString();
+              if (!filterIds.contains(orderCustomerCourierId)) {
+                return false;
+              }
+            }
+            // Fallback to courier_name filter
+            final courier = (order['courier_name']?.toString() ?? '').toLowerCase().trim();
+            final courierFilters = (_activeFilters!['courier'] as List).map((c) => c.toString().toLowerCase().trim()).toList();
+            if (!courierFilters.any((filter) => courier.contains(filter) || filter.contains(courier))) {
+              return false;
+            }
         }
-        
         if (_activeFilters!['city_ids'] != null && (_activeFilters!['city_ids'] as List).isNotEmpty) {
           final orderCityId = order['origin_city_id']?.toString() ?? order['destination_city_id']?.toString() ?? '';
           final cityIds = (_activeFilters!['city_ids'] as List).map((e) => e.toString()).toList();
-         
           if (!cityIds.contains(orderCityId)) {
-            
             return false;
           }
         }
@@ -353,15 +360,21 @@ class _OrderListScreenState extends State<OrderListScreen> {
           extraParams['filter_orders'] = '0';
         }
       }
-      
+
+      // If parent_status filter is present, pass  instead of status_id
+      // Send parent_status_id if status filter is selected
       if (_activeFilters != null && _activeFilters!['status_ids'] != null && (_activeFilters!['status_ids'] as List).isNotEmpty) {
-        final ids = (_activeFilters!['status_ids'] as List).map((e) => "'${e.toString()}'").join(',');
-        extraParams['status_id'] = ids;
+        final parentStatusIds = (_activeFilters!['status_ids'] as List).map((e) => "'${e.toString()}'").join(',');
+        extraParams['parent_status_id'] = parentStatusIds;
+      } else if (_activeFilters != null && _activeFilters!['parent_status'] != null && (_activeFilters!['parent_status'] as List).isNotEmpty) {
+        final parentStatusIds = (_activeFilters!['parent_status'] as List).map((e) => "'${e.toString()}'").join(',');
+        extraParams['parent_status_id'] = parentStatusIds;
       }
-      
+
+      // Send status_id if sub_status_ids filter is selected
       if (_activeFilters != null && _activeFilters!['sub_status_ids'] != null && (_activeFilters!['sub_status_ids'] as List).isNotEmpty) {
-        final ids = (_activeFilters!['sub_status_ids'] as List).map((e) => "'${e.toString()}'").join(',');
-        extraParams['parent_status_id'] = ids;
+        final statusIds = (_activeFilters!['sub_status_ids'] as List).map((e) => "'${e.toString()}'").join(',');
+        extraParams['status_id'] = statusIds;
       }
       
       if (_activeFilters != null && _activeFilters!['city_ids'] != null && (_activeFilters!['city_ids'] as List).isNotEmpty) {
@@ -383,8 +396,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
       }
       
       if (_activeFilters != null && _activeFilters!['courier_ids'] != null && (_activeFilters!['courier_ids'] as List).isNotEmpty) {
-        final courierIds = (_activeFilters!['courier_ids'] as List).map((e) => "'${e.toString()}'").join(',');
-        extraParams['courier_ids'] = courierIds;
+        // Removed: Do not add 'courier_ids' to API body
       }
      
       
@@ -404,20 +416,20 @@ class _OrderListScreenState extends State<OrderListScreen> {
       });
       
       // Debug: Print body if filtering by courier
-      if (_activeFilters != null && _activeFilters!["courier_ids"] != null && (_activeFilters!["courier_ids"] as List).isNotEmpty) {
-        final courierIds = (_activeFilters!["courier_ids"] as List).map((e) => "'${e.toString()}'").join(',');
-        final debugBody = {
-          "acno": acno,
-          "start_date": _startDate.toIso8601String().split('T')[0],
-          "end_date": _endDate.toIso8601String().split('T')[0],
-          "start_limit": startLimit,
-          "end_limit": endLimit,
-          ...extraParams,
-          "customer_courier_id": courierIds
-        };
-        // ignore: avoid_print
-        print("[DEBUG] fetchOrders body (courier filter): $debugBody");
-      }
+      // Always print the full API body before request, showing parent_status_id and status_id
+      final debugBody = {
+        "acno": acno,
+        "start_date": _startDate.toIso8601String().split('T')[0],
+        "end_date": _endDate.toIso8601String().split('T')[0],
+        "start_limit": startLimit,
+        "end_limit": endLimit,
+        ...extraParams,
+        // 'courier_ids' removed from API body
+        if (_activeFilters != null && _activeFilters!["courier_ids"] != null && (_activeFilters!["courier_ids"] as List).isNotEmpty)
+          "customer_courier_id": (_activeFilters!["courier_ids"] as List).map((e) => "'${e.toString()}'").join(',')
+      };
+      // ignore: avoid_print
+      print("[DEBUG] fetchOrders body: $debugBody");
       // Add timeout protection for the API call
       final data = await OrderService.fetchOrders(
         startLimit: startLimit,
@@ -436,11 +448,10 @@ class _OrderListScreenState extends State<OrderListScreen> {
       // Debug: Print the full API response
       print('[DEBUG] fetchOrders API response: ' + (data != null ? data.toString() : 'null'));
 
-        if (data is! Map<String, dynamic> || data['data'] is! List) {
-          throw Exception('Order API response format error: Expected Map with "data" as List, got: '
-              'type=${data.runtimeType}, data["data"] type=${data is Map ? data['data'].runtimeType : 'N/A'}');
+        if (data is! List) {
+          throw Exception('Order API response format error: Expected List, got: type=${data.runtimeType}');
         }
-        final List<dynamic> newOrders = data['data'] ?? [];
+        final List<dynamic> newOrders = data;
 
         // Debug: Print the orders list used in the UI
         print('[DEBUG] Orders used in UI: ' + newOrders.toString());
@@ -486,18 +497,9 @@ class _OrderListScreenState extends State<OrderListScreen> {
       }
       
       
-      data.forEach((key, value) {
-        if (value is List) {
-          
-          if (value.isNotEmpty && value.first is Map) {
-            
-          }
-        } else if (value is Map) {
-         
-        } else {
-          
-        }
-      });
+      for (var order in newOrders) {
+        // ...existing code that used value, now use order...
+      }
       
       if (newOrders.isNotEmpty) {
         
@@ -951,7 +953,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
                   _filteredOrders = [];
                   selectedOrders.clear();
                 });
-                
                 try {
                   await fetchOrders(reset: true, force: true).timeout(
                     const Duration(seconds: 45),
@@ -961,7 +962,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                       throw Exception('Filter clearing timed out');
                     },
                   );
-                  customSnackBar('Success', 'Filters cleared');
+                  // Removed 'Filters cleared' snackbar
                 } catch (e) {
                   print('❌ Filter clearing failed: $e');
                   _clearLoadingState();
@@ -1337,167 +1338,64 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                     ),
                                                   ),
                                                 const SizedBox(width: 0),
-                                                Padding(
-                                                  padding: const EdgeInsets.only(top: 8),
-                                                  child: Text(
-                                                    '${order['id'] ?? ''}',
-                                                    style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15),
+                                                Expanded(
+                                                  child: Padding(
+                                                    padding: const EdgeInsets.only(top: 8),
+                                                    child: Text(
+                                                      '${order['id'] ?? ''}',
+                                                      style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15),
+                                                    ),
                                                   ),
                                                 ),
-                                                const SizedBox(width: 8),
-                                                if (order['status'] != null && order['status'].toString().isNotEmpty) ...[
-                                                  if (order['parent_status'] != null && order['parent_status'].toString().isNotEmpty)
-                                                    Column(
-                                                      children: [
-                                                        SizedBox(height: 6),
-                                                        Container(
-                                                          constraints: const BoxConstraints(minWidth: 90, maxWidth: 150),
-                                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                                          decoration: BoxDecoration(
-                                                            color: () {
-                                                              final parent_status = order['parent_status']?.toString().toLowerCase().trim();
-                                                              if (parent_status == 'cancelled') return Colors.red.withOpacity(0.1);
-                                                              if (parent_status == 'deleted') return Colors.red.withOpacity(0.1);
-                                                              if (parent_status == 'new') return const Color(0xFF1DA1F2).withOpacity(0.1);
-                                                              if (parent_status == 'confirmed') return const Color.fromARGB(255, 36, 101, 170).withOpacity(0.1);
-                                                              if (parent_status == 'booked') return const Color(0xFF8e24aa).withOpacity(0.1);
-                                                              if (parent_status == 'pickup ready') return const Color(0xFF43A047).withOpacity(0.1);
-                                                              if (parent_status == 'in transit') return const Color(0xFFea7317).withOpacity(0.1);
-                                                              if (parent_status == 'delivered') return const Color(0xFF43A047).withOpacity(0.1);
-                                                              if (parent_status == 'return to shipper') return const Color(0xFFf83245).withOpacity(0.1);
-                                                              if (parent_status == 'failed attempt') return const Color(0xFFff7400).withOpacity(0.1);
-                                                              if (parent_status == 'replacement') return const Color(0xFF66cccc).withOpacity(0.1);
-                                                              return const Color(0xFF1DA1F2).withOpacity(0.1);
-                                                            }(),
-                                                            borderRadius: BorderRadius.circular(16),
-                                                          ),
-                                                          alignment: Alignment.center,
-                                                          child: Text(
-                                                            order['parent_status']?.toString().capitalize ?? '',
-                                                            style: GoogleFonts.inter(
-                                                            color: () {
-                                                              final parent_status = order['parent_status']?.toString().toLowerCase().trim();
-                                                              if (parent_status == 'cancelled') return Colors.red;
-                                                              if (parent_status == 'deleted') return Colors.red;
-                                                              if (parent_status == 'new') return const Color(0xFF1DA1F2);
-                                                              if (parent_status == 'confirmed') return const Color(0xFF1DA1F2);
-                                                              if (parent_status == 'booked') return const Color(0xFF8e24aa);
-                                                              if (parent_status == 'pickup ready') return const Color(0xFF43A047);
-                                                              if (parent_status == 'in transit') return const Color(0xFFea7317);
-                                                              if (parent_status == 'delivered') return const Color(0xFF43A047);
-                                                              if (parent_status == 'return to shipper') return const Color(0xFFf83245);
-                                                              if (parent_status == 'failed attempt') return const Color(0xFFff7400);
-                                                              if (parent_status == 'replacement') return const Color(0xFF66cccc);
-                                                              return const Color(0xFF1DA1F2);
-                                                            }(),
-                                                              fontWeight: FontWeight.w500, 
-                                                              fontSize: 15
-                                                          ),
-                                                            
-                                                          ),
-                                                        ),
-                                                      ],
-                                                    )
-                                                  else
-                                                    Padding(
-                                                      padding: const EdgeInsets.only(top: 8),
-                                                      child: Text('-', style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15)),
-                                                    ),
-                                                  const SizedBox(width: 8),
-                                                  Column(
-                                                    children: [
-                                                      SizedBox(height: 6),
-                                                      Container(
-                                                        constraints: const BoxConstraints(minWidth: 90, maxWidth: 150),
-                                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                                        decoration: BoxDecoration(
+                                                // Parent status right aligned in row with order id
+                                                if (order['parent_status'] != null && order['parent_status'].toString().isNotEmpty)
+                                                  Align(
+                                                    alignment: Alignment.centerRight,
+                                                    child: Container(
+                                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                                      decoration: BoxDecoration(
+                                                        color: () {
+                                                          final parent_status = order['parent_status']?.toString().toLowerCase().trim();
+                                                          if (parent_status == 'cancelled') return Colors.red.withOpacity(0.1);
+                                                          if (parent_status == 'deleted') return Colors.red.withOpacity(0.1);
+                                                          if (parent_status == 'new') return const Color(0xFF1DA1F2).withOpacity(0.1);
+                                                          if (parent_status == 'confirmed') return const Color.fromARGB(255, 36, 101, 170).withOpacity(0.1);
+                                                          if (parent_status == 'booked') return const Color(0xFF8e24aa).withOpacity(0.1);
+                                                          if (parent_status == 'pickup ready') return const Color(0xFF43A047).withOpacity(0.1);
+                                                          if (parent_status == 'in transit') return const Color(0xFFea7317).withOpacity(0.1);
+                                                          if (parent_status == 'delivered') return const Color(0xFF43A047).withOpacity(0.1);
+                                                          if (parent_status == 'return to shipper') return const Color(0xFFf83245).withOpacity(0.1);
+                                                          if (parent_status == 'failed attempt') return const Color(0xFFff7400).withOpacity(0.1);
+                                                          if (parent_status == 'replacement') return const Color(0xFF66cccc).withOpacity(0.1);
+                                                          return const Color(0xFF1DA1F2).withOpacity(0.1);
+                                                        }(),
+                                                        borderRadius: BorderRadius.circular(16),
+                                                      ),
+                                                      alignment: Alignment.center,
+                                                      child: Text(
+                                                        order['parent_status']?.toString().capitalize ?? '',
+                                                        style: GoogleFonts.inter(
                                                           color: () {
-                                                            final status = order['status']?.toString().toLowerCase().trim();
-                                                            if (status == 'on hold') return const Color(0xFFf2d016).withOpacity(0.1);
-                                                            if (status == 'not answered') return const Color(0xFFff7400).withOpacity(0.1);
-                                                            if (status == 'first call attempt') return const Color(0xFF1DA1F2).withOpacity(0.1);
-                                                            if (status == 'second call attempt') return const Color(0xFF8e24aa).withOpacity(0.1);
-                                                            if (status == 'calling on process') return const Color(0xFF43A047).withOpacity(0.1);
-                                                            if (status == 'third call attempt') return const Color(0xFFea7317).withOpacity(0.1);
-                                                            return const Color(0xFF1DA1F2).withOpacity(0.1);
-                                                          }(),
-                                                          borderRadius: BorderRadius.circular(16),
-                                                        ),
-                                                        alignment: Alignment.center,
-                                                        child: Text(
-                                                          order['status']?.toString().capitalize ?? '',
-                                                          style: GoogleFonts.inter(
-                                                          color: () {
-                                                            final status = order['status']?.toString().toLowerCase().trim();
-                                                            if (status == 'on hold') return Colors.black87;
-                                                            if (status == 'not answered') return const Color(0xFFff7400);
-                                                            if (status == 'first call attempt') return const Color(0xFF1DA1F2);
-                                                            if (status == 'second call attempt') return const Color(0xFF8e24aa);
-                                                            if (status == 'calling on process') return const Color(0xFF43A047);
-                                                            if (status == 'third call attempt') return const Color(0xFFea7317);
+                                                            final parent_status = order['parent_status']?.toString().toLowerCase().trim();
+                                                            if (parent_status == 'cancelled') return Colors.red;
+                                                            if (parent_status == 'deleted') return Colors.red;
+                                                            if (parent_status == 'new') return const Color(0xFF1DA1F2);
+                                                            if (parent_status == 'confirmed') return const Color(0xFF1DA1F2);
+                                                            if (parent_status == 'booked') return const Color(0xFF8e24aa);
+                                                            if (parent_status == 'pickup ready') return const Color(0xFF43A047);
+                                                            if (parent_status == 'in transit') return const Color(0xFFea7317);
+                                                            if (parent_status == 'delivered') return const Color(0xFF43A047);
+                                                            if (parent_status == 'return to shipper') return const Color(0xFFf83245);
+                                                            if (parent_status == 'failed attempt') return const Color(0xFFff7400);
+                                                            if (parent_status == 'replacement') return const Color(0xFF66cccc);
                                                             return const Color(0xFF1DA1F2);
                                                           }(),
-                                                            fontWeight: FontWeight.w500, 
-                                                            fontSize: 15
+                                                          fontWeight: FontWeight.w500, 
+                                                          fontSize: 15
                                                         ),
-                                                      
-                                                        ),
+                                                        maxLines: 1,
+                                                        overflow: TextOverflow.visible,
                                                       ),
-                                                    ],
-                                                  ),
-                                                ] else if (order['parent_status'] != null && order['parent_status'].toString().isNotEmpty)
-                                                  Expanded(
-                                                    child: Column(
-                                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                                      children: [
-                                                        SizedBox(height: 6),
-                                                        Container(
-                                                          constraints: const BoxConstraints(minWidth: 90, maxWidth: 150),
-                                                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                                          decoration: BoxDecoration(
-                                                            color: () {
-                                                              final parent_status = order['parent_status']?.toString().toLowerCase().trim();
-                                                              if (parent_status == 'cancelled') return Colors.red.withOpacity(0.1);
-                                                              if (parent_status == 'deleted') return Colors.red.withOpacity(0.1);
-                                                              if (parent_status == 'new') return const Color(0xFF1DA1F2).withOpacity(0.1);
-                                                              if (parent_status == 'confirmed') return const Color.fromARGB(255, 36, 101, 170).withOpacity(0.1);
-                                                              if (parent_status == 'booked') return const Color(0xFF8e24aa).withOpacity(0.1);
-                                                              if (parent_status == 'pickup ready') return const Color(0xFF43A047).withOpacity(0.1);
-                                                              if (parent_status == 'in transit') return const Color(0xFFea7317).withOpacity(0.1);
-                                                              if (parent_status == 'delivered') return const Color(0xFF43A047).withOpacity(0.1);
-                                                              if (parent_status == 'return to shipper') return const Color(0xFFf83245).withOpacity(0.1);
-                                                              if (parent_status == 'failed attempt') return const Color(0xFFff7400).withOpacity(0.1);
-                                                              if (parent_status == 'replacement') return const Color(0xFF66cccc).withOpacity(0.1);
-                                                              return const Color(0xFF1DA1F2).withOpacity(0.1);
-                                                            }(),
-                                                            borderRadius: BorderRadius.circular(16),
-                                                          ),
-                                                          alignment: Alignment.center,
-                                                          child: Text(
-                                                            order['parent_status']?.toString().capitalize ?? '',
-                                                            style: GoogleFonts.inter(
-                                                            color: () {
-                                                              final parent_status = order['parent_status']?.toString().toLowerCase().trim();
-                                                              if (parent_status == 'cancelled') return Colors.red;
-                                                              if (parent_status == 'deleted') return Colors.red;
-                                                              if (parent_status == 'new') return const Color(0xFF1DA1F2);
-                                                              if (parent_status == 'confirmed') return const Color(0xFF1DA1F2);
-                                                              if (parent_status == 'booked') return const Color(0xFF8e24aa);
-                                                              if (parent_status == 'pickup ready') return const Color(0xFF43A047);
-                                                              if (parent_status == 'in transit') return const Color(0xFFea7317);
-                                                              if (parent_status == 'delivered') return const Color(0xFF43A047);
-                                                              if (parent_status == 'return to shipper') return const Color(0xFFf83245);
-                                                              if (parent_status == 'failed attempt') return const Color(0xFFff7400);
-                                                              if (parent_status == 'replacement') return const Color(0xFF66cccc);
-                                                              return const Color(0xFF1DA1F2);
-                                                            }(),
-                                                              fontWeight: FontWeight.w500, 
-                                                              fontSize: 15
-                                                          ),
-                                                            
-                                                          ),
-                                                        ),
-                                                      ],
                                                     ),
                                                   )
                                                 else
@@ -1505,30 +1403,64 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                     padding: const EdgeInsets.only(top: 8),
                                                     child: Text('-', style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15)),
                                                   ),
-                                                Spacer(),
+                                                // Removed Spacer to left-align parent status badge
                                               ],
                                             ),
                                             const SizedBox(height: 4),
                                             Row(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              crossAxisAlignment: CrossAxisAlignment.center,
                                               children: [
                                                 Expanded(
-                                                  child: Row(
-                                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                                    children: [
-                                                      Expanded(
-                                                        child: Align(
-                                                          alignment: Alignment.centerLeft,
-                                                          child: Text((order['consignee_name'] ?? '').isEmpty ? '-' : (order['consignee_name'] ?? ''), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
-                                                        ),
-                                                      ),
-                                                    ],
+                                                  child: Align(
+                                                    alignment: Alignment.centerLeft,
+                                                    child: Text((order['consignee_name'] ?? '').isEmpty ? '-' : (order['consignee_name'] ?? ''), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
                                                   ),
                                                 ),
+                                                // Status badge right aligned, only if not null
+                                                if (order['status'] != null && order['status'].toString().isNotEmpty)
+                                                  Container(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                                    decoration: BoxDecoration(
+                                                      color: () {
+                                                        final status = order['status']?.toString().toLowerCase().trim();
+                                                        if (status == 'on hold') return const Color(0xFFf2d016).withOpacity(0.1);
+                                                        if (status == 'not answered') return const Color(0xFFff7400).withOpacity(0.1);
+                                                        if (status == 'first call attempt') return const Color(0xFF1DA1F2).withOpacity(0.1);
+                                                        if (status == 'second call attempt') return const Color(0xFF8e24aa).withOpacity(0.1);
+                                                        if (status == 'calling on process') return const Color(0xFF43A047).withOpacity(0.1);
+                                                        if (status == 'third call attempt') return const Color(0xFFea7317).withOpacity(0.1);
+                                                        return const Color(0xFF1DA1F2).withOpacity(0.1);
+                                                      }(),
+                                                      borderRadius: BorderRadius.circular(16),
+                                                    ),
+                                                    alignment: Alignment.center,
+                                                    child: Text(
+                                                      order['status']?.toString().capitalize ?? '',
+                                                      style: GoogleFonts.inter(
+                                                        color: () {
+                                                          final status = order['status']?.toString().toLowerCase().trim();
+                                                          if (status == 'on hold') return Colors.black87;
+                                                          if (status == 'not answered') return const Color(0xFFff7400);
+                                                          if (status == 'first call attempt') return const Color(0xFF1DA1F2);
+                                                          if (status == 'second call attempt') return const Color(0xFF8e24aa);
+                                                          if (status == 'calling on process') return const Color(0xFF43A047);
+                                                          if (status == 'third call attempt') return const Color(0xFFea7317);
+                                                          return const Color(0xFF1DA1F2);
+                                                        }(),
+                                                        fontWeight: FontWeight.w500, 
+                                                        fontSize: 15
+                                                      ),
+                                                      maxLines: 1,
+                                                      overflow: TextOverflow.visible,
+                                                    ),
+                                                  )
+                                                else
+                                                  Padding(
+                                                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                                                    child: Text('-', style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15)),
+                                                  ),
                                               ],
                                             ),
-                                           
-                                            
                                             const SizedBox(height: 4),
                                             Row(
                                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1541,6 +1473,18 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                 ),
                                               ],
                                             ),
+                                            if (order['is_shipment'] == '1' || order['is_shipment'] == 1)
+                                              Row(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(
+                                                    (order['consigment_no'] ?? '').toString().isEmpty
+                                                      ? '-'
+                                                      : 'CN: ' + order['consigment_no'].toString(),
+                                                    style: GoogleFonts.inter(fontWeight: FontWeight.w300, color: Colors.black87),
+                                                  ),
+                                                ],
+                                              ),
                                             Row(
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
@@ -1552,44 +1496,60 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                 ),
                                               ],
                                             ),
-                                           
-                                            if (order['is_shipment'] != '0') ...[
-                                              const SizedBox(height: 4),
-                                              // ...existing code...
+
+                                            // Show account_title after address if is_shipment == '1'
+                                            if (order['is_shipment'] == '1' && (order['account_title']?.toString().isNotEmpty ?? false)) ...[
                                               const SizedBox(height: 4),
                                               Row(
                                                 crossAxisAlignment: CrossAxisAlignment.start,
                                                 children: [
                                                   Expanded(
-                                                    child: Row(
-                                                      crossAxisAlignment: CrossAxisAlignment.center,
-                                                      children: [
-                                                        // Remove label and left align logo
-                                                        order['courier_name'] != null && order['courier_name'].toString().isNotEmpty
-                                                        ? (() {
-                                                            final courierName = order['courier_name'].toString();
-                                                            if (courierName.toLowerCase() == 'bluex') {
-                                                              return const SizedBox(height: 24); 
-                                                            }
-                                                            return CroppedCourierLogoWidget(
-                                                              pngUrl: courierName,
-                                                              courierId: order['courier_id']?.toString(),
-                                                              accountTitle: order['account_title']?.toString(),
-                                                              width: 78,
-                                                              height: 36,
-                                                              fit: BoxFit.contain,
-                                                              leftCrop: 2,
-                                                            );
-                                                        })()
-                                                        : const SizedBox(height: 24),
-                                                    ],
+                                                    child: Align(
+                                                      alignment: Alignment.centerLeft,
+                                                      child: Text(
+                                                        order['account_title']?.toString() ?? '',
+                                                        style: GoogleFonts.inter(
+                                                          fontWeight: FontWeight.w500,
+                                                          fontSize: 14,
+                                                          color: Colors.black87,
+                                                        ),
+                                                      ),
+                                                    ),
                                                   ),
-                                                ),
-                                              ],
-                                            ),
+                                                ],
+                                              ),
+                                            ],
+
+                                            // Show courier logo after account_title (or after address if no account_title)
+                                            if (order['courier_name'] != null && order['courier_name'].toString().isNotEmpty) ...[
+                                              const SizedBox(height: 4),
+                                              Row(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Expanded(
+                                                    child: Align(
+                                                      alignment: Alignment.centerLeft,
+                                                      child: (() {
+                                                        final courierName = order['courier_name'].toString();
+                                                        if (courierName.toLowerCase() == 'bluex') {
+                                                          return const SizedBox(height: 24);
+                                                        }
+                                                        return CroppedCourierLogoWidget(
+                                                          pngUrl: courierName,
+                                                          courierId: order['courier_id']?.toString(),
+                                                          accountTitle: order['account_title']?.toString(),
+                                                          width: 78,
+                                                          height: 36,
+                                                          fit: BoxFit.contain,
+                                                          leftCrop: 2,
+                                                        );
+                                                      })(),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
                                             ],
                                             
-
                                             const SizedBox(height: 12), 
                                             GestureDetector(
                                               onTap: () {
@@ -1702,14 +1662,32 @@ class _OrderListScreenState extends State<OrderListScreen> {
                     const SizedBox(height: 6),
                     _orderDetailRow('Address', order['consignee_address'] ?? ''),
                     const SizedBox(height: 6),
-                    _orderDetailRow('CN', order['consigment_no'] ?? ''),
-                    const SizedBox(height: 6),
+                    if (order['is_shipment'] != '0') ...[
+                      _orderDetailRow('CN', order['consigment_no'] ?? ''),
+                      const SizedBox(height: 6),
+                    ],
                     _orderDetailRow('Order Amount', order['order_amount'] ?? ''),
                     const SizedBox(height: 6),
-                    _orderDetailRow('Line Items', (order['line_items'] != null && order['line_items'].toString().trim().isNotEmpty) ? order['line_items'].toString() : '-'),
+                    _orderDetailRow(
+                      'Line Items',
+                      (() {
+                        final raw = order['single_line_items']?.toString() ?? '';
+                        if (raw.trim().isEmpty) return '-';
+                        if (raw.contains('~')) {
+                          // Split by ~, trim, and join with newlines, skip empty
+                          return raw.split('~')
+                            .map((e) => e.trim())
+                            .where((e) => e.isNotEmpty)
+                            .join('\n');
+                        }
+                        return raw;
+                      })(),
+                    ),
                     const SizedBox(height: 6),
-                    _orderDetailRow('Booking Date', order['booking_date'] ?? ''),
-                    const SizedBox(height: 6),
+                    if (order['is_shipment'] != '0') ...[
+                      _orderDetailRow('Booking Date', order['booking_date'] ?? ''),
+                      const SizedBox(height: 6),
+                    ],
                     _orderDetailRow('Create Date', order['created_at'] ?? ''),
                     const SizedBox(height: 6),
                     _orderDetailRow('Store Name', order['store_name'] ?? ''),
@@ -1908,6 +1886,10 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                   order['id'].toString(),
                                   order: order,
                                 );
+                                // Close the detail dialog after delete
+                                Navigator.pop(context);
+                                // Reload the OrderListScreen to ensure full refresh
+                                Get.offAll(() => OrderListScreen());
                               }
                             },
                             child: Row(
@@ -2014,15 +1996,16 @@ class _OrderListScreenState extends State<OrderListScreen> {
       for (final order in orders) {
         final orderId = int.tryParse(order['id']?.toString() ?? '');
         final statusId = selectedStatus!['id'] as int?;
-        if (orderId == null || statusId == null) {
-          customSnackBar('Error', 'Invalid order ID or parent_status ID.');
+        final parentStatusId = int.tryParse(order['order_parent_status_id']?.toString() ?? '');
+        if (orderId == null || statusId == null || parentStatusId == null) {
+          customSnackBar('Error', 'Invalid order ID, status ID, or parent status ID.');
           return;
         }
         final requestBody = {
           "acno": acno.toString(),
           "order_id": orderId,
-          // Pass status_id as int from order['order_last_status_id']
-          "status_id": int.tryParse(order['order_last_status_id']?.toString() ?? ''),
+          "status_id": statusId,
+          "order_parent_status_id": parentStatusId,
         };
         print('UpdateStatus API body: ' + requestBody.toString());
         final response = await dio.post(

@@ -308,6 +308,10 @@ class _CourierInsightsFilterScreenState extends State<CourierInsightsFilterScree
   Widget build(BuildContext context) {
     final String? selectedCourierLabel = selectedCouriers.isEmpty ? null : selectedCouriers.first;
     final List<String> courierLabels = courierOptions;
+    OutlineInputBorder _borderStyle(Color color) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(8),
+      borderSide: BorderSide(color: color, width: 1),
+    );
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -342,240 +346,158 @@ class _CourierInsightsFilterScreenState extends State<CourierInsightsFilterScree
         ),
       ),
       body: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-              child: AnimationLimiter(
-                child: Column(
-                  children: AnimationConfiguration.toStaggeredList(
-                    duration: const Duration(milliseconds: 500),
-                    childAnimationBuilder: (widget) => SlideAnimation(
-                      verticalOffset: 50.0,
-                      child: FadeInAnimation(
-                        child: widget,
-                      ),
+        padding: const EdgeInsets.all(20),
+        child: AnimationLimiter(
+          child: Column(
+            children: AnimationConfiguration.toStaggeredList(
+              duration: const Duration(milliseconds: 500),
+              childAnimationBuilder: (widget) => SlideAnimation(
+                verticalOffset: 50.0,
+                child: FadeInAnimation(
+                  child: widget,
+                ),
+              ),
+              children: [
+                AbsorbPointer(
+                  absorbing: false,
+                  child: TextFormField(
+                    readOnly: true,
+                    onTap: () => _showMultiSelectDialog(
+                      title: 'Select Status',
+                      options: statusApiOptions,
+                      selectedValues: selectedStatuses,
+                      onConfirm: (values) => setState(() => selectedStatuses = values),
                     ),
-                    children: [
-                      const SizedBox(height: 2),
-                      
-                      GestureDetector(
-                        onTap: () => _showMultiSelectDialog(
-                          title: 'Select Status',
-                          options: statusApiOptions,
-                          selectedValues: selectedStatuses,
-                          onConfirm: (values) => setState(() => selectedStatuses = values),
+                    controller: TextEditingController(text: selectedStatuses.isEmpty ? '' : selectedStatuses.join(', ')),
+                    style: GoogleFonts.poppins(fontSize: 15, color: Colors.black),
+                    decoration: InputDecoration(
+                      labelText: 'Status',
+                      border: _borderStyle(const Color(0xFFE5E5EA)),
+                      enabledBorder: _borderStyle(const Color(0xFFE5E5EA)),
+                      focusedBorder: _borderStyle(const Color(0xFFE5E5EA)),
+                      suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
+                      floatingLabelBehavior: FloatingLabelBehavior.auto,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                AbsorbPointer(
+                  absorbing: false,
+                  child: TextFormField(
+                    readOnly: true,
+                    onTap: () => _showMultiSelectDialog(
+                      title: 'Select Courier',
+                      options: courierLabels,
+                      selectedValues: selectedCouriers,
+                      onConfirm: (values) => setState(() => selectedCouriers = values),
+                    ),
+                    controller: TextEditingController(text: selectedCouriers.isEmpty ? '' : selectedCouriers.join(', ')),
+                    style: GoogleFonts.poppins(fontSize: 15, color: Colors.black),
+                    decoration: InputDecoration(
+                      labelText: 'Courier',
+                      border: _borderStyle(const Color(0xFFE5E5EA)),
+                      enabledBorder: _borderStyle(const Color(0xFFE5E5EA)),
+                      focusedBorder: _borderStyle(const Color(0xFFE5E5EA)),
+                      suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
+                      floatingLabelBehavior: FloatingLabelBehavior.auto,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                AbsorbPointer(
+                  absorbing: false,
+                  child: TextFormField(
+                    readOnly: true,
+                    onTap: () => _showMultiSelectDialog(
+                      title: 'Select City',
+                      options: cityOptions,
+                      selectedValues: selectedCities,
+                      onConfirm: (values) => setState(() => selectedCities = values),
+                    ),
+                    controller: TextEditingController(text: selectedCities.isEmpty ? '' : selectedCities.join(', ')),
+                    style: GoogleFonts.poppins(fontSize: 15, color: Colors.black),
+                    decoration: InputDecoration(
+                      labelText: 'City',
+                      border: _borderStyle(const Color(0xFFE5E5EA)),
+                      enabledBorder: _borderStyle(const Color(0xFFE5E5EA)),
+                      focusedBorder: _borderStyle(const Color(0xFFE5E5EA)),
+                      suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
+                      floatingLabelBehavior: FloatingLabelBehavior.auto,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                AbsorbPointer(
+                  absorbing: false,
+                  child: TextFormField(
+                    readOnly: true,
+                    onTap: () async {
+                      final selected = await showModalBottomSheet<String>(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (context) => _PaymentMethodDialog(
+                          paymentMethods: paymentMethodOptions,
+                          selectedPaymentMethod: selectedPaymentMethod,
                         ),
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.08),
-                                blurRadius: 8,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  selectedStatuses.isEmpty ? 'Select Status' : selectedStatuses.join(', '),
-                                  style: GoogleFonts.poppins(fontSize: 15, color: selectedStatuses.isEmpty ? Colors.black : Colors.black),
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 1,
-                                ),
-                              ),
-                              const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
-                            ],
-                          ),
+                      );
+                      if (selected != null) {
+                        setState(() {
+                          selectedPaymentMethod = selected;
+                        });
+                      }
+                    },
+                    controller: TextEditingController(text: selectedPaymentMethod ?? ''),
+                    style: GoogleFonts.poppins(fontSize: 15, color: Colors.black),
+                    decoration: InputDecoration(
+                      labelText: 'Payment Method',
+                      border: _borderStyle(const Color(0xFFE5E5EA)),
+                      enabledBorder: _borderStyle(const Color(0xFFE5E5EA)),
+                      focusedBorder: _borderStyle(const Color(0xFFE5E5EA)),
+                      suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
+                      floatingLabelBehavior: FloatingLabelBehavior.auto,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                AbsorbPointer(
+                  absorbing: false,
+                  child: TextFormField(
+                    readOnly: true,
+                    onTap: () async {
+                      final selected = await showModalBottomSheet<String>(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (context) => _PaymentStatusDialog(
+                          paymentStatuses: paymentStatusOptions,
+                          selectedPaymentStatus: selectedPaymentStatus,
                         ),
-                      ),
-                      const SizedBox(height: 2),
-                      
-                      GestureDetector(
-                        onTap: () => _showMultiSelectDialog(
-                              title: 'Select Courier',
-                          options: courierLabels,
-                          selectedValues: selectedCouriers,
-                          onConfirm: (values) => setState(() => selectedCouriers = values),
-                        ),
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.08),
-                                blurRadius: 8,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  selectedCouriers.isEmpty ? 'Select Courier' : selectedCouriers.join(', '),
-                                  style: GoogleFonts.poppins(fontSize: 15, color: selectedCouriers.isEmpty ? Colors.black : Colors.black),
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 1,
-                                ),
-                              ),
-                              const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      
-                      GestureDetector(
-                        onTap: () => _showMultiSelectDialog(
-                          title: 'Select City',
-                          options: cityOptions,
-                          selectedValues: selectedCities,
-                          onConfirm: (values) => setState(() => selectedCities = values),
-                        ),
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.08),
-                                blurRadius: 8,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  selectedCities.isEmpty ? 'Select City' : selectedCities.join(', '),
-                                  style: GoogleFonts.poppins(fontSize: 15, color: selectedCities.isEmpty ? Colors.black : Colors.black),
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 1,
-                                ),
-                              ),
-                              const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      
-                      GestureDetector(
-                        onTap: () async {
-                          final selected = await showModalBottomSheet<String>(
-                            context: context,
-                            isScrollControlled: true,
-                            backgroundColor: Colors.transparent,
-                            builder: (context) => _PaymentMethodDialog(
-                              paymentMethods: paymentMethodOptions,
-                              selectedPaymentMethod: selectedPaymentMethod,
-                            ),
-                          );
-                          if (selected != null) {
-                            setState(() {
-                              selectedPaymentMethod = selected;
-                            });
-                          }
-                        },
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.08),
-                                blurRadius: 8,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  selectedPaymentMethod ?? 'Select Payment Method',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 15,
-                                    color: selectedPaymentMethod == null ? Colors.black: Colors.black,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 1,
-                                ),
-                              ),
-                              const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      
-                      GestureDetector(
-                        onTap: () async {
-                          final selected = await showModalBottomSheet<String>(
-                            context: context,
-                            isScrollControlled: true,
-                            backgroundColor: Colors.transparent,
-                            builder: (context) => _PaymentStatusDialog(
-                              paymentStatuses: paymentStatusOptions,
-                              selectedPaymentStatus: selectedPaymentStatus,
-                            ),
-                          );
-                          if (selected != null) {
-                            setState(() {
-                              selectedPaymentStatus = selected;
-                            });
-                          }
-                        },
-                        child: Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.08),
-                                blurRadius: 8,
-                                offset: Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  selectedPaymentStatus ?? 'Select Payment Status',
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 15,
-                                    color: selectedPaymentStatus == null ? Colors.black : Colors.black,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
-                                  maxLines: 1,
-                                ),
-                              ),
-                              const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
-                            ],
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
+                      );
+                      if (selected != null) {
+                        setState(() {
+                          selectedPaymentStatus = selected;
+                        });
+                      }
+                    },
+                    controller: TextEditingController(text: selectedPaymentStatus ?? ''),
+                    style: GoogleFonts.poppins(fontSize: 15, color: Colors.black),
+                    decoration: InputDecoration(
+                      labelText: 'Payment Status',
+                      border: _borderStyle(const Color(0xFFE5E5EA)),
+                      enabledBorder: _borderStyle(const Color(0xFFE5E5EA)),
+                      focusedBorder: _borderStyle(const Color(0xFFE5E5EA)),
+                      suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
+                      floatingLabelBehavior: FloatingLabelBehavior.auto,
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
                       SizedBox(
                         width: double.infinity,
                         height: 48,

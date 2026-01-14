@@ -79,22 +79,7 @@ class _AgeingReportFilterScreenState extends State<AgeingReportFilterScreen> {
   }
 
   Future<void> fetchDropdownData() async {
-    
-    if (_cachedCities != null) {
-      setState(() {
-        cityOptions = List<String>.from(_cachedCities!);
-      });
-      
-      await _fetchCouriersFromCache();
-      return;
-    }
-    
-    final acno = _authService.getCurrentAcno();
-    if (acno == null) {
-      return;
-    }
-    
-    
+    // Always fetch status options first
     try {
       final response = await Dio().post(
         ApiConfig.getEndpointUrl(ApiConfig.commonStatusEndpoint),
@@ -105,55 +90,56 @@ class _AgeingReportFilterScreenState extends State<AgeingReportFilterScreen> {
           ? response.data
           : (response.data['data'] ?? []);
       statusOptions = data.map((s) => (s['name'] ?? s['status_name'] ?? '').toString()).where((s) => s.isNotEmpty).toList();
-      
       _cachedStatuses = List<String>.from(statusOptions);
     } catch (_) {
       statusOptions = [];
     }
-    
-    
+
+    // Fetch couriers
     await _fetchCouriersFromCache();
-    
-    
-    try {
-      
-      final cachedCities = CitiesService.getCachedCities();
-      if (cachedCities != null) {
-        cityOptions = cachedCities.map((c) => c['name'].toString()).where((s) => s.isNotEmpty).toList();
-        
-        _cachedCities = List<String>.from(cityOptions);
-      } else {
-        
-        final response = await Dio().post(
-          ApiConfig.getEndpointUrl(ApiConfig.citiesEndpoint),
-          data: {"country_id": 1},
-          options: Options(headers: {'Content-Type': 'application/json'}),
-        );
-        if (response.statusCode == 200 && response.data != null) {
-          final data = response.data;
-          List<dynamic> cityList;
-          if (data is List) {
-            cityList = data;
-          } else if (data is Map && data['payload'] is List) {
-            cityList = data['payload'];
-          } else {
-            cityList = [];
-          }
-          cityOptions = cityList.map((c) => (c['name'] ?? c['city_name'] ?? '').toString()).where((s) => s.isNotEmpty).toList();
-          
+
+    // Fetch cities (from cache or API)
+    if (_cachedCities != null) {
+      setState(() {
+        cityOptions = List<String>.from(_cachedCities!);
+      });
+    } else {
+      final acno = _authService.getCurrentAcno();
+      if (acno == null) {
+        return;
+      }
+      try {
+        final cachedCities = CitiesService.getCachedCities();
+        if (cachedCities != null) {
+          cityOptions = cachedCities.map((c) => c['name'].toString()).where((s) => s.isNotEmpty).toList();
           _cachedCities = List<String>.from(cityOptions);
         } else {
-          cityOptions = [];
+          final response = await Dio().post(
+            ApiConfig.getEndpointUrl(ApiConfig.citiesEndpoint),
+            data: {"country_id": 1},
+            options: Options(headers: {'Content-Type': 'application/json'}),
+          );
+          if (response.statusCode == 200 && response.data != null) {
+            final data = response.data;
+            List<dynamic> cityList;
+            if (data is List) {
+              cityList = data;
+            } else if (data is Map && data['payload'] is List) {
+              cityList = data['payload'];
+            } else {
+              cityList = [];
+            }
+            cityOptions = cityList.map((c) => (c['name'] ?? c['city_name'] ?? '').toString()).where((s) => s.isNotEmpty).toList();
+            _cachedCities = List<String>.from(cityOptions);
+          } else {
+            cityOptions = [];
+          }
         }
+      } catch (_) {
+        cityOptions = [];
       }
-    } catch (_) {
-      cityOptions = [];
+      setState(() {});
     }
-    
-    
-    setState(() {
-      
-    });
   }
 
   Future<void> _fetchCouriersFromCache() async {
@@ -289,88 +275,152 @@ class _AgeingReportFilterScreenState extends State<AgeingReportFilterScreen> {
                   children: [
                      const SizedBox(height: 16),
                     
-                    GestureDetector(
-                      onTap: () async {
-                        final selected = await showModalBottomSheet<String>(
-                          context: context,
-                          isScrollControlled: true,
-                          backgroundColor: Colors.transparent,
-                          builder: (context) => _AgeingTypeDialog(
-                            ageingTypes: ageingTypeOptions,
-                            selectedAgeingType: selectedAgeingType,
-                          ),
-                        );
-                        if (selected != null) {
-                          setState(() {
-                            selectedAgeingType = selected;
-                          });
-                        }
-                      },
-                      child: Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFFE5E5EA), width: 1),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withOpacity(0.08),
-                              blurRadius: 8,
-                              offset: Offset(0, 2),
+                    AbsorbPointer(
+                      absorbing: false,
+                      child: TextFormField(
+                        readOnly: true,
+                        onTap: () async {
+                          final selected = await showModalBottomSheet<String>(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (context) => _AgeingTypeDialog(
+                              ageingTypes: ageingTypeOptions,
+                              selectedAgeingType: selectedAgeingType,
                             ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                selectedAgeingType,
-                                style: GoogleFonts.poppins(fontSize: 15, color: Colors.black),
-                                overflow: TextOverflow.ellipsis,
-                                maxLines: 1,
-                              ),
-                            ),
-                            const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
-                          ],
+                          );
+                          if (selected != null) {
+                            setState(() {
+                              selectedAgeingType = selected;
+                            });
+                          }
+                        },
+                        controller: TextEditingController(text: selectedAgeingType),
+                        style: GoogleFonts.poppins(fontSize: 15, color: Colors.black),
+                        decoration: InputDecoration(
+                          labelText: 'Ageing Type',
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Color(0xFFE5E5EA))),
+                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Color(0xFFE5E5EA))),
+                          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Color(0xFFE5E5EA))),
+                          suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
+                          floatingLabelBehavior: FloatingLabelBehavior.auto,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    _customMultiSelectField(
-                      context: context,
-                      title: 'Select Status',
-                      items: statusOptions,
-                      selectedItems: selectedStatuses,
-                      onConfirm: (values) {
-                        setState(() {
-                          selectedStatuses = values;
-                        });
-                      },
+                    const SizedBox(height: 12),
+                    AbsorbPointer(
+                      absorbing: false,
+                      child: TextFormField(
+                        readOnly: true,
+                        onTap: () async {
+                          final result = await showModalBottomSheet<List<String>>(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (ctx) => _CustomMultiSelectDialog(
+                              items: statusOptions,
+                              initialValue: selectedStatuses,
+                              onConfirm: (values) {
+                                Navigator.of(ctx).pop(values);
+                              },
+                              title: 'Select Status',
+                            ),
+                          );
+                          if (result != null) {
+                            setState(() {
+                              selectedStatuses = result;
+                            });
+                          }
+                        },
+                        controller: TextEditingController(text: selectedStatuses.isEmpty ? '' : selectedStatuses.join(', ')),
+                        style: GoogleFonts.poppins(fontSize: 15, color: Colors.black),
+                        decoration: InputDecoration(
+                          labelText: 'Status',
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Color(0xFFE5E5EA))),
+                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Color(0xFFE5E5EA))),
+                          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Color(0xFFE5E5EA))),
+                          suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
+                          floatingLabelBehavior: FloatingLabelBehavior.auto,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 2),
-                    _customMultiSelectField(
-                      context: context,
-                      title: 'Select Courier',
-                      items: courierOptions,
-                      selectedItems: selectedCouriers,
-                      onConfirm: (values) {
-                        setState(() {
-                          selectedCouriers = values;
-                        });
-                      },
+                    const SizedBox(height: 12),
+                    AbsorbPointer(
+                      absorbing: false,
+                      child: TextFormField(
+                        readOnly: true,
+                        onTap: () async {
+                          final result = await showModalBottomSheet<List<String>>(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (ctx) => _CustomMultiSelectDialog(
+                              items: courierOptions,
+                              initialValue: selectedCouriers,
+                              onConfirm: (values) {
+                                Navigator.of(ctx).pop(values);
+                              },
+                              title: 'Select Courier',
+                            ),
+                          );
+                          if (result != null) {
+                            setState(() {
+                              selectedCouriers = result;
+                            });
+                          }
+                        },
+                        controller: TextEditingController(text: selectedCouriers.isEmpty ? '' : selectedCouriers.join(', ')),
+                        style: GoogleFonts.poppins(fontSize: 15, color: Colors.black),
+                        decoration: InputDecoration(
+                          labelText: 'Courier',
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Color(0xFFE5E5EA))),
+                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Color(0xFFE5E5EA))),
+                          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Color(0xFFE5E5EA))),
+                          suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
+                          floatingLabelBehavior: FloatingLabelBehavior.auto,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 2),
-                    _customMultiSelectField(
-                      context: context,
-                      title: 'Select Cities',
-                      items: cityOptions,
-                      selectedItems: selectedCities,
-                      onConfirm: (values) {
-                        setState(() {
-                          selectedCities = values;
-                        });
-                      },
+                    const SizedBox(height: 12),
+                    AbsorbPointer(
+                      absorbing: false,
+                      child: TextFormField(
+                        readOnly: true,
+                        onTap: () async {
+                          final result = await showModalBottomSheet<List<String>>(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (ctx) => _CustomMultiSelectDialog(
+                              items: cityOptions,
+                              initialValue: selectedCities,
+                              onConfirm: (values) {
+                                Navigator.of(ctx).pop(values);
+                              },
+                              title: 'Select Cities',
+                            ),
+                          );
+                          if (result != null) {
+                            setState(() {
+                              selectedCities = result;
+                            });
+                          }
+                        },
+                        controller: TextEditingController(text: selectedCities.isEmpty ? '' : selectedCities.join(', ')),
+                        style: GoogleFonts.poppins(fontSize: 15, color: Colors.black),
+                        decoration: InputDecoration(
+                          labelText: 'Cities',
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Color(0xFFE5E5EA))),
+                          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Color(0xFFE5E5EA))),
+                          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Color(0xFFE5E5EA))),
+                          suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
+                          floatingLabelBehavior: FloatingLabelBehavior.auto,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 20),
                     SizedBox(

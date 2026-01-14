@@ -203,7 +203,7 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                             _activeFilters = null;
                           });
                           _fetchPerformance();
-                          customSnackBar('Success', 'Filters cleared');
+                          // Removed 'Filters cleared' snackbar
                         },
                       ),
                     ),
@@ -343,10 +343,7 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                                       _activeFilters = null;
                                     });
                                     _fetchPerformance();
-                                    customSnackBar(
-                                      'Success',
-                                      'Filters cleared',
-                                    );
+                                    // Removed 'Filters cleared' snackbar
                                   },
                                   child: Icon(
                                     Icons.clear_rounded,

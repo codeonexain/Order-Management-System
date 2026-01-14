@@ -517,10 +517,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: const Color(0xFFE5E5EA),
-                            width: 1,
-                          ),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.grey.withOpacity(0.08),
@@ -529,12 +525,23 @@ class _AddProductScreenState extends State<AddProductScreen> {
                             ),
                           ],
                         ),
-                        child: TextField(
+                        child: TextFormField(
                           controller: customProductController,
                           decoration: InputDecoration(
-                            hintText: 'Enter Product',
-                            hintStyle: GoogleFonts.poppins(color: Colors.black, fontSize: 13),
-                            border: InputBorder.none,
+                            labelText: 'Product Name',
+                            floatingLabelBehavior: FloatingLabelBehavior.auto,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                            ),
                             contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                           ),
                           style: const TextStyle(
@@ -657,72 +664,134 @@ class _AddProductScreenState extends State<AddProductScreen> {
                             }
                           });
                         },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: const Color(0xFFE5E5EA),
-                              width: 1,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.grey.withOpacity(0.08),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                          margin: const EdgeInsets.only(bottom: 8),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: _isLoadingProducts
-                                    ? const Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          SizedBox(
-                                            width: 16,
-                                            height: 16,
-                                            child: CircularProgressIndicator(
-                                              strokeWidth: 2,
-                                              color: Color(0xFF007AFF),
-                                            ),
-                                          ),
-                                          SizedBox(width: 8),
-                                          Text(
-                                            'Loading products...',
-                                            style: TextStyle(
-                                              fontFamily: 'SF Pro Display',
-                                              fontWeight: FontWeight.w400,
-                                              fontSize: 15,
-                                              color: Color(0xFF222222),
-                                            ),
-                                          ),
-                                        ],
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            TextFormField(
+                              readOnly: true,
+                              controller: TextEditingController(text: selectedProduct.isEmpty ? '' : selectedProduct),
+                              decoration: InputDecoration(
+                                labelText: 'Product',
+                                floatingLabelBehavior: FloatingLabelBehavior.auto,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                                ),
+                                focusedBorder: selectedProduct.isNotEmpty
+                                    ? OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
                                       )
-                                    : Text(
-                                        selectedProduct.isEmpty ? 'Select Product' : selectedProduct,
-                                        style: const TextStyle(
-                                          fontFamily: 'SF Pro Display',
-                                          fontWeight: FontWeight.w400,
-                                          fontSize: 15,
-                                          color: Color(0xFF222222),
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
+                                    : OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                        borderSide: const BorderSide(color: Color(0xFF007AFF), width: 1.5),
                                       ),
+                                suffixIcon: _isLoadingProducts
+                                    ? const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: Padding(
+                                          padding: EdgeInsets.all(10),
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                            color: Color(0xFF007AFF),
+                                          ),
+                                        ),
+                                      )
+                                    : const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
                               ),
-                              Icon(
-                                _isLoadingProducts 
-                                    ? Icons.hourglass_empty_rounded 
-                                    : Icons.keyboard_arrow_down_rounded, 
-                                color: _isLoadingProducts 
-                                    ? const Color(0xFF007AFF) 
-                                    : const Color(0xFF222222)
+                              style: const TextStyle(
+                                fontFamily: 'SF Pro Display',
+                                fontWeight: FontWeight.w400,
+                                fontSize: 15,
+                                color: Color(0xFF222222),
                               ),
-                            ],
-                          ),
+                              cursorColor: Color(0xFF007AFF),
+                              onTap: _isLoadingProducts
+                                  ? null
+                                  : () async {
+                                      final picked = await showModalBottomSheet<String>(
+                                        context: context,
+                                        isScrollControlled: true,
+                                        backgroundColor: Colors.white,
+                                        shape: const RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                                        ),
+                                        builder: (context) {
+                                          return Padding(
+                                            padding: EdgeInsets.only(
+                                              left: 16,
+                                              right: 16,
+                                              bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+                                              top: 16,
+                                            ),
+                                            child: Column(
+                                              mainAxisSize: MainAxisSize.min,
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                const Text('Select Product', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.black)),
+                                                const SizedBox(height: 12),
+                                                TextField(
+                                                  controller: TextEditingController(text: _searchQuery),
+                                                  decoration: InputDecoration(
+                                                    hintText: 'Search',
+                                                    prefixIcon: const Icon(Icons.search_rounded, color: Colors.black),
+                                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                                                  ),
+                                                  onChanged: (val) {
+                                                    _filterProducts(val);
+                                                  },
+                                                ),
+                                                const SizedBox(height: 12),
+                                                SizedBox(
+                                                  height: 300,
+                                                  child: _filteredProducts.isEmpty
+                                                      ? const Center(child: Text('No products found.', style: TextStyle(color: Colors.grey)))
+                                                      : ListView.separated(
+                                                          itemCount: _filteredProducts.length,
+                                                          separatorBuilder: (_, __) => Container(
+                                                            height: 1,
+                                                            color: Colors.black.withOpacity(0.08),
+                                                            margin: const EdgeInsets.symmetric(horizontal: 8),
+                                                          ),
+                                                          itemBuilder: (context, i) {
+                                                            final product = _filteredProducts[i];
+                                                            final isSelected = product == selectedProduct;
+                                                            return ListTile(
+                                                              title: Text(
+                                                                product,
+                                                                style: TextStyle(
+                                                                  color: isSelected ? Colors.black : Colors.black,
+                                                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                                                ),
+                                                              ),
+                                                              selected: isSelected,
+                                                              selectedTileColor: const Color(0xFFE6F0FF),
+                                                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                                              onTap: () {
+                                                                Navigator.of(context).pop(product);
+                                                              },
+                                                              trailing: isSelected ? const Icon(Icons.arrow_forward_ios_rounded, color: Color(0xFF007AFF), size: 18) : null,
+                                                            );
+                                                          },
+                                                        ),
+                                                ),
+                                              ],
+                                            ),
+                                          );
+                                        },
+                                      );
+                                      if (picked != null) {
+                                        _onProductSelected(picked);
+                                      }
+                                    },
+                            ),
+                            const SizedBox(height: 8), // Reduced spacing between product and location field
+                          ],
                         ),
                       ),
                 
@@ -730,28 +799,24 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   // SKU Code
                   Container(
                     margin: const EdgeInsets.only(bottom: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: const Color(0xFFE5E5EA),
-                        width: 1,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.08),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: TextField(
+                    child: TextFormField(
                       controller: skuController,
                       enabled: true,
                       decoration: InputDecoration(
-                        hintText: 'SKU Code',
-                        hintStyle: GoogleFonts.poppins(color: Colors.black, fontSize: 13),
-                        border: InputBorder.none,
+                        labelText: 'SKU Code',
+                        floatingLabelBehavior: FloatingLabelBehavior.auto,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                        ),
                         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       ),
                       style: const TextStyle(
@@ -764,29 +829,25 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   // Price
                   Container(
                     margin: const EdgeInsets.only(bottom: 8),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: const Color(0xFFE5E5EA),
-                        width: 1,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.08),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: TextField(
+                    child: TextFormField(
                       controller: priceController,
                       enabled: true,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       decoration: InputDecoration(
-                        hintText: 'Price',
-                        hintStyle: GoogleFonts.poppins(color: Colors.black, fontSize: 13),
-                        border: InputBorder.none,
+                        labelText: 'Price',
+                        floatingLabelBehavior: FloatingLabelBehavior.auto,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                        ),
                         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                       ),
                       style: const TextStyle(

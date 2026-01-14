@@ -48,6 +48,7 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
   String? filterAgeing;
   List<String> filterStatuses = []; 
   List<String> filterCouriers = []; 
+  List<String> filterCourierIds = []; // For customer_courier_id filtering
   List<String> filterCities = []; 
   String? filterAgeingType = 'courier';
 
@@ -71,6 +72,7 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
       'filterAgeing': filterAgeing,
       'filterStatuses': filterStatuses,
       'filterCouriers': filterCouriers,
+      'filterCourierIds': filterCourierIds,
       'filterCity': filterCities,
       'ageingType': filterAgeingType,
     };
@@ -131,6 +133,7 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
       'filterAgeing': filterAgeing,
       'filterStatuses': filterStatuses,
       'filterCouriers': filterCouriers,
+      'filterCourierIds': filterCourierIds,
       'filterCity': filterCities,
       'ageingType': filterAgeingType,
     };
@@ -215,8 +218,7 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
       
       
       List<Map<String, dynamic>> filteredData = data;
-      
-      
+
       if (filterAgeing != null) {
         filteredData = filteredData.where((order) {
           final noOfDays = int.tryParse(order['no_of_days']?.toString() ?? '0') ?? 0;
@@ -246,79 +248,30 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
       }
       
       
-      if (filterCouriers.isNotEmpty) {
-        
-
-        
+      if (filterCouriers.isNotEmpty || filterCourierIds.isNotEmpty) {
         filteredData = filteredData.where((order) {
-          final orderCourierName = order['courier_name']?.toString().toLowerCase().trim();
-          final orderAccountTitle = order['account_title']?.toString().toLowerCase().trim();
-          
-          
-          bool matches = false;
-          for (final filterCourier in filterCouriers) {
-            final filterCourierLower = filterCourier.toLowerCase().trim();
-            
-            
-            if (filterCourierLower.contains('managed')) {
-              if (orderAccountTitle != null && orderAccountTitle.contains('managed')) {
-                matches = true;
-              
-                break;
-              }
+          // Always filter by customer_courier_id if courier filter is applied
+          List<String> filterIds = filterCourierIds.isNotEmpty
+              ? filterCourierIds.map((id) => id.toString()).toList()
+              : [];
+          if (filterIds.isNotEmpty) {
+            final orderCustomerCourierId = order['customer_courier_id']?.toString();
+            if (!filterIds.contains(orderCustomerCourierId)) {
+              return false;
             }
-            
-            else {
-              
-              if (orderCourierName == filterCourierLower) {
-                
-                if (orderAccountTitle == null || !orderAccountTitle.contains('managed')) {
-                  matches = true;
-                  
-                  break;
-                }
-              }
-              
-              
-              if (!matches && filterCourierLower.contains('(') && filterCourierLower.contains(')')) {
-                final regex = RegExp(r'\(([^)]+)\)');
-                final match = regex.firstMatch(filterCourierLower);
-                if (match != null) {
-                  final extractedCourier = match.group(1)?.toLowerCase().trim();
-                  if (orderCourierName == extractedCourier) {
-                    
-                    if (orderAccountTitle == null || !orderAccountTitle.contains('managed')) {
-                      matches = true;
-                      
-                      break;
-                    }
-                  }
-                }
-              }
-              
-              
-              if (!matches && orderCourierName != null && orderCourierName.isNotEmpty) {
-                if (orderCourierName.contains(filterCourierLower) || filterCourierLower.contains(orderCourierName)) {
-                  
-                  if (orderAccountTitle == null || !orderAccountTitle.contains('managed')) {
-                    matches = true;
-                    
-                    break;
-                  }
-                }
-              }
+            return true;
+          }
+          // Fallback to courier_name filter if courierIds are not present
+          if (filterCouriers.isNotEmpty) {
+            final courier = (order['courier_name']?.toString() ?? '').toLowerCase().trim();
+            final courierFilters = filterCouriers.map((c) => c.toString().toLowerCase().trim()).toList();
+            if (!courierFilters.any((filter) => courier.contains(filter) || filter.contains(courier))) {
+              return false;
             }
+            return true;
           }
-          
-          
-          if (orderCourierName != null && orderCourierName.isNotEmpty) {
-            
-          }
-          
-          return matches;
+          return true;
         }).toList();
-        
-        
       }
       
       
@@ -414,22 +367,9 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
   }
 
   String _getAgeingReportFilterSummary() {
-    final summary = <String>[];
-    
-    if (filterAgeingType != null && filterAgeingType!.isNotEmpty) {
-      final ageingTypeLabel = filterAgeingType![0].toUpperCase() + filterAgeingType!.substring(1);
-      summary.add('Ageing Type: $ageingTypeLabel');
-    }
-    if (filterAgeing != null) summary.add('Ageing: $filterAgeing');
-    if (filterStatuses.isNotEmpty) summary.add('Statuses: ${filterStatuses.join(", ")}');
-    if (filterCouriers.isNotEmpty) summary.add('Couriers: ${filterCouriers.join(", ")}');
-    if (filterCities.isNotEmpty) summary.add('Cities: ${filterCities.join(", ")}');
-    
-    
     final currentList = (_searchQuery != null && _searchQuery!.isNotEmpty) ? _filteredOrders : orders;
-    final count = currentList.length;
-    final summaryString = summary.where((s) => s.isNotEmpty).join(", ");
-    return summaryString.isNotEmpty ? (summaryString + (count > 0 ? ' ($count)' : '')) : (count > 0 ? '($count)' : '');
+    final orderCount = currentList.length;
+    return orderCount > 0 ? 'Total Orders: $orderCount' : '';
   }
 
   String? _getCourierLogoUrl(String? courierName) {
@@ -515,6 +455,18 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
                              filterCouriers = List<String>.from(courierFilter);
                            } else {
                              filterCouriers = [];
+                           }
+
+                           // Support for courier_ids (customer_courier_id)
+                           final courierIdsFilter = filters['courier_ids'];
+                           if (courierIdsFilter is String && courierIdsFilter.isNotEmpty) {
+                             filterCourierIds = [courierIdsFilter];
+                           } else if (courierIdsFilter is List<String>) {
+                             filterCourierIds = List<String>.from(courierIdsFilter);
+                           } else if (courierIdsFilter is List) {
+                             filterCourierIds = courierIdsFilter.map((e) => e.toString()).toList();
+                           } else {
+                             filterCourierIds = [];
                            }
                            
                            final cityFilter = filters['city'];
@@ -608,14 +560,42 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
                 
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4, top: 8),
-                  child: Text(
-                    _getDateRangeFormatted(),
-                    style: const TextStyle(
-                      fontFamily: 'SF Pro Display',
-                      fontWeight: FontWeight.w400,
-                      fontSize: 14,
-                      color: Colors.black,
-                    ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _getDateRangeFormatted(),
+                          style: const TextStyle(
+                            fontFamily: 'SF Pro Display',
+                            fontWeight: FontWeight.w400,
+                            fontSize: 14,
+                            color: Colors.black,
+                          ),
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          Text(
+                            'Total: ',
+                            style: const TextStyle(
+                              fontFamily: 'SF Pro Display',
+                              fontWeight: FontWeight.w500,
+                              fontSize: 13,
+                              color: Colors.black,
+                            ),
+                          ),
+                          Text(
+                            (_searchQuery != null && _searchQuery!.isNotEmpty ? _filteredOrders.length : orders.length).toString(),
+                            style: const TextStyle(
+                              fontFamily: 'SF Pro Display',
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
                 
@@ -646,47 +626,7 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
                 ),
                 
                                  
-                 if (filterAgeing != null || filterStatuses.isNotEmpty || filterCouriers.isNotEmpty || filterCities.isNotEmpty || filterAgeingType != null) ...[
-            const SizedBox(height: 8),
-            Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.blue.withOpacity(0.3)),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.filter_list_rounded, size: 16, color: Colors.blue[700]),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      _getAgeingReportFilterSummary(),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.blue[700],
-                              fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () async {
-                      setState(() {
-                        filterAgeing = null;
-                        filterStatuses.clear();
-                        filterCouriers.clear();
-                                                   filterCities.clear();
-                        filterAgeingType = 'courier';
-                      });
-                      await fetchAllData();
-                      customSnackBar('Success', 'Filters cleared');
-                    },
-                    child: Icon(Icons.clear_rounded, size: 16, color: Colors.blue[700]),
-                  ),
-                ],
-              ),
-            ),
-                ],
+                // Removed applied filter count box
                 const SizedBox(height: 8),
             
             Container(
@@ -709,187 +649,213 @@ class _AgeingReportScreenState extends State<AgeingReportScreen> {
             const SizedBox(height: 8),
             
             Expanded(
-              child: RefreshIndicator(
-                        onRefresh: _manualRefresh,
-                          child: AnimationLimiter(
-                            child: ListView.builder(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.only(bottom: 80, top: 8),
-                          itemCount: (_searchQuery != null && _searchQuery!.isNotEmpty ? _filteredOrders : orders).length,
-                          itemBuilder: (context, i) {
-                            final order = (_searchQuery != null && _searchQuery!.isNotEmpty ? _filteredOrders : orders)[i];
-                                return AnimationConfiguration.staggeredList(
-                                  position: i,
-                                  duration: const Duration(milliseconds: 450),
-                                  child: SlideAnimation(
-                                    verticalOffset: 50.0,
-                                    child: FadeInAnimation(
-                                      child: Column(
-                                        children: [
-                                          Container(
-                                            width: double.infinity,
-                                            margin: const EdgeInsets.only(top: 4, bottom: 4),
-                                            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFF5F5F7),
-                                              borderRadius: BorderRadius.circular(12),
-                                ),
+              child: Builder(
+                builder: (context) {
+                  final currentList = (_searchQuery != null && _searchQuery!.isNotEmpty ? _filteredOrders : orders);
+                  if (currentList.isEmpty) {
+                    return Center(
+                      child: Text(
+                        'No data found',
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w300,
+                        ),
+                      ),
+                    );
+                  }
+                  return RefreshIndicator(
+                    onRefresh: _manualRefresh,
+                    child: AnimationLimiter(
+                      child: ListView.builder(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.only(bottom: 80, top: 8),
+                        itemCount: currentList.length,
+                        itemBuilder: (context, i) {
+                          final order = currentList[i];
+                          return AnimationConfiguration.staggeredList(
+                            position: i,
+                            duration: const Duration(milliseconds: 450),
+                            child: SlideAnimation(
+                              verticalOffset: 50.0,
+                              child: FadeInAnimation(
                                 child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                    Container(
+                                      width: double.infinity,
+                                      margin: const EdgeInsets.only(top: 4, bottom: 4),
+                                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFF5F5F7),
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                                    Expanded(
-                                                      child: Padding(
-                                                        padding: const EdgeInsets.only(top: 8),
+                                          // ...existing code...
+                                          Row(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Expanded(
+                                                child: Padding(
+                                                  padding: const EdgeInsets.only(top: 8),
+                                                  child: Text(
+                                                    (order['id'] ?? '').toString(),
+                                                    style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15),
+                                                  ),
+                                                ),
+                                              ),
+                                              Column(
+                                                children: [
+                                                  const SizedBox(height: 6),
+                                                  Builder(
+                                                    builder: (context) {
+                                                      final status = (order['status_name']?.toString() ?? order['status']?.toString() ?? '').trim();
+                                                      final bgColor = _statusColor(status).withOpacity(0.1);
+                                                      final txtColor = _statusColor(status);
+                                                      return Container(
+                                                        constraints: const BoxConstraints(minWidth: 60),
+                                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                                                        decoration: BoxDecoration(
+                                                          color: bgColor,
+                                                          borderRadius: BorderRadius.circular(16),
+                                                        ),
+                                                        alignment: Alignment.center,
                                                         child: Text(
-                                                          (order['id'] ?? '').toString(),
-                                                          style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15),
+                                                          status.isNotEmpty
+                                                              ? (() {
+                                                                  final s = status.toLowerCase();
+                                                                  if (s == 'booked') return 'Booked';
+                                                                  if (s == 'arrival') return 'Arrival';
+                                                                  if (s == 'in transit') return 'In Transit';
+                                                                  if (s == 'failed') return 'Failed';
+                                                                  return status.capitalize ?? status;
+                                                                })()
+                                                              : '-',
+                                                          style: GoogleFonts.inter(color: txtColor, fontWeight: FontWeight.w500, fontSize: 15),
+                                                          overflow: TextOverflow.visible,
+                                                          softWrap: false,
                                                         ),
-                                                      ),
-                                                    ),
-                                                    Column(
-                                                      children: [
-                                                        const SizedBox(height: 6),
-                                          Builder(
-                                            builder: (context) {
-                                              final status = (order['status_name']?.toString() ?? order['status']?.toString() ?? '').trim();
-                                                            final bgColor = _statusColor(status).withOpacity(0.1);
-                                                            final txtColor = _statusColor(status);
-                                              return Container(
-                                                constraints: const BoxConstraints(minWidth: 60, maxWidth: 90),
-                                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                                decoration: BoxDecoration(
-                                                  color: bgColor,
-                                                  borderRadius: BorderRadius.circular(16),
-                                                ),
-                                                alignment: Alignment.center,
+                                                      );
+                                                    },
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                          // ...existing code...
+                                          const SizedBox(height: 4),
+                                          Row(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Expanded(
                                                 child: Text(
-                                                  status.isNotEmpty
-                                                      ? (() {
-                                                          final s = status.toLowerCase();
-                                                          if (s == 'booked') return 'Booked';
-                                                                        if (s == 'arrival') return 'Arrival';
-                                                                        if (s == 'in transit') return 'In Transit';
-                                                                        if (s == 'failed') return 'Failed';
-                                                                        return status.capitalize ?? status;
-                                                        })()
-                                                                    : '-',
-                                                                style: GoogleFonts.inter(color: txtColor, fontWeight: FontWeight.w500, fontSize: 15),
-                                                  overflow: TextOverflow.ellipsis,
+                                                  (order['consignee_name'] ?? '').isEmpty ? '-' : (order['consignee_name'] ?? ''),
+                                                  style: GoogleFonts.inter(fontWeight: FontWeight.w300),
                                                 ),
-                                              );
-                                            },
+                                              ),
+                                            ],
                                           ),
+                                          // ...existing code...
+                                          const SizedBox(height: 4),
+                                          Row(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  () {
+                                                    final contact = order['consignee_contact']?.toString() ?? '';
+                                                    return contact.isEmpty ? '-' : contact;
+                                                  }(),
+                                                  style: GoogleFonts.inter(fontWeight: FontWeight.w300),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          // ...existing code...
+                                          const SizedBox(height: 4),
+                                          Row(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Expanded(
+                                                child: Text(
+                                                  (order['order_amount'] ?? '').toString().isEmpty
+                                                      ? '-'
+                                                       : 'Rs. ${order['order_amount']?.toString() ?? ''}',
+                                                  style: GoogleFonts.inter(fontWeight: FontWeight.w300),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          // ...existing code...
+                                          const SizedBox(height: 4),
+                                          Row(
+                                            crossAxisAlignment: CrossAxisAlignment.center,
+                                            children: [
+                                              Expanded(
+                                                child: Align(
+                                                  alignment: Alignment.centerLeft,
+                                                  child: (() {
+                                                    final status = (order['status_name']?.toString() ?? order['status']?.toString() ?? '').toLowerCase().trim();
+                                                    if (status == 'booked' || status == 'pickup ready' || status == 'confirmed') {
+                                                      if (order['courier_name'] != null && order['courier_name'].toString().isNotEmpty) {
+                                                        return CroppedCourierLogoWidget(
+                                                          pngUrl: order['courier_name'].toString(),
+                                                          courierId: order['courier_id']?.toString(),
+                                                          accountTitle: order['account_title']?.toString(),
+                                                          width: 78,
+                                                          height: 32,
+                                                          fit: BoxFit.contain,
+                                                          leftCrop: 0,
+                                                        );
+                                                      } else {
+                                                        return const SizedBox(height: 24);
+                                                      }
+                                                    } else {
+                                                      final storeName = order['store_name'] ?? '';
+                                                      return Text(
+                                                        storeName.toString().isEmpty ? '-' : storeName.toString(),
+                                                        style: GoogleFonts.inter(fontWeight: FontWeight.w300),
+                                                      );
+                                                    }
+                                                  })(),
+                                                ),
+                                              ),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  _showAgeingReportDetailsBottomSheet(context, order);
+                                                },
+                                                child: Text(
+                                                  'View Details',
+                                                  style: GoogleFonts.inter(
+                                                    color: const Color(0xFF007AFF),
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: 14,
+                                                    decoration: TextDecoration.underline,
+                                                    decorationColor: const Color(0xFF007AFF),
+                                                    decorationThickness: 1.7,
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          // ...existing code...
+                                          const SizedBox(height: 12),
                                         ],
                                       ),
-                                                  ],
                                     ),
-                                                const SizedBox(height: 4),
-                                                Row(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                                    Expanded(
-                                                      child: Text(
-                                                        (order['consignee_name'] ?? '').isEmpty ? '-' : (order['consignee_name'] ?? ''),
-                                                        style: GoogleFonts.inter(fontWeight: FontWeight.w300),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 4),
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Expanded(
-                                                      child: Text(
-                                                        () {
-                                                          final contact = order['consignee_contact']?.toString() ?? '';
-                                                          return contact.isEmpty ? '-' : contact;
-                                                        }(),
-                                                        style: GoogleFonts.inter(fontWeight: FontWeight.w300),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 4),
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                                  children: [
-                                                    Expanded(
-                                                      child: Text(
-                                                        (order['order_amount'] ?? '').toString().isEmpty
-                                                            ? '-'
-                                                            : 'Rs. ${order['order_amount']?.toString() ?? ''}',
-                                                        style: GoogleFonts.inter(fontWeight: FontWeight.w300),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 4),
-                                                Row(
-                                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                                  children: [
-                                                    Expanded(
-                                                      child: Align(
-                                                        alignment: Alignment.centerLeft,
-                                                        child: (() {
-                                                          final status = (order['status_name']?.toString() ?? order['status']?.toString() ?? '').toLowerCase().trim();
-                                                          if (status == 'booked' || status == 'pickup ready' || status == 'confirmed') {
-                                                            if (order['courier_name'] != null && order['courier_name'].toString().isNotEmpty) {
-                                                                return CroppedCourierLogoWidget(
-                                                                  pngUrl: order['courier_name'].toString(),
-                                                                  courierId: order['courier_id']?.toString(),
-                                                                  accountTitle: order['account_title']?.toString(),
-                                                                  width: 78,
-                                                                  height: 32,
-                                                                  fit: BoxFit.contain,
-                                                                  leftCrop: 8, // Match loadsheet pattern
-                                                                );
-                                                            } else {
-                                                              return const SizedBox(height: 24);
-                                                            }
-                                                          } else {
-                                                            final storeName = order['store_name'] ?? '';
-                                                            return Text(
-                                                              storeName.toString().isEmpty ? '-' : storeName.toString(),
-                                                              style: GoogleFonts.inter(fontWeight: FontWeight.w300),
-                                                            );
-                                                          }
-                                                        })(),
-                                                      ),
-                                                    ),
-                                                    GestureDetector(
-                                                      onTap: () {
-                                                        _showAgeingReportDetailsBottomSheet(context, order);
-                                                      },
-                                                      child: Text(
-                                                        'View Details',
-                                                        style: GoogleFonts.inter(
-                                                          color: const Color(0xFF007AFF),
-                                                          fontWeight: FontWeight.w500,
-                                                          fontSize: 14,
-                                                          decoration: TextDecoration.none,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                                const SizedBox(height: 12),
-                                              ],
-                                            ),
-                                          ),
-                                          const SizedBox(height: 8),
-                                        ],
-                                      ),
+                                    const SizedBox(height: 8),
+                                  ],
                                 ),
                               ),
-                            );
-                          },
                             ),
-                        ),
-                        ),
+                          );
+                        },
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
           ],
           ),
