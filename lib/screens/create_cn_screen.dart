@@ -318,6 +318,7 @@ class _SingleSelectDialogState extends State<_SingleSelectDialog> {
                                        selectedTileColor: const Color(0xFFE6F0FF),
                                        shape: RoundedRectangleBorder(
                                          borderRadius: BorderRadius.circular(8),
+                                         // No side/border for selected state
                                        ),
                                      );
                                    },
@@ -979,41 +980,53 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (fullPayload != null && fullPayload.isNotEmpty)
-                    ...fullPayload.map((item) => Card(
-                          margin: const EdgeInsets.symmetric(vertical: 8),
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Icon(
-                                      (item['consigment_no'] != null && item['consigment_no'].toString().isNotEmpty)
-                                          ? Icons.check_circle
-                                          : Icons.error,
-                                      color: (item['consigment_no'] != null && item['consigment_no'].toString().isNotEmpty)
+                    ...[for (int i = 0; i < fullPayload.length; i++) ...[
+                        if (i != 0) const Divider(color: Color(0xFF000000), thickness: 2.0, height: 16.0),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 8.0),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    'Order ID: '
+                                    + (fullPayload[i]['order_id']?.toString() ?? '-'),
+                                    style: const TextStyle(fontWeight: FontWeight.bold),
+                                  ),
+                                  const SizedBox(width: 16),
+                                  Icon(
+                                    (fullPayload[i]['consigment_no'] != null && fullPayload[i]['consigment_no'].toString().isNotEmpty)
+                                        ? Icons.check_circle
+                                        : Icons.error,
+                                    color: (fullPayload[i]['consigment_no'] != null && fullPayload[i]['consigment_no'].toString().isNotEmpty)
+                                        ? Colors.green
+                                        : Colors.red,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    (fullPayload[i]['consigment_no'] != null && fullPayload[i]['consigment_no'].toString().isNotEmpty)
+                                        ? 'Success'
+                                        : 'Failed',
+                                    style: TextStyle(
+                                      color: (fullPayload[i]['consigment_no'] != null && fullPayload[i]['consigment_no'].toString().isNotEmpty)
                                           ? Colors.green
                                           : Colors.red,
+                                      fontWeight: FontWeight.bold,
                                     ),
-                                    const SizedBox(width: 8),
-                                    Text(
-                                      (item['consigment_no'] != null && item['consigment_no'].toString().isNotEmpty)
-                                          ? 'Success'
-                                          : 'Failed',
-                                      style: TextStyle(
-                                        color: (item['consigment_no'] != null && item['consigment_no'].toString().isNotEmpty)
-                                            ? Colors.green
-                                            : Colors.red,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                ...item.entries.map((entry) => Padding(
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 8),
+                              ...fullPayload[i].entries.where((entry) => entry.key.toLowerCase() != 'order_id').map((entry) {
+                                final isRemarks = entry.key.toLowerCase() == 'remarks';
+                                return Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
                                       padding: const EdgeInsets.symmetric(vertical: 2),
-                                      child: entry.key.toLowerCase() == 'remarks'
+                                      child: isRemarks
                                           ? Text('${entry.key}: ${entry.value}', style: const TextStyle(fontWeight: FontWeight.bold))
                                           : Row(
                                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -1022,27 +1035,33 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                                                 Expanded(child: Text('${entry.value}')),
                                               ],
                                             ),
-                                    )),
-                              ],
-                            ),
+                                    ),
+                                  ],
+                                );
+                              }),
+                            ],
                           ),
-                        )),
+                        ),
+                      ]],
                   if (fullPayload == null || fullPayload.isEmpty)
-                    ...cnStatusList.map((item) => ListTile(
-                          leading: Icon(
-                            item['status'] == 'success' ? Icons.check_circle : Icons.error,
-                            color: item['status'] == 'success' ? Colors.green : Colors.red,
+                    ...[for (int i = 0; i < cnStatusList.length; i++) ...[
+                      if (i != 0) const Divider(color: Color(0xFF000000), thickness: 2.0, height: 16.0),
+                      ListTile(
+                        leading: Icon(
+                          cnStatusList[i]['status'] == 'success' ? Icons.check_circle : Icons.error,
+                          color: cnStatusList[i]['status'] == 'success' ? Colors.green : Colors.red,
+                        ),
+                        title: Text('Order: [${'cnStatusList[i][\'order_id\'] ?? \'-\''}]'),
+                        subtitle: Text('CN: ${cnStatusList[i]['cn'] ?? '-'}'),
+                        trailing: Text(
+                          cnStatusList[i]['status'] == 'success' ? 'Success' : 'Failed',
+                          style: TextStyle(
+                            color: cnStatusList[i]['status'] == 'success' ? Colors.green : Colors.red,
+                            fontWeight: FontWeight.bold,
                           ),
-                          title: Text('Order: ${item['order_id'] ?? '-'}'),
-                          subtitle: Text('CN: ${item['cn'] ?? '-'}'),
-                          trailing: Text(
-                            item['status'] == 'success' ? 'Success' : 'Failed',
-                            style: TextStyle(
-                              color: item['status'] == 'success' ? Colors.green : Colors.red,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        )),
+                        ),
+                      ),
+                    ]],
                 ],
               ),
             ),
@@ -1283,10 +1302,6 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: const Color(0xFFE5E5EA),
-                            width: 1,
-                          ),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.grey.withOpacity(0.08),
@@ -2116,9 +2131,10 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
         items: items.map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
         onChanged: onChanged,
         decoration: InputDecoration(
-          border: InputBorder.none,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+          focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(8), borderSide: BorderSide(color: Colors.grey, width: 2)),
           isDense: dense,
-          contentPadding: EdgeInsets.symmetric(vertical: dense ? 8 : 14),
+          contentPadding: EdgeInsets.symmetric(vertical: dense ? 8 : 14, horizontal: 12),
         ),
         style: const TextStyle(fontSize: 15, color: Colors.black),
         icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF222222)),
@@ -2412,14 +2428,11 @@ class _CnStatusDialog extends StatelessWidget {
                   
                   final remarks = _formatApiResponse(item);
                   
-                  return Card(
-                    margin: const EdgeInsets.symmetric(vertical: 8),
-                    color: const Color(0xFFF5F5F7),
-                    child: Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                           Row(
                             children: [
                               Expanded(
@@ -2469,7 +2482,8 @@ class _CnStatusDialog extends StatelessWidget {
                           ),
                         ],
                       ),
-                    ),
+                    
+                
                   );
                 }).toList(),
               ),

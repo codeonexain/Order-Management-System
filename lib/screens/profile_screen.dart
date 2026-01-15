@@ -16,6 +16,7 @@ import 'dart:io';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/transition.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 
 class ProfileScreen extends StatefulWidget {
@@ -81,7 +82,7 @@ class _BankSearchDialogState extends State<_BankSearchDialog> {
             width: 40,
             height: 4,
             decoration: BoxDecoration(
-              color: Colors.grey[300],
+              color: const Color(0xFFE5E5EA),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -149,49 +150,55 @@ class _BankSearchDialogState extends State<_BankSearchDialog> {
   }
 }
 
+
+
 Widget _profileField(String label, TextEditingController controller, bool isEditing, {bool hasError = false}) {
+  final borderColor = const Color(0xFFE5E5EA);
   return Padding(
     padding: const EdgeInsets.only(bottom: 20),
-    child: TextField(
-      enabled: isEditing,
-      controller: controller,
-      decoration: InputDecoration(
-        labelText: label,
-        labelStyle: TextStyle(
-          fontFamily: 'SF Pro Display',
-          fontWeight: FontWeight.w500,
-          fontSize: 14,
+    child: Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      elevation: 0,
+      child: TextField(
+        enabled: isEditing,
+        controller: controller,
+        style: GoogleFonts.poppins(
+          fontSize: 15,
+          fontWeight: FontWeight.w400,
           color: hasError ? Colors.red : Colors.black,
         ),
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: isEditing
-              ? BorderSide(color: Colors.grey[300]!, width: 1)
-              : BorderSide(color: Colors.grey[200]!, width: 1),
+        decoration: InputDecoration(
+          labelText: label,
+          labelStyle: GoogleFonts.poppins(
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: hasError ? Colors.red : Colors.black,
+          ),
+          filled: true,
+          fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: borderColor, width: 1.5),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: borderColor, width: 1.5),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: borderColor, width: 1.5),
+          ),
+          disabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: BorderSide(color: borderColor, width: 1.5),
+          ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(14),
+            borderSide: const BorderSide(color: Colors.red, width: 1.5),
+          ),
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: isEditing
-              ? BorderSide(color: Colors.grey[300]!, width: 1)
-              : BorderSide(color: Colors.grey[200]!, width: 1),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.blue[300]!, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8),
-          borderSide: BorderSide(color: Colors.red, width: 1),
-        ),
-      ),
-      style: TextStyle(
-        fontFamily: 'SF Pro Display',
-        fontWeight: FontWeight.w400,
-        fontSize: 15,
-        color: hasError ? Colors.red : Colors.black,
       ),
     ),
   );
@@ -1060,9 +1067,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           icon: const Icon(Icons.arrow_back_rounded, color: Colors.black, size: 22),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
-          'Profile',
-          style: TextStyle(
+        title: Text(
+          isEditing ? 'Edit Profile' : 'Profile',
+          style: const TextStyle(
             fontFamily: 'SF Pro Display',
             fontWeight: FontWeight.w600,
             fontSize: 20,
@@ -1074,16 +1081,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
           preferredSize: Size.fromHeight(1),
           child: Container(
             height: 1,
-            color: Colors.grey[300],
+            color: const Color(0xFFE5E5EA),
           ),
         ),
         actions: [
           if (!isLoading && error == null)
             IconButton(
-              icon: Icon(
-                isEditing ? Icons.close_rounded : Icons.edit_rounded,
-                color: Colors.black,
-              ),
+              icon: isEditing
+                  ? const Icon(Icons.close_rounded, color: Colors.black)
+                  : SizedBox(
+                      width: 24,
+                      height: 24,
+                      child: SvgPicture.asset(
+                        'assets/Edit.svg',
+                        colorFilter: ColorFilter.mode(Color(0xFF001E31), BlendMode.srcIn),
+                      ),
+                    ),
               onPressed: () {
                 setState(() {
                   if (isEditing) {
@@ -1125,7 +1138,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           borderRadius: BorderRadius.circular(24),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.08),
+                              color:  Color(0xFFE5E5EA),
                               blurRadius: 16,
                               offset: const Offset(0, 4),
                             ),
@@ -1211,7 +1224,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           _profileField('CNIC Expiry Date', cnicExpiryController, false, hasError: fieldErrors['CNIC Expiry Date'] == true),
                           if (isEditing)
                             Padding(
-                              padding: const EdgeInsets.only(bottom: 13.0), // Move icon up
+                              padding: const EdgeInsets.only(bottom: 20.0), // Move icon further up
                               child: IconButton(
                                 icon: SvgPicture.asset(
                                   'assets/Calender.svg',
@@ -1678,15 +1691,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
+              borderSide: BorderSide(color: const Color(0xFFE5E5EA), width: 1.5),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
+              borderSide: BorderSide(color: const Color(0xFFE5E5EA), width: 1.5),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(8),
-              borderSide: BorderSide(color: Colors.blue[300]!, width: 1.5),
+              borderSide: BorderSide(color: const Color(0xFFE5E5EA), width: 1.5),
             ),
           ),
           isEmpty: selectedBank == null,

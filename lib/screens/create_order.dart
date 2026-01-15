@@ -266,7 +266,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                     prefixIcon: const Icon(Icons.search_rounded, color: Colors.black),
                                     filled: true,
                                     fillColor: Colors.white,
-                                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                                     border: OutlineInputBorder(
                                       borderRadius: BorderRadius.circular(8),
                                       borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
@@ -1112,7 +1112,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                           labelStyle: GoogleFonts.poppins(fontWeight: FontWeight.w500, fontSize: 13, color: Colors.grey[700]),
                                           filled: true,
                                           fillColor: Colors.white,
-                                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                                           border: OutlineInputBorder(
                                             borderRadius: BorderRadius.circular(14),
                                             borderSide: BorderSide(color: Color(0xFFE5E5EA), width: 1),
@@ -1123,7 +1123,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                           ),
                                           focusedBorder: OutlineInputBorder(
                                             borderRadius: BorderRadius.circular(14),
-                                            borderSide: BorderSide(color: Color(0xFF007AFF), width: 1.5),
+                                            borderSide: BorderSide(color:  Color(0xFFE5E5EA), width: 1.5),
                                           ),
                                           disabledBorder: OutlineInputBorder(
                                             borderRadius: BorderRadius.circular(14),
@@ -1176,9 +1176,9 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                             ),
                                             focusedBorder: OutlineInputBorder(
                                               borderRadius: BorderRadius.circular(14),
-                                              borderSide: const BorderSide(color: Color(0xFF007AFF), width: 1.5),
+                                              borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1.5),
                                             ),
-                                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                                             floatingLabelBehavior: FloatingLabelBehavior.auto,
                                             suffixIcon: Icon(
                                               Icons.keyboard_arrow_down_rounded,
@@ -1228,7 +1228,7 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
                                       }
                                     },
                                     child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                                       decoration: BoxDecoration(
                                         color: Colors.white,
                                         borderRadius: BorderRadius.circular(14),
@@ -1666,7 +1666,7 @@ class _OrderFieldState extends State<_OrderField> {
                 ),
                 filled: true,
                 fillColor: Colors.white,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
                   borderSide: BorderSide(color: widget.showRedBorderAndLabel || _showError ? Colors.red : Color(0xFFE5E5EA), width: widget.showRedBorderAndLabel || _showError ? 1.5 : 1),
@@ -1677,7 +1677,7 @@ class _OrderFieldState extends State<_OrderField> {
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
-                  borderSide: const BorderSide(color: Color(0xFF007AFF), width: 1.5),
+                  borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1.5),
                 ),
                 disabledBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(14),
@@ -1746,7 +1746,7 @@ class _OrderDropdownField extends StatelessWidget {
               prefixIcon: prefixIcon != null ? Icon(prefixIcon, color: Colors.grey[600]) : null,
               filled: true,
               fillColor: Colors.white,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
                 borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
@@ -1892,7 +1892,7 @@ class _CitySearchDialogState extends State<_CitySearchDialog> {
                             prefixIcon: const Icon(Icons.search_rounded, color: Colors.black),
                             filled: true,
                             fillColor: Colors.white,
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                               borderSide: BorderSide(color: Colors.grey[300]!, width: 1),
@@ -2040,7 +2040,7 @@ class _PaymentTypeDialogState extends State<_PaymentTypeDialog> {
                             prefixIcon: const Icon(Icons.search_rounded, color: Colors.black),
                             filled: true,
                             fillColor: Colors.white,
-                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(14),
                               borderSide: BorderSide(color: Colors.grey[300]!, width: 1),

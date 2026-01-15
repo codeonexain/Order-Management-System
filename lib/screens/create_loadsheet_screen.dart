@@ -653,30 +653,7 @@ TextField(
                   
                   _ordersList(),
                   
-                  if (selectedOrders.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 24, bottom: 24),
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: 48,
-                        child: ElevatedButton(
-                          onPressed: _isLoading ? null : _createLoadsheet,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF007AFF),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                          ),
-                          child: _isLoading
-                              ? const SizedBox(
-                                  width: 24,
-                                  height: 24,
-                                  child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF007AFF)),
-                                )
-                              : const Text('Create Loadsheet', style: TextStyle(fontSize: 16, color: Colors.white)),
-                        ),
-                      ),
-                    ),
+                  // Removed Create Loadsheet button
                 ],
               ),
             ),

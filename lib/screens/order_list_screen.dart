@@ -1401,7 +1401,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                 else
                                                   Padding(
                                                     padding: const EdgeInsets.only(top: 8),
-                                                    child: Text('-', style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15)),
+                                                    child: Text('', style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15)),
                                                   ),
                                                 // Removed Spacer to left-align parent status badge
                                               ],
@@ -1457,7 +1457,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                 else
                                                   Padding(
                                                     padding: const EdgeInsets.symmetric(horizontal: 12),
-                                                    child: Text('-', style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15)),
+                                                    child: Text('', style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15)),
                                                   ),
                                               ],
                                             ),
@@ -1524,53 +1524,47 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                             if (order['courier_name'] != null && order['courier_name'].toString().isNotEmpty) ...[
                                               const SizedBox(height: 4),
                                               Row(
-                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                crossAxisAlignment: CrossAxisAlignment.center,
                                                 children: [
-                                                  Expanded(
-                                                    child: Align(
-                                                      alignment: Alignment.centerLeft,
-                                                      child: (() {
-                                                        final courierName = order['courier_name'].toString();
-                                                        if (courierName.toLowerCase() == 'bluex') {
-                                                          return const SizedBox(height: 24);
-                                                        }
-                                                        return CroppedCourierLogoWidget(
-                                                          pngUrl: courierName,
-                                                          courierId: order['courier_id']?.toString(),
-                                                          accountTitle: order['account_title']?.toString(),
-                                                          width: 78,
-                                                          height: 36,
-                                                          fit: BoxFit.contain,
-                                                          leftCrop: 2,
-                                                        );
-                                                      })(),
+                                                  (() {
+                                                    final courierName = order['courier_name'].toString();
+                                                    if (courierName.toLowerCase() == 'bluex') {
+                                                      return const SizedBox(height: 24);
+                                                    }
+                                                    return CroppedCourierLogoWidget(
+                                                      pngUrl: courierName,
+                                                      courierId: order['courier_id']?.toString(),
+                                                      accountTitle: order['account_title']?.toString(),
+                                                      width: 78,
+                                                      height: 36,
+                                                      fit: BoxFit.contain,
+                                                      leftCrop: 2,
+                                                    );
+                                                  })(),
+                                                  const Spacer(),
+                                                  GestureDetector(
+                                                    onTap: () {
+                                                      _showOrderDetailsBottomSheet(context, order);
+                                                    },
+                                                    child: Text(
+                                                      'View Details',
+                                                      style: GoogleFonts.inter(
+                                                        color: const Color(0xFF007AFF),
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: 14,
+                                                        decoration: TextDecoration.underline,
+                                                        decorationColor: const Color(0xFF007AFF),
+                                                      ),
                                                     ),
                                                   ),
                                                 ],
                                               ),
-                                            ],
-                                            
-                                            const SizedBox(height: 12), 
-                                            GestureDetector(
-                                              onTap: () {
-                                                _showOrderDetailsBottomSheet(context, order);
-                                              },
-                                              child: Text(
-                                                'View Details',
-                                                style: GoogleFonts.inter(
-                                                  color: const Color(0xFF007AFF),
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: 14,
-                                                  decoration: TextDecoration.underline,
-                                                  decorationColor: const Color(0xFF007AFF),
-
-                                                ),
-                                              ),
-                                            ),
+                                              const SizedBox(height: 2),
                                           ],
+                                          ]
                                         ),
                                       ),
-                                      const SizedBox(height: 8), 
+                                      const SizedBox(height: 0), 
                                     ],
                                   ),
                                 ),
@@ -1659,6 +1653,9 @@ class _OrderListScreenState extends State<OrderListScreen> {
                     _orderDetailRow('Name', order['consignee_name'] ?? ''),
                     const SizedBox(height: 6),
                     _orderDetailRow('Contact', order['consignee_contact'] ?? ''),
+                                      const SizedBox(height: 6),
+                                      if (order['city_name'] != null && order['city_name'].toString().isNotEmpty)
+                                        _orderDetailRow('City', order['city_name']),
                     const SizedBox(height: 6),
                     _orderDetailRow('Address', order['consignee_address'] ?? ''),
                     const SizedBox(height: 6),
@@ -1791,8 +1788,8 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                 Text(
                                   'View',
                                   style: GoogleFonts.inter(
-                                    color: const Color(0xFF007AFF),
-                                    fontWeight: FontWeight.w500,
+                                    color:Colors.black,
+                                    fontWeight: FontWeight.w400,
                                   ),
                                 ),
                               ],
@@ -1905,7 +1902,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                   'Delete',
                                   style: GoogleFonts.inter(
                                     color: Colors.black,
-                                    fontWeight: FontWeight.w500,
+                                    fontWeight: FontWeight.w400,
                                   ),
                                 ),
                               ],

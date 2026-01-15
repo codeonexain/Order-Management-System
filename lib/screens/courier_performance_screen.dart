@@ -718,13 +718,6 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -920,13 +913,6 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1093,13 +1079,6 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1274,13 +1253,6 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1834,13 +1806,7 @@ class _CourierPerformanceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1944,13 +1910,7 @@ class _ProvincePerformanceCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2030,13 +1990,7 @@ class _KpiCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -2112,13 +2066,7 @@ class _ArrivedKpiCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        
       ),
       child: Row(
         children: [
@@ -2202,13 +2150,7 @@ class _SuccessRateCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFF3F2F2),
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

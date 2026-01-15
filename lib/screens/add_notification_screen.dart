@@ -571,53 +571,54 @@ class _AddNotificationScreenState extends State<AddNotificationScreen> {
                 ),
                 const SizedBox(height: 18),
               ],
-                              TextFormField(
-                                controller: messageController,
-                                focusNode: messageFocusNode,
-                                maxLines: 6,
-                                decoration: InputDecoration(
-                                  labelText: 'Your Message',
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
-                                  ),
-                                  filled: true,
-                                  fillColor: Colors.white,
-                                  isDense: true,
-                                  contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: const BorderSide(color: Color(0xFF007AFF), width: 2),
-                                  ),
-                                  errorBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: const BorderSide(color: Colors.red, width: 2),
-                                  ),
-                                  focusedErrorBorder: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(10),
-                                    borderSide: const BorderSide(color: Colors.red, width: 2),
-                                  ),
-                                  alignLabelWithHint: true,
-                                ),
-                                textAlignVertical: TextAlignVertical.top,
-                                onChanged: (value) {
-                                  if (value.trim().isNotEmpty && messageError) {
-                                    setState(() {
-                                      messageError = false;
-                                    });
-                                  }
-                                },
-                                validator: (val) {
-                                  if (val == null || val.trim().isEmpty) {
-                                    return 'Message is required';
-                                  }
-                                  return null;
-                                },
-                              ),
+              const SizedBox(height: 18),
+              TextFormField(
+                controller: messageController,
+                focusNode: messageFocusNode,
+                maxLines: 6,
+                decoration: InputDecoration(
+                  labelText: 'Your Message',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
+                  ),
+                  filled: true,
+                  fillColor: Colors.white,
+                  isDense: true,
+                  contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: Color(0xFF007AFF), width: 2),
+                  ),
+                  errorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: Colors.red, width: 2),
+                  ),
+                  focusedErrorBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(10),
+                    borderSide: const BorderSide(color: Colors.red, width: 2),
+                  ),
+                  alignLabelWithHint: true,
+                ),
+                textAlignVertical: TextAlignVertical.top,
+                onChanged: (value) {
+                  if (value.trim().isNotEmpty && messageError) {
+                    setState(() {
+                      messageError = false;
+                    });
+                  }
+                },
+                validator: (val) {
+                  if (val == null || val.trim().isEmpty) {
+                    return 'Message is required';
+                  }
+                  return null;
+                },
+              ),
               const SizedBox(height: 14),
               
               

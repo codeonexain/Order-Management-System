@@ -530,6 +530,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                           decoration: InputDecoration(
                             labelText: 'Product Name',
                             floatingLabelBehavior: FloatingLabelBehavior.auto,
+                            floatingLabelStyle: TextStyle(color: Colors.black),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                               borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
@@ -542,7 +543,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                               borderRadius: BorderRadius.circular(12),
                               borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
                             ),
-                            contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                            contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                           ),
                           style: const TextStyle(
                             fontFamily: 'SF Pro Display',
@@ -673,6 +674,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                               decoration: InputDecoration(
                                 labelText: 'Product',
                                 floatingLabelBehavior: FloatingLabelBehavior.auto,
+                                floatingLabelStyle: TextStyle(color: Colors.black),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
                                   borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
@@ -688,7 +690,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                                       )
                                     : OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(12),
-                                        borderSide: const BorderSide(color: Color(0xFF007AFF), width: 1.5),
+                                        borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1.5),
                                       ),
                                 suffixIcon: _isLoadingProducts
                                     ? const SizedBox(
@@ -805,6 +807,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       decoration: InputDecoration(
                         labelText: 'SKU Code',
                         floatingLabelBehavior: FloatingLabelBehavior.auto,
+                        floatingLabelStyle: TextStyle(color: Colors.black),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
@@ -817,7 +820,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                           borderRadius: BorderRadius.circular(12),
                           borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
                         ),
-                        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                       ),
                       style: const TextStyle(
                         fontFamily: 'SF Pro Display',
@@ -836,6 +839,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       decoration: InputDecoration(
                         labelText: 'Price',
                         floatingLabelBehavior: FloatingLabelBehavior.auto,
+                        floatingLabelStyle: TextStyle(color: Colors.black),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
@@ -848,7 +852,7 @@ class _AddProductScreenState extends State<AddProductScreen> {
                           borderRadius: BorderRadius.circular(12),
                           borderSide: const BorderSide(color: Color(0xFFE5E5EA), width: 1),
                         ),
-                        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                       ),
                       style: const TextStyle(
                         fontFamily: 'SF Pro Display',
