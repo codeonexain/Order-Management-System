@@ -193,225 +193,111 @@ class _MenuScreenState extends State<MenuScreen> {
       value: const SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,
         statusBarIconBrightness: Brightness.dark,
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: const SystemUiOverlayStyle(
-            statusBarColor: Colors.transparent,
-            statusBarIconBrightness: Brightness.dark,
-            statusBarBrightness: Brightness.light,
-            systemNavigationBarColor: Colors.transparent,
-            systemNavigationBarIconBrightness: Brightness.dark,
-            systemNavigationBarDividerColor: Colors.transparent,
-          ),
-          child: Scaffold(
-            backgroundColor: Colors.white,
-            extendBody: true,
-            body: SafeArea(
-              bottom: false,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Profile header area (white background)
-                  Container(
-                    width: double.infinity,
-                    color: Colors.white,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 54,
-                              height: 54,
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFE5E5E5),
-                                shape: BoxShape.circle,
-                              ),
-                              child: ClipOval(
-                                child: Image.asset(
-                                  'assets/Profile Icon.png',
-                                  width: 54,
-                                  height: 54,
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    profileData?['first_name'] != null && profileData?['last_name'] != null
-                                        ? '${profileData?['first_name']} ${profileData?['last_name']}'
-                                        : error != null
-                                            ? 'User'
-                                            : 'Loading...',
-                                    style: GoogleFonts.inter(
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 18,
-                                      color: Colors.black,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    profileData?['email'] ?? (error != null ? 'user@example.com' : 'Loading...'),
-                                    style: GoogleFonts.inter(
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 14,
-                                      color: const Color(0xFF8E8E93),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  SizedBox(
-                                    height: 28,
-                                    child: OutlinedButton(
-                                      onPressed: () {
-                                        Navigator.of(context).push(
-                                          MaterialPageRoute(
-                                            builder: (_) => const ProfileScreen(),
-                                          ),
-                                        );
-                                      },
-                                      style: OutlinedButton.styleFrom(
-                                        side: const BorderSide(color: Colors.black, width: 1),
-                                        shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(6),
-                                        ),
-                                        padding: const EdgeInsets.symmetric(horizontal: 16),
-                                        minimumSize: const Size(0, 28),
-                                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                        backgroundColor: Colors.transparent,
-                                        elevation: 0,
-                                      ),
-                                      child: Text(
-                                        'Profile',
-                                        style: GoogleFonts.inter(
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: 13,
-                                          color: Colors.black,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
+        statusBarBrightness: Brightness.light,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness: Brightness.dark,
+        systemNavigationBarDividerColor: Colors.transparent,
+      ),
+      child: Scaffold(
+  backgroundColor: Colors.white,
+  extendBody: true,
+  body: SafeArea(
+    bottom: false,
+    child: AnimationLimiter(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // ================= PROFILE HEADER =================
+          Container(
+            width: double.infinity,
+            color: Colors.white,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 54,
+                      height: 54,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFE5E5E5),
+                        shape: BoxShape.circle,
+                      ),
+                      child: ClipOval(
+                        child: Image.asset(
+                          'assets/Profile Icon.png',
+                          width: 54,
+                          height: 54,
+                          fit: BoxFit.cover,
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  // Grey rounded container for menu
-                  Expanded(
-                    child: Container(
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFF5F5F7),
-                        borderRadius: BorderRadius.only(
-                          topLeft: Radius.circular(24),
-                          topRight: Radius.circular(24),
-                        ),
-                      ),
+                    const SizedBox(width: 16),
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const SizedBox(height: 24),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Text(
-                              'Menu',
-                              style: GoogleFonts.inter(
-                                fontWeight: FontWeight.w700,
-                                fontSize: 22,
-                                color: Colors.black,
-                              ),
+                          Text(
+                            profileData?['first_name'] != null &&
+                                    profileData?['last_name'] != null
+                                ? '${profileData?['first_name']} ${profileData?['last_name']}'
+                                : error != null
+                                    ? 'User'
+                                    : 'Loading...',
+                            style: GoogleFonts.inter(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 18,
+                              color: Colors.black,
                             ),
                           ),
-                          const SizedBox(height: 10),
-                          Expanded(
-                            child: AnimationLimiter(
-                              child: SingleChildScrollView(
-                                padding: const EdgeInsets.only(bottom: 16),
-                                child: Column(
-                                  children: AnimationConfiguration.toStaggeredList(
-                                    duration: const Duration(milliseconds: 600),
-                                    childAnimationBuilder: (widget) => SlideAnimation(
-                                      horizontalOffset: 50.0,
-                                      child: FadeInAnimation(child: widget),
-                                    ),
-                                    children: [
-                                      _MenuItem(
-                                        svgAsset: 'assets/PickList.svg',
-                                        label: 'Picklist',
-                                        onTap: () {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(builder: (_) => const PicklistScreen()),
-                                          );
-                                        },
-                                      ),
-                                      _MenuItem(
-                                        svgAsset: 'assets/Courier Companies.svg',
-                                        label: 'Courier Companies',
-                                        onTap: () {
-                                          Get.toNamed('/courier-companies');
-                                        },
-                                      ),
-                                      _MenuItem(
-                                        svgAsset: 'assets/Loadsheet.svg',
-                                        label: 'Load Sheet',
-                                        onTap: () {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(builder: (_) => const LoadSheetScreen()),
-                                          );
-                                        },
-                                      ),
-                                      _MenuItem(
-                                        svgAsset: 'assets/Notifications.svg',
-                                        label: 'Notifications',
-                                        onTap: () {
-                                          Get.toNamed('/notifications');
-                                        },
-                                      ),
-                                      _MenuItem(
-                                        svgAsset: 'assets/Rules.svg',
-                                        label: 'Rules',
-                                        onTap: () {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(builder: (_) => const RulesScreen()),
-                                          );
-                                        },
-                                      ),
-                                      _MenuItem(
-                                        svgAsset: 'assets/General Setting.svg',
-                                        label: 'General Settings',
-                                        onTap: () {
-                                          Navigator.of(context).push(
-                                            MaterialPageRoute(builder: (_) => const GeneralSettingsScreen()),
-                                          );
-                                        },
-                                      ),
-                                      _MenuItem(
-                                        svgAsset: 'assets/Help Videos.svg',
-                                        label: 'Help Videos',
-                                        onTap: () {
-                                          Get.toNamed('/help-videos');
-                                        },
-                                      ),
-                                      _MenuItem(
-                                        svgAsset: 'assets/Sign Out.svg',
-                                        label: 'Sign Out',
-                                        onTap: () => showLogoutBottomSheet(Get.context!),
-                                        iconColor: const Color(0xFF007AFF),
-                                      ),
-                                      const SizedBox(height: 120),
-                                    ],
+                          const SizedBox(height: 4),
+                          Text(
+                            profileData?['email'] ??
+                                (error != null
+                                    ? 'user@example.com'
+                                    : 'Loading...'),
+                            style: GoogleFonts.inter(
+                              fontWeight: FontWeight.w400,
+                              fontSize: 14,
+                              color: const Color(0xFF8E8E93),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            height: 28,
+                            child: OutlinedButton(
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => const ProfileScreen(),
                                   ),
+                                );
+                              },
+                              style: OutlinedButton.styleFrom(
+                                side: const BorderSide(color: Colors.black),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 16),
+                                minimumSize: const Size(0, 28),
+                                tapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap,
+                                backgroundColor: Colors.transparent,
+                                elevation: 0,
+                              ),
+                              child: Text(
+                                'Profile',
+                                style: GoogleFonts.inter(
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 13,
+                                  color: Colors.black,
                                 ),
                               ),
                             ),
@@ -419,37 +305,179 @@ class _MenuScreenState extends State<MenuScreen> {
                         ],
                       ),
                     ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 16),
+
+          // ================= GREY MENU CONTAINER =================
+          Expanded(
+            child: Container(
+              margin: const EdgeInsets.only(top: 8), // ✅ KEY FIX
+              decoration: BoxDecoration(
+                color: const Color(0xFFF5F5F7),
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(24),
+                  topRight: Radius.circular(24),
+                ),
+                // Removed subtle shadow
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const SizedBox(height: 24),
+
+                  // Menu title
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      'Menu',
+                      style: GoogleFonts.inter(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 22,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  // Menu list
+                  Expanded(
+                    child: AnimationLimiter(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Column(
+                          children:
+                              AnimationConfiguration.toStaggeredList(
+                            duration:
+                                const Duration(milliseconds: 600),
+                            childAnimationBuilder: (widget) =>
+                                SlideAnimation(
+                              horizontalOffset: 50.0,
+                              child: FadeInAnimation(child: widget),
+                            ),
+                            children: [
+                              _MenuItem(
+                                svgAsset: 'assets/PickList.svg',
+                                label: 'Picklist',
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const PicklistScreen(),
+                                    ),
+                                  );
+                                },
+                              ),
+                              _MenuItem(
+                                svgAsset:
+                                    'assets/Courier Companies.svg',
+                                label: 'Courier Companies',
+                                onTap: () {
+                                  Get.toNamed(
+                                      '/courier-companies');
+                                },
+                              ),
+                              _MenuItem(
+                                svgAsset: 'assets/Loadsheet.svg',
+                                label: 'Load Sheet',
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const LoadSheetScreen(),
+                                    ),
+                                  );
+                                },
+                              ),
+                              _MenuItem(
+                                svgAsset:
+                                    'assets/Notifications.svg',
+                                label: 'Notifications',
+                                onTap: () {
+                                  Get.toNamed('/notifications');
+                                },
+                              ),
+                              _MenuItem(
+                                svgAsset: 'assets/Rules.svg',
+                                label: 'Rules',
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const RulesScreen(),
+                                    ),
+                                  );
+                                },
+                              ),
+                              _MenuItem(
+                                svgAsset:
+                                    'assets/General Setting.svg',
+                                label: 'General Settings',
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) =>
+                                          const GeneralSettingsScreen(),
+                                    ),
+                                  );
+                                },
+                              ),
+                              _MenuItem(
+                                svgAsset:
+                                    'assets/Help Videos.svg',
+                                label: 'Help Videos',
+                                onTap: () {
+                                  Get.toNamed('/help-videos');
+                                },
+                              ),
+                              _MenuItem(
+                                svgAsset: 'assets/Sign Out.svg',
+                                label: 'Sign Out',
+                                onTap: () =>
+                                    showLogoutBottomSheet(
+                                        Get.context!),
+                                iconColor:
+                                    const Color(0xFF007AFF),
+                              ),
+                              const SizedBox(height: 120),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
-            bottomNavigationBar: AppBottomBar(
-              selectedIndex: 3,
-              onHomeTap: () => Get.offAll(() => DashboardScreen()),
-              onOrderListTap: () => Get.to(() => OrderListScreen(from: 'menu')),
-              onReportsTap: () => Get.to(() => report.ReportsScreen(from: 'menu')),
-              onMenuTap: () {},
-            ),
-            floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-            floatingActionButton: const LayoutFAB(
-              from: 'menu',
-              useOffAll: true,
-            ),
           ),
-        );
-        bottomNavigationBar: AppBottomBar(
-          selectedIndex: 3,
-          onHomeTap: () => Get.offAll(() => DashboardScreen()),
-          onOrderListTap: () => Get.to(() => OrderListScreen(from: 'menu')),
-          onReportsTap: () => Get.to(() => report.ReportsScreen(from: 'menu')),
-          onMenuTap: () {},
-        ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: const LayoutFAB(
-          from: 'menu',
-          useOffAll: true,
-        ),
+        ],
       ),
+    ),
+  ),
+
+  // ================= BOTTOM BAR & FAB =================
+  bottomNavigationBar: AppBottomBar(
+    selectedIndex: 3,
+    onHomeTap: () => Get.offAll(() => DashboardScreen()),
+    onOrderListTap: () =>
+        Get.to(() => OrderListScreen(from: 'menu')),
+    onReportsTap: () =>
+        Get.to(() => report.ReportsScreen(from: 'menu')),
+    onMenuTap: () {},
+  ),
+  floatingActionButtonLocation:
+      FloatingActionButtonLocation.centerDocked,
+  floatingActionButton: const LayoutFAB(
+    from: 'menu',
+    useOffAll: true,
+  ),
+),
+
     );
   }
 }
