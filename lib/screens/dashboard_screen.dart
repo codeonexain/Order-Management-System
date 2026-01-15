@@ -1622,7 +1622,13 @@ showModalBottomSheet(
         },
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: const LayoutFAB(),
+      floatingActionButton: MediaQuery.of(context).viewInsets.bottom == 0
+          ? const LayoutFAB(
+              from: 'dashboard',
+              useNavigatorRemoveUntil: true,
+              horizontalOffset: 8.0,
+            )
+          : null,
     )),
     );
   }

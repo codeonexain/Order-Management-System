@@ -470,12 +470,14 @@ class _MenuScreenState extends State<MenuScreen> {
         Get.to(() => report.ReportsScreen(from: 'menu')),
     onMenuTap: () {},
   ),
-  floatingActionButtonLocation:
-      FloatingActionButtonLocation.centerDocked,
-  floatingActionButton: const LayoutFAB(
-    from: 'menu',
-    useOffAll: true,
-  ),
+  floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: MediaQuery.of(context).viewInsets.bottom == 0
+          ? const LayoutFAB(
+              from: 'menu',
+              useNavigatorRemoveUntil: true,
+              horizontalOffset: 8.0,
+            )
+          : null,
 ),
 
     );

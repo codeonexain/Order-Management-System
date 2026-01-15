@@ -1351,7 +1351,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: const LayoutFAB(),
+      floatingActionButton: MediaQuery.of(context).viewInsets.bottom == 0
+          ? const LayoutFAB(
+              from: 'profile',
+              useNavigatorRemoveUntil: true,
+              horizontalOffset: 8.0,
+            )
+          : null,
               bottomNavigationBar: AppBottomBar(
                 selectedIndex: 3,
                 onOrderListTap: () => Get.to(() => OrderListScreen(from: 'profile')),
