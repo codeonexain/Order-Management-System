@@ -225,7 +225,6 @@ class CourierService {
     
       
       if (response.statusCode == 200) {
-        // Extract API response message
         final responseData = response.data;
         String message = 'Courier updated successfully';
         bool success = true;
@@ -244,7 +243,6 @@ class CourierService {
           'message': message,
         };
       } else {
-        // Extract error message from response
         final responseData = response.data;
         String message = 'Failed to update courier';
         
@@ -270,7 +268,6 @@ class CourierService {
       String message = 'Network error occurred';
       
       if (e.response?.statusCode == 400) {
-        // Extract error message from response body
         if (e.response?.data is Map) {
           message = e.response?.data['message'] ?? e.response?.data['msg'] ?? e.response?.data['error'] ?? 'Bad request: Invalid data provided';
         } else if (e.response?.data is String) {
@@ -313,15 +310,12 @@ class CourierService {
         'message': message,
       };
     } catch (e) {
-      // Handle string exceptions that might contain API response messages
       if (e is String) {
         return {
           'success': false,
           'message': e,
         };
       }
-      
-      // Handle other types of exceptions
       String errorMessage = e.toString();
       if (e.toString().contains('Invalid Credentials') || e.toString().contains('API Key')) {
         errorMessage = e.toString();
@@ -369,7 +363,6 @@ class CourierService {
      
       
       if (response.statusCode == 200) {
-        // Extract API response message
         final responseData = response.data;
         String message = 'Courier added successfully';
         bool success = true;
@@ -388,7 +381,6 @@ class CourierService {
           'message': message,
         };
       } else {
-        // Extract error message from response
         final responseData = response.data;
         String message = 'Failed to store courier';
         
@@ -417,7 +409,6 @@ class CourierService {
       String message = 'Network error occurred';
       
       if (e.response?.statusCode == 400) {
-        // Extract error message from response body
         if (e.response?.data is Map) {
           message = e.response?.data['message'] ?? e.response?.data['msg'] ?? e.response?.data['error'] ?? 'Bad request: Invalid data provided';
         } else if (e.response?.data is String) {
@@ -461,8 +452,6 @@ class CourierService {
       };
     } catch (e) {
       print('DEBUG: Generic exception caught: $e');
-      
-      // Handle string exceptions that might contain API response messages
       if (e is String) {
         return {
           'success': false,

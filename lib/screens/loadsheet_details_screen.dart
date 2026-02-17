@@ -79,8 +79,6 @@ class _LoadsheetDetailsScreenState extends State<LoadsheetDetailsScreen> {
         setState(() {
           widget.loadsheetDataList.remove(details);
         });
-        
-        // Call refresh callback if provided
         if (widget.onRefresh != null) {
           widget.onRefresh!();
         }
@@ -159,8 +157,6 @@ class _LoadsheetDetailsScreenState extends State<LoadsheetDetailsScreen> {
           selectedLoadsheets.clear();
           selectAll = false;
         });
-        
-        // Call refresh callback if provided
         if (widget.onRefresh != null) {
           widget.onRefresh!();
         }
@@ -348,8 +344,6 @@ class _LoadsheetDetailsScreenState extends State<LoadsheetDetailsScreen> {
                         ),
                       ),
                     ),
-                    
-                    // Select All and Bulk Delete Section
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 8),
                       child: Row(
@@ -467,8 +461,6 @@ class _LoadsheetDetailsScreenState extends State<LoadsheetDetailsScreen> {
                       } else {
                         selectedLoadsheets.remove(details['order_id']?.toString() ?? '');
                       }
-                      
-                      // Update select all checkbox
                       selectAll = selectedLoadsheets.length == widget.loadsheetDataList.length;
                     });
                   },

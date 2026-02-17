@@ -310,7 +310,6 @@ class _LoadSheetScreenState extends State<LoadSheetScreen> {
   void _clearCache() {
     _lastParams = null;
     _cachedLoadSheets = null;
-    // Also clear filtered results to ensure fresh data
     _filteredLoadSheets = [];
   }
 
@@ -319,7 +318,6 @@ class _LoadSheetScreenState extends State<LoadSheetScreen> {
     _cachedLoadSheets = null;
     _filteredLoadSheets = [];
     _loadSheets = [];
-    // Force rebuild
     setState(() {});
   }
 
@@ -338,8 +336,6 @@ class _LoadSheetScreenState extends State<LoadSheetScreen> {
   Future<void> _loadLoadSheets({bool force = false}) async {
     final acno = _currentAcno ?? _authService.getCurrentAcno();
     if (acno == null) return;
-
-    // Clear cache if force refresh is requested
     if (force) {
       _lastParams = null;
       _cachedLoadSheets = null;
@@ -554,7 +550,6 @@ class _LoadSheetScreenState extends State<LoadSheetScreen> {
                         });
                         await _loadLoadSheets(force: true);
                         _applySearch(); // Apply filters to the loaded data
-                        // Removed 'Filters cleared' snackbar
                       },
                     ),
                   ),
@@ -737,7 +732,6 @@ class _LoadSheetScreenState extends State<LoadSheetScreen> {
                                     _selectedCustomerCourierId = null;
                                   });
                                   await _loadLoadSheets(force: true);
-                                  // Removed 'Filters cleared' snackbar
                                 },
                                 child: Icon(
                                   Icons.clear_rounded,
@@ -1529,8 +1523,6 @@ class _LoadSheetScreenState extends State<LoadSheetScreen> {
         });
         return;
       }
-
-      // Try to get cached couriers first
       final cachedCouriers = CourierService.getCachedCouriers(acno);
       if (cachedCouriers != null && cachedCouriers.isNotEmpty) {
         final courierOptions = _processCourierData(cachedCouriers);
@@ -1543,8 +1535,6 @@ class _LoadSheetScreenState extends State<LoadSheetScreen> {
         });
         return;
       }
-
-      // Fetch from API directly
       final response = await Dio().post(
         ApiConfig.getEndpointUrl(ApiConfig.courierAccountsEndpoint),
         data: {"acno": acno},
@@ -2002,8 +1992,6 @@ class _LoadSheetFilterScreenState extends State<LoadSheetFilterScreen> {
   static void clearAllLoadsheetFilterCaches() {
     _cachedCouriers = null;
   }
-
-  // Method to refresh data and clear cache
   Future<void> refreshData() async {
     _cachedCouriers = null;
     await fetchDropdownData();
@@ -2012,7 +2000,6 @@ class _LoadSheetFilterScreenState extends State<LoadSheetFilterScreen> {
   @override
   void initState() {
     super.initState();
-    // Load data immediately in background
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadUserDataAndFetchData();
     });
@@ -2026,7 +2013,6 @@ class _LoadSheetFilterScreenState extends State<LoadSheetFilterScreen> {
   }
 
   Future<void> fetchDropdownData() async {
-    // Show cached data immediately if available
     if (_cachedCouriers != null) {
       setState(() {
         courierAccounts = List<CourierAccount>.from(_cachedCouriers!);
@@ -2034,14 +2020,10 @@ class _LoadSheetFilterScreenState extends State<LoadSheetFilterScreen> {
       });
       return;
     }
-
-    // Show loading state briefly while fetching
     setState(() {
       _isLoadingCouriers = true;
       courierAccounts = [];
     });
-
-    // Fetch data in background
     await _fetchCouriers();
 
     setState(() {
@@ -2100,8 +2082,6 @@ class _LoadSheetFilterScreenState extends State<LoadSheetFilterScreen> {
         });
         return;
       }
-
-      // Use timeout to prevent hanging requests
       final response = await Dio()
           .post(
             ApiConfig.getEndpointUrl(ApiConfig.courierAccountsEndpoint),
@@ -2127,7 +2107,6 @@ class _LoadSheetFilterScreenState extends State<LoadSheetFilterScreen> {
           _matchInitialCourier();
         });
       } else {
-        // Keep existing data if API returns empty
         if (_cachedCouriers != null) {
           setState(() {
             courierAccounts = List<CourierAccount>.from(_cachedCouriers!);
@@ -2136,7 +2115,6 @@ class _LoadSheetFilterScreenState extends State<LoadSheetFilterScreen> {
         }
       }
     } catch (e) {
-      // On error, try to use cached data if available
       if (_cachedCouriers != null) {
         setState(() {
           courierAccounts = List<CourierAccount>.from(_cachedCouriers!);

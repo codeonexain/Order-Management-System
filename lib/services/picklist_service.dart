@@ -42,7 +42,6 @@ class PicklistService {
             }
             return null;
           }
-          // If API returns status != 1, treat as no settings configured yet
           return null;
         } else {
           throw Exception('Unexpected response format');

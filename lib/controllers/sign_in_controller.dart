@@ -147,28 +147,22 @@ class SignInController extends GetxController {
     } else {
       
       final errorMessage = authService.errorMessage.value.toLowerCase();
-      
-      // Handle specific error cases
       if (errorMessage.contains('wrong password') || errorMessage.contains('incorrect password')) {
-        // Only password field gets error styling
         emailError.value = false;
         passwordError.value = true;
         emailErrorMessage.value = '';
         passwordErrorMessage.value = 'Invalid password';
       } else if (errorMessage.contains('wrong email') || errorMessage.contains('incorrect email') || errorMessage.contains('email not found')) {
-        // Only email field gets error styling
         emailError.value = true;
         passwordError.value = false;
         emailErrorMessage.value = 'Invalid email';
         passwordErrorMessage.value = '';
       } else if (errorMessage.contains('incorrect') || errorMessage.contains('wrong') || errorMessage.contains('invalid') || errorMessage.contains('credentials')) {
-        // Generic credential error - show on both fields
         emailError.value = true;
         passwordError.value = true;
         emailErrorMessage.value = 'Invalid email';
         passwordErrorMessage.value = 'Invalid password';
       } else {
-        // Other errors - clear field errors
         emailError.value = false;
         passwordError.value = false;
         emailErrorMessage.value = '';

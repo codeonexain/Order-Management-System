@@ -15,6 +15,7 @@ class DashboardReportingModel {
   final List<String> customerGraph;
   final List<String> outstandingGraph;
   final List<String> currentOutstandingGraph;
+  final List<String> last3DaysOutstandingGraph;
   final List<CourierPaymentData> paymentCourierPayment;
   final List<ThirdPartyStatus> thirdPartyStatus;
   final StatusSummary statusSummary;
@@ -37,6 +38,7 @@ class DashboardReportingModel {
     required this.customerGraph,
     required this.outstandingGraph,
     required this.currentOutstandingGraph,
+    required this.last3DaysOutstandingGraph,
     required this.paymentCourierPayment,
     required this.thirdPartyStatus,
     required this.statusSummary,
@@ -56,8 +58,12 @@ class DashboardReportingModel {
     final totalOutstanding = double.tryParse(json['total_outstanding']?.toString() ?? '0') ?? 0.0;
     final totalCurrentOutstanding = double.tryParse(json['total_current_outstanding']?.toString() ?? '0') ?? 0.0;
     final last3DaysOutstanding = double.tryParse(json['last_3days_outstanding']?.toString() ?? '0') ?? 0.0;
-    
-    // Parse courier payment data
+    print('DEBUG: paymentcourierpayment type: \'${json['paymentcourierpayment']?.runtimeType}\' value: ${json['paymentcourierpayment']}');
+    print('DEBUG: thirdparty_status type: \'${json['thirdparty_status']?.runtimeType}\' value: ${json['thirdparty_status']}');
+    print('DEBUG: status_summary type: \'${json['status_summary']?.runtimeType}\' value: ${json['status_summary']}');
+    print('DEBUG: bestselling_products type: \'${json['bestselling_products']?.runtimeType}\' value: ${json['bestselling_products']}');
+    print('DEBUG: customer_report type: \'${json['customer_report']?.runtimeType}\' value: ${json['customer_report']}');
+    print('DEBUG: snake_graph type: \'${json['snake_graph']?.runtimeType}\' value: ${json['snake_graph']}');
     final courierPaymentList = <CourierPaymentData>[];
     if (json['paymentcourierpayment'] != null) {
       final courierData = json['paymentcourierpayment'] as List;
@@ -65,8 +71,6 @@ class DashboardReportingModel {
         courierPaymentList.add(CourierPaymentData.fromJson(item));
       }
     }
-
-    // Parse 3PL third-party status data
     final thirdPartyStatusList = <ThirdPartyStatus>[];
     if (json['thirdparty_status'] != null) {
       final thirdPartyData = json['thirdparty_status'] as List;
@@ -74,14 +78,10 @@ class DashboardReportingModel {
         thirdPartyStatusList.add(ThirdPartyStatus.fromJson(item));
       }
     }
-    
-    // Parse status summary data
     StatusSummary statusSummary = StatusSummary.empty();
     if (json['status_summary'] != null) {
       statusSummary = StatusSummary.fromJson(json['status_summary']);
     }
-    
-    // Parse best selling products
     final bestSellingList = <BestSellingProduct>[];
     if (json['bestselling_products'] != null) {
       final bestData = json['bestselling_products'] as List;
@@ -89,8 +89,6 @@ class DashboardReportingModel {
         bestSellingList.add(BestSellingProduct.fromJson(item));
       }
     }
-
-    // Parse top customers (customer_report)
     final topCustomersList = <TopCustomer>[];
     if (json['customer_report'] != null) {
       final customersData = json['customer_report'] as List;
@@ -98,15 +96,18 @@ class DashboardReportingModel {
         topCustomersList.add(TopCustomer.fromJson(item));
       }
     }
-
-    // Parse snake graph data
     SnakeGraphModel? snakeGraph;
     if (json['snake_graph'] != null) {
-      snakeGraph = SnakeGraphModel.fromJson(json['snake_graph']);
+      final sg = json['snake_graph'];
+      if (sg is List && sg.isNotEmpty && sg.first is Map<String, dynamic>) {
+        snakeGraph = SnakeGraphModel.fromJson(sg.first);
+      } else if (sg is Map<String, dynamic>) {
+        snakeGraph = SnakeGraphModel.fromJson(sg);
+      } else {
+        print('DEBUG: Unexpected snake_graph format: $sg');
+      }
     }
-    
-   
-    
+
     return DashboardReportingModel(
       acno: acno,
       orders: orders,
@@ -122,6 +123,7 @@ class DashboardReportingModel {
       customerGraph: List<String>.from(json['customer_graph'] ?? []),
       outstandingGraph: List<String>.from(json['outstanding_graph'] ?? []),
       currentOutstandingGraph: List<String>.from(json['current_outstanding_graph'] ?? []),
+      last3DaysOutstandingGraph: List<String>.from(json['last_3days_outstanding_graph'] ?? []),
       paymentCourierPayment: courierPaymentList,
       thirdPartyStatus: thirdPartyStatusList,
       statusSummary: statusSummary,
@@ -147,6 +149,7 @@ class DashboardReportingModel {
       'customer_graph': customerGraph,
       'outstanding_graph': outstandingGraph,
       'current_outstanding_graph': currentOutstandingGraph,
+      'last_3days_outstanding_graph': last3DaysOutstandingGraph,
       'paymentcourierpayment': paymentCourierPayment.map((e) => e.toJson()).toList(),
       'thirdparty_status': thirdPartyStatus.map((e) => e.toJson()).toList(),
       'status_summary': statusSummary.toJson(),
@@ -155,8 +158,6 @@ class DashboardReportingModel {
       'snake_graph': snakeGraph?.toJson(),
     };
   }
-
-  // Helper methods to convert string values to numbers for charts
   List<double> get orderGraphAsNumbers => 
       orderGraph.map((e) => double.tryParse(e) ?? 0.0).toList();
   
@@ -221,10 +222,14 @@ class StatusSummary {
     required this.failedStatusSummary,
   });
 
-  factory StatusSummary.fromJson(Map<String, dynamic> json) {
+  factory StatusSummary.fromJson(dynamic json) {
+    if (json is List && json.isEmpty) {
+      return StatusSummary.empty();
+    }
+    final map = json is Map<String, dynamic> ? json : <String, dynamic>{};
     return StatusSummary(
-      orderStatusSummary: OrderStatusSummary.fromJson(json['orderstatus_summary'] ?? {}),
-      failedStatusSummary: OrderStatusSummary.fromJson(json['failedstatus_summary'] ?? {}),
+      orderStatusSummary: OrderStatusSummary.fromJson(map['orderstatus_summary'] ?? {}),
+      failedStatusSummary: OrderStatusSummary.fromJson(map['failedstatus_summary'] ?? {}),
     );
   }
 
@@ -254,18 +259,21 @@ class OrderStatusSummary {
     required this.detail,
   });
 
-  factory OrderStatusSummary.fromJson(Map<String, dynamic> json) {
+  factory OrderStatusSummary.fromJson(dynamic json) {
+    if (json is List && json.isEmpty) {
+      return OrderStatusSummary.empty();
+    }
+    final map = json is Map<String, dynamic> ? json : <String, dynamic>{};
     final detailList = <OrderStatusDetail>[];
-    if (json['detail'] != null) {
-      final detailData = json['detail'] as List;
+    if (map['detail'] != null && map['detail'] is List) {
+      final detailData = map['detail'] as List;
       for (var item in detailData) {
         detailList.add(OrderStatusDetail.fromJson(item));
       }
     }
-
     return OrderStatusSummary(
-      totalOrders: int.tryParse(json['total_orders']?.toString() ?? '0') ?? 0,
-      totalAmount: int.tryParse(json['total_amount']?.toString() ?? '0') ?? 0,
+      totalOrders: int.tryParse(map['total_orders']?.toString() ?? '0') ?? 0,
+      totalAmount: int.tryParse(map['total_amount']?.toString() ?? '0') ?? 0,
       detail: detailList,
     );
   }
@@ -347,7 +355,6 @@ class CourierPaymentData {
     final shipments = int.tryParse(json['shipments']?.toString() ?? '0') ?? 0;
     final pendingPayment = double.tryParse(json['pending_payment']?.toString() ?? '0') ?? 0.0;
     final status = json['status']?.toString() ?? 'active';
-    // Construct full URLs by merging base URL with relative paths
     final logoUrl = logoPath.isNotEmpty ? '$baseUrl$logoPath' : '';
     final pngUrl = pngPath.isNotEmpty ? '$baseUrl$pngPath' : '';
     return CourierPaymentData(

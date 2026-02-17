@@ -16,8 +16,6 @@ import 'order_list_screen.dart';
 import '../widgets/courier_logo_widget.dart';
 import '../widgets/custom_date_selector.dart';
 import '../utils/Layout/app_bottom_bar.dart';
-
-// Top-level helper for shipment count by status
 int _getShipmentsFor(ThirdPartyStatus status, String targetStatus) {
   final lowerTarget = targetStatus.toLowerCase();
   for (final d in status.detail) {
@@ -38,8 +36,6 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingObserver {
   late final DashboardController controller;
-  
-  // Static variable to preserve date range across screen navigations
   static DateTimeRange? _lastUserSelectedDateRange;
   
   final Rx<DateTimeRange> _currentDateRange = Rx<DateTimeRange>(
@@ -112,8 +108,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
   @override
   void initState() {
     super.initState();
-    
-    // Register lifecycle observer
     WidgetsBinding.instance.addObserver(this);
     
     if (!Get.isRegistered<DashboardController>()) {
@@ -124,14 +118,10 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
       }
     }
     controller = Get.find<DashboardController>();
-    
-    // Use preserved date range or default to last 4 days
     if (_lastUserSelectedDateRange != null) {
       _currentDateRange.value = _lastUserSelectedDateRange!;
-      // Fetch data with the preserved date range
       _fetchDashboardDataWithRange(_lastUserSelectedDateRange!.start, _lastUserSelectedDateRange!.end);
     } else {
-      // Only fetch default data if no preserved range exists
       _fetchDashboardData();
     }
     
@@ -162,12 +152,9 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
-    
-    // When app comes back into focus, restore the preserved date range
     if (state == AppLifecycleState.resumed) {
       if (_lastUserSelectedDateRange != null) {
         _currentDateRange.value = _lastUserSelectedDateRange!;
-        // Refresh data with the preserved date range
         _fetchDashboardDataWithRange(_lastUserSelectedDateRange!.start, _lastUserSelectedDateRange!.end);
       }
     }
@@ -175,7 +162,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
 
   @override
   void dispose() {
-    // Remove lifecycle observer
     WidgetsBinding.instance.removeObserver(this);
     
     SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
@@ -286,7 +272,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
               },
             ),
           ],
-          // Removed header line (bottom border)
       ),
       body: SafeArea(
         child: Obx(() {
@@ -350,11 +335,9 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                         ),
                       ),
                       children: [
-                        // Overlapping header and card using Stack
                         Stack(
                           clipBehavior: Clip.none,
                           children: [
-                            // Gradient background with rounded corners always visible
                             ClipRRect(
                               borderRadius: BorderRadius.only(
                                 topLeft: Radius.circular(36),
@@ -415,7 +398,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                                 ),
                               ),
                             ),
-                            // Overlapping card
                             Positioned(
                               left: 16,
                               right: 16,
@@ -440,7 +422,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header with close icon
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -481,7 +462,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        // Move the label up
                                         Padding(
                                           padding: const EdgeInsets.only(top: 0, bottom: 2),
                                           child: Row(
@@ -505,12 +485,10 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                                             ],
                                           ),
                                         ),
-                                        // Add more space between label and amount
                                         const SizedBox(height: 16),
                                         Row(
                                           crossAxisAlignment: CrossAxisAlignment.end,
                                           children: [
-                                            // Move amount a bit down
                                             Padding(
                                               padding: const EdgeInsets.only(bottom: 6),
                                               child: Obx(() => Text(
@@ -523,7 +501,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                                               )),
                                             ),
                                             const Spacer(),
-                                            // Make the graph dynamic based on totalCurrentOutstanding
                                             SizedBox(
                                               width: 70,
                                               height: 60,
@@ -551,10 +528,6 @@ class _DashboardScreenState extends State<DashboardScreen> with WidgetsBindingOb
                           ],
                         ),
                         const SizedBox(height: 140),
-
-                        // Move Current Outstanding Card further down
-                     
-                        // Total Outstanding Card
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Container(
@@ -599,7 +572,6 @@ showModalBottomSheet(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header with close icon
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -659,8 +631,6 @@ showModalBottomSheet(
                           ),
                         ),
                         SizedBox(height: 20),
-
-                        // Estimated Available for Withdrawal Card
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
                           child: Container(
@@ -707,7 +677,6 @@ showModalBottomSheet(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header with close icon
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -1029,9 +998,6 @@ showModalBottomSheet(
                           );
                         }),
                         SizedBox(height: 20),
-
-                        
-                        // ...existing code...
                         Padding(
                           padding: const EdgeInsets.only(left: 20.0), // Move text to the right
                           child: Text(
@@ -1332,8 +1298,6 @@ showModalBottomSheet(
                         ),
                         ),
                         SizedBox(height: 24),
-
-                        // Top Customers card
                         Padding(
                           padding: const EdgeInsets.only(left: 20.0), // Move text to the right
                           child: Text(
@@ -1447,8 +1411,6 @@ showModalBottomSheet(
                         ),
 
                         const SizedBox(height: 24),
-
-                        // Best Selling Products card
                         Padding(
                           padding: const EdgeInsets.only(left: 20.0), // Move text to the right
                           child: Text(
@@ -1559,8 +1521,6 @@ showModalBottomSheet(
                         ),
                         ),
                         const SizedBox(height: 24),
-
-                        // 3PL Status card
                         Padding(
                           padding: const EdgeInsets.only(left: 20.0), // Move text to the right
                           child: Text(
@@ -1689,10 +1649,6 @@ class _ThirdPartyStatusCard extends StatelessWidget {
     final delivered = _getShipmentsFor(status, 'Delivered');
     final returned = _getShipmentsFor(status, 'Return To Shipper');
     final inTransit = _getShipmentsFor(status, 'In Transit');
-
-    // Build legend data and sort by value descending so that
-    // Delivered / Return to Shipper / In Transit are shown
-    // in the same order as their relative pie chart values.
     final List<Map<String, dynamic>> statusLegend = [
       {
         'label': 'Delivered',
@@ -1712,12 +1668,9 @@ class _ThirdPartyStatusCard extends StatelessWidget {
     ];
 
     statusLegend.sort((a, b) => (b['value'] as int).compareTo(a['value'] as int));
-
-    // Build sections in the same order as sorted statusLegend
     final sections = <PieChartSectionData>[];
     for (final legend in statusLegend) {
       final value = (legend['value'] as int).toDouble();
-      // Always show at least one section so the chart is visible
       if (value > 0 || sections.isEmpty) {
         sections.add(PieChartSectionData(
           color: legend['color'] as Color,
@@ -1764,8 +1717,6 @@ class _ThirdPartyStatusCardInteractiveState extends State<_ThirdPartyStatusCardI
     final status = widget.status;
     final statusLegend = widget.statusLegend;
     final cardWidth = widget.cardWidth;
-
-    // Find the legend index that matches the selected label
     int? effectiveSelectedIndex;
     if (selectedLabel != null) {
       effectiveSelectedIndex = statusLegend.indexWhere((e) => e['label'] == selectedLabel);
@@ -1773,8 +1724,6 @@ class _ThirdPartyStatusCardInteractiveState extends State<_ThirdPartyStatusCardI
     } else {
       effectiveSelectedIndex = selectedIndex;
     }
-
-    // Helper to get the correct legend entry
     Map<String, dynamic>? selectedLegendEntry;
     if (effectiveSelectedIndex != null && effectiveSelectedIndex >= 0 && effectiveSelectedIndex < statusLegend.length) {
       selectedLegendEntry = statusLegend[effectiveSelectedIndex];
@@ -1791,7 +1740,6 @@ class _ThirdPartyStatusCardInteractiveState extends State<_ThirdPartyStatusCardI
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Badge at the center of the card (above the graph)
           if (selectedLegendEntry != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
@@ -1841,7 +1789,6 @@ class _ThirdPartyStatusCardInteractiveState extends State<_ThirdPartyStatusCardI
                 ),
               ),
             ),
-          // Pie chart
           SizedBox(
             width: 220,
             height: 220,
@@ -1856,7 +1803,6 @@ class _ThirdPartyStatusCardInteractiveState extends State<_ThirdPartyStatusCardI
                   touchCallback: (event, response) {
                     if (response != null && response.touchedSection != null) {
                       final touchedIdx = response.touchedSection!.touchedSectionIndex;
-                      // Map touched section to legend label
                       if (touchedIdx >= 0 && touchedIdx < statusLegend.length) {
                         setState(() {
                           selectedLabel = statusLegend[touchedIdx]['label'] as String;
@@ -1969,8 +1915,6 @@ class _ThirdPartyStatusCardInteractiveState extends State<_ThirdPartyStatusCardI
       ),
     );
   }
-
-// Top-level helper for shipment count by status
 int _getShipmentsFor(ThirdPartyStatus status, String targetStatus) {
   final lowerTarget = targetStatus.toLowerCase();
   for (final d in status.detail) {
@@ -2002,7 +1946,6 @@ class _ThirdPartyPlaceholderCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           const SizedBox(height: 8),
-          // Simple light donut placeholder
           SizedBox(
             width: 160,
             height: 160,

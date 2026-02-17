@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'courier_logo_widget.dart';
-
-/// Widget to crop a fixed number of pixels from the left of the logo image.
 class CroppedCourierLogoWidget extends StatelessWidget {
   final String? pngUrl;
   final String? courierId;

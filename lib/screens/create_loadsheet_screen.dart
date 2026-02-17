@@ -74,12 +74,10 @@ class _CreateLoadsheetScreenState extends State<CreateLoadsheetScreen> {
         _isLoading = false;
       });
     } catch (e) {
-      // Handle DioError specifically to extract API error messages
       if (e is DioException) {
         String errorMessage = 'Network error occurred';
         
         if (e.response != null) {
-          // API returned an error response
           final responseData = e.response?.data;
           if (responseData is Map) {
             errorMessage = responseData['message'] ?? 
@@ -107,7 +105,6 @@ class _CreateLoadsheetScreenState extends State<CreateLoadsheetScreen> {
           
         }
       } else {
-        // Handle other types of errors
         customSnackBar('Error', 'Failed to search order: ${e.toString()}');
         
       }
@@ -170,24 +167,20 @@ class _CreateLoadsheetScreenState extends State<CreateLoadsheetScreen> {
           customSnackBar('Success', responseData['message'] ?? 'Loadsheet created successfully!');
           Navigator.of(context).pop(true); 
         } else {
-          // Show actual API error message
           final errorMessage = responseData['message'] ?? responseData['error'] ?? 'Failed to create loadsheet';
           customSnackBar('Error', errorMessage);
          
         }
       } else {
-        // Show HTTP error status and message
         final errorMessage = 'HTTP ${response.statusCode}: ${response.statusMessage ?? 'Request failed'}';
         customSnackBar('Error', errorMessage);
         
       }
     } catch (e) {
-      // Handle DioError specifically to extract API error messages
       if (e is DioException) {
         String errorMessage = 'Network error occurred';
         
         if (e.response != null) {
-          // API returned an error response
           final responseData = e.response?.data;
           if (responseData is Map) {
             errorMessage = responseData['message'] ?? 
@@ -215,7 +208,6 @@ class _CreateLoadsheetScreenState extends State<CreateLoadsheetScreen> {
           
         }
       } else {
-        // Handle other types of errors
         customSnackBar('Error', 'Failed to create loadsheet: ${e.toString()}');
         
       }
@@ -652,8 +644,6 @@ TextField(
                   ],
                   
                   _ordersList(),
-                  
-                  // Removed Create Loadsheet button
                 ],
               ),
             ),

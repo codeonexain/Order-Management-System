@@ -96,11 +96,6 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
         List<String> cities = [];
         List<Map<String, dynamic>> cityObjs = [];
         cityObjs = List<Map<String, dynamic>>.from(cachedCities);
-        
-       
-        
-        
-        // Use consistent field names - try both 'name' and 'city_name'
         cities = cachedCities.map<String>((c) => 
           (c['city_name'] ?? c['name'] ?? '').toString()
         ).where((c) => c.isNotEmpty).toList();
@@ -128,8 +123,6 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
         if (data is List) {
           cityObjs = List<Map<String, dynamic>>.from(data);
           cities = data.map<String>((c) => c['city_name']?.toString() ?? '').where((c) => c.isNotEmpty).toList();
-          
-          // Debug: Print API city structure
           if (data.isNotEmpty) {
             
           }
@@ -139,8 +132,6 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
               .map<String>((c) => c['city_name']?.toString() ?? '')
               .where((c) => c.isNotEmpty)
               .toList();
-          
-          // Debug: Print API payload city structure
           if ((data['payload'] as List).isNotEmpty) {
             
           }
@@ -204,7 +195,6 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
       final totalWeight = _orders.fold<double>(0, (sum, orderItem) => sum + (orderItem.weight * orderItem.qty));
       _controllers[6].text = totalWeight.toStringAsFixed(2);
     });
-    // Request focus on the full name field after adding a product
     FocusScope.of(context).requestFocus(_focusNodes[0]);
   }
 
@@ -382,12 +372,9 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
     final customerPlatformId = _selectedPlatform?['id'] != null
         ? int.tryParse(_selectedPlatform?['id']?.toString() ?? '')
         : null;
-    
-    // Preload product suggestions for better performance
     if (platformId != null) {
       final acno = _authService.getCurrentAcno();
       if (acno != null) {
-        // Preload in background without blocking UI
         Future.microtask(() async {
           try {
             final service = StatementService();
@@ -397,7 +384,6 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
               customerPlatformId: customerPlatformId,
             ).timeout(const Duration(seconds: 60)); // Increased timeout to 30 seconds
           } catch (e) {
-            // Ignore preload errors, they won't affect the main functionality
             if (e.toString().contains('TimeoutException')) {
               print('Preload timeout: Product suggestions took longer than expected');
             } else {
@@ -662,8 +648,6 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
       final billingContact = "none";
       final billingAddress = "Demo address";
       final orderDate = DateTime.now().toIso8601String().split('T')[0];
-      
-      // Aggregate order items by product identity to ensure a single line per product
       final Map<String, Map<String, dynamic>> aggregated = {};
       for (final item in _orders) {
         final key = '${item.productId}|${item.variationId}|${item.locationId}|${item.sku}|${item.productCode}';
@@ -685,11 +669,9 @@ class _CreateOrderScreenState extends State<CreateOrderScreen> {
           agg['totalAmount'] = (agg['totalAmount'] as double) + (item.price * item.qty);
         }
       }
-      // Build detail list with unit price (base price) and aggregated quantity
       final List<Map<String, dynamic>> detail = aggregated.values.map((agg) {
         final int qty = agg['qty'] as int;
         final double totalAmount = (agg['totalAmount'] as double);
-        // For API, amount should be base price (unit price), not total amount
         final double basePrice = totalAmount / qty;
         return {
           "id": agg['productId'],

@@ -79,12 +79,8 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
   List<Map<String, dynamic>> keywords = [];
   bool isLoadingKeywords = false;
   bool isLoading = false;
-
-  // Enhanced validation system
   final Map<String, String?> _fieldErrors = <String, String?>{};
   bool _showValidationErrors = false;
-
-  // Validation messages
   String? _getFieldError(String fieldName) {
     if (!_showValidationErrors) {
       
@@ -111,43 +107,27 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
 
   bool _validateFields() {
     final Map<String, String?> errors = <String, String?>{};
-
-    // Rule title validation
     if (ruleTitleController.text.trim().isEmpty) {
       errors['rule_title'] = 'Rule title is required';
     }
-
-    // Status validation
     if (selectedStatusIds.isEmpty) {
       errors['statuses'] = 'Please select at least one status';
     }
-
-    // Conditions validation
     if (selectedConditions.isEmpty) {
       errors['conditions'] = 'Please select at least one condition';
     }
-
-    // 3PL validation
     if (threePLType == null || threePLType!.isEmpty) {
       errors['three_pl'] = 'Please select 3PL option';
     }
-
-    // Courier validation
     if (courierId == null || courierId!.isEmpty) {
       errors['courier'] = 'Please select a courier';
     }
-
-    // Pickup validation
     if (pickupId == null || pickupId!.isEmpty) {
       errors['pickup'] = 'Please select a pickup location';
     }
-
-    // Service code validation
     if (serviceCodeController.text.trim().isEmpty) {
       errors['service_code'] = 'Please select a service code';
     }
-
-    // Conditional validations based on selected conditions
     if (selectedConditions.contains('Weight')) {
       if (weightType == null || weightType!.isEmpty) {
         errors['weight_type'] = 'Please select weight type';
@@ -287,9 +267,6 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
       
       
       final List<dynamic> data = response.data;
-      
-
-      // Only keep 'new' and 'confirmed' statuses
       final filtered = data.where((e) {
         final name = (e['name']?.toString().toLowerCase() ?? '');
         return name == 'new' || name == 'confirmed';
@@ -870,7 +847,6 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                     if (result != null) {
                   setState(() {
                         selectedConditions = result;
-                        // Clear related field errors when conditions change
                         _clearFieldError('weight_type');
                         _clearFieldError('weight_value');
                         _clearFieldError('payment_method');
@@ -1848,8 +1824,6 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                      pickupId = null;
                      serviceCodeController.clear();
                    });
-                   
-                       // Fetch pickup locations and service codes for selected courier
                        if (result != null) {
                      final selectedCourier = courierAccountsWithIds.firstWhere(
                            (c) => c['display_name']?.toString() == result,
@@ -2036,7 +2010,6 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                           );
                           if (result != null) {
                             setState(() {
-                              // Find the selected service and store its code
                               final selectedService = serviceCodes.firstWhere(
                                 (e) => (e['service_name']?.toString() ?? e['service_code']?.toString() ?? '') == result,
                                 orElse: () => {'service_code': result, 'service_name': result},
@@ -2111,13 +2084,7 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                   onPressed: isLoading
                       ? null
                       : () async {
-                          
-                          
-                          // Clear any previous errors first
                           _clearAllErrors();
-                          
-                          
-                          // Validate on submit
                           final formOk = _formKey.currentState?.validate() ?? false;
                          
                           
@@ -2125,16 +2092,9 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
                           
                           
                           if (!formOk || !fieldsOk) {
-                           
-                            
-                            // Force show validation errors
                             setState(() {
                               _showValidationErrors = true;
                             });
-                            
-                            
-                            
-                            // Show specific error message
                             if (!formOk) {
                             customSnackBar('Error', 'Please fill all required fields');
                             } else {
@@ -2322,8 +2282,6 @@ class _CreateRuleScreenState extends State<CreateRuleScreen> {
               .map((status) => status['id'].toString())
               .toList()
           : [];
-        
-        // Prepare the data for API call
         final ruleData = {
           'title': ruleTitleController.text,
           'statusIds': statusIds,

@@ -84,10 +84,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
       final currentPixels = _scrollController.position.pixels;
       final maxScrollExtent = _scrollController.position.maxScrollExtent;
       final threshold = maxScrollExtent - 200;
-      
-      
-      
-      // Prevent multiple rapid triggers
       if (mounted && currentPixels >= threshold && !isLoading && !isPaginating && hasMore) {
       
         fetchOrders();
@@ -197,7 +193,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
     
     if (_activeFilters != null) {
       tempOrders = tempOrders.where((order) {
-        // Parent status filter logic
         if (_activeFilters!['parent_status'] != null && (_activeFilters!['parent_status'] as List).isNotEmpty) {
           final parent_status = (order['parent_status']?.toString() ?? '').toLowerCase().trim();
           final statusFilters = (_activeFilters!['parent_status'] as List).map((s) => s.toString().toLowerCase().trim()).toList();
@@ -205,7 +200,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
             return false;
           }
         }
-        // ...existing code for other filters...
         if (_activeFilters!['platform'] != null && (_activeFilters!['platform'] as List).isNotEmpty) {
           final store = order['store_name']?.toString() ?? '';
           if (!(_activeFilters!['platform'] as List).contains(store)) {
@@ -216,7 +210,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
             if (order['is_shipment'] == 0) {
               return false;
             }
-            // Filter by customer_courier_id if present in filters
             if (_activeFilters!['courier_ids'] != null && (_activeFilters!['courier_ids'] as List).isNotEmpty) {
               final filterIds = (_activeFilters!['courier_ids'] as List).map((id) => id.toString()).toList();
               final orderCustomerCourierId = order['customer_courier_id']?.toString();
@@ -224,7 +217,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
                 return false;
               }
             }
-            // Fallback to courier_name filter
             final courier = (order['courier_name']?.toString() ?? '').toLowerCase().trim();
             final courierFilters = (_activeFilters!['courier'] as List).map((c) => c.toString().toLowerCase().trim()).toList();
             if (!courierFilters.any((filter) => courier.contains(filter) || filter.contains(courier))) {
@@ -280,13 +272,10 @@ class _OrderListScreenState extends State<OrderListScreen> {
   }
 
   Future<void> fetchOrders({bool reset = false, bool force = false}) async {
-    // Prevent duplicate API calls, but allow filter resets
     if ((isLoading || isPaginating) && !reset && !force) {
       
       return;
     }
-    
-    // If this is a filter reset, clear any existing loading state
     if (reset) {
       
       setState(() {
@@ -360,9 +349,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
           extraParams['filter_orders'] = '0';
         }
       }
-
-      // If parent_status filter is present, pass  instead of status_id
-      // Send parent_status_id if status filter is selected
       if (_activeFilters != null && _activeFilters!['status_ids'] != null && (_activeFilters!['status_ids'] as List).isNotEmpty) {
         final parentStatusIds = (_activeFilters!['status_ids'] as List).map((e) => "'${e.toString()}'").join(',');
         extraParams['parent_status_id'] = parentStatusIds;
@@ -370,8 +356,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
         final parentStatusIds = (_activeFilters!['parent_status'] as List).map((e) => "'${e.toString()}'").join(',');
         extraParams['parent_status_id'] = parentStatusIds;
       }
-
-      // Send status_id if sub_status_ids filter is selected
       if (_activeFilters != null && _activeFilters!['sub_status_ids'] != null && (_activeFilters!['sub_status_ids'] as List).isNotEmpty) {
         final statusIds = (_activeFilters!['sub_status_ids'] as List).map((e) => "'${e.toString()}'").join(',');
         extraParams['status_id'] = statusIds;
@@ -380,8 +364,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
       if (_activeFilters != null && _activeFilters!['city_ids'] != null && (_activeFilters!['city_ids'] as List).isNotEmpty) {
         final cityIds = (_activeFilters!['city_ids'] as List).map((e) => "'${e.toString()}'").join(',');
         extraParams['city_id'] = cityIds;
-        
-        // Debug: Show city filter details
       
       } else {
         
@@ -396,7 +378,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
       }
       
       if (_activeFilters != null && _activeFilters!['courier_ids'] != null && (_activeFilters!['courier_ids'] as List).isNotEmpty) {
-        // Removed: Do not add 'courier_ids' to API body
       }
      
       
@@ -414,9 +395,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
       extraParams.forEach((key, value) {
         
       });
-      
-      // Debug: Print body if filtering by courier
-      // Always print the full API body before request, showing parent_status_id and status_id
       final debugBody = {
         "acno": acno,
         "start_date": _startDate.toIso8601String().split('T')[0],
@@ -424,13 +402,10 @@ class _OrderListScreenState extends State<OrderListScreen> {
         "start_limit": startLimit,
         "end_limit": endLimit,
         ...extraParams,
-        // 'courier_ids' removed from API body
         if (_activeFilters != null && _activeFilters!["courier_ids"] != null && (_activeFilters!["courier_ids"] as List).isNotEmpty)
           "customer_courier_id": (_activeFilters!["courier_ids"] as List).map((e) => "'${e.toString()}'").join(',')
       };
-      // ignore: avoid_print
       print("[DEBUG] fetchOrders body: $debugBody");
-      // Add timeout protection for the API call
       final data = await OrderService.fetchOrders(
         startLimit: startLimit,
         endLimit: endLimit,
@@ -444,24 +419,17 @@ class _OrderListScreenState extends State<OrderListScreen> {
             throw Exception('API call timed out');
           },
         );
-
-      // Debug: Print the full API response
       print('[DEBUG] fetchOrders API response: ' + (data != null ? data.toString() : 'null'));
 
         if (data is! List) {
           throw Exception('Order API response format error: Expected List, got: type=${data.runtimeType}');
         }
         final List<dynamic> newOrders = data;
-
-        // Debug: Print the orders list used in the UI
         print('[DEBUG] Orders used in UI: ' + newOrders.toString());
-      
-      // Debug: Show API response details for city filters
       if (_activeFilters != null && _activeFilters!['city_ids'] != null && (_activeFilters!['city_ids'] as List).isNotEmpty) {
        
         
         if (newOrders.isNotEmpty) {
-          // Check first few orders to see their city information
           final sampleSize = newOrders.length > 5 ? 5 : newOrders.length;
          
           for (int i = 0; i < sampleSize; i++) {
@@ -471,8 +439,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
             final orderId = order['id']?.toString();
            
           }
-          
-          // Check if any orders have city IDs that match our filter
           final appliedCityIds = (_activeFilters!['city_ids'] as List).map((e) => e.toString()).toList();
           final matchingOrders = newOrders.where((order) {
             final originCityId = order['origin_city_id']?.toString();
@@ -486,9 +452,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
           }
         }
       }
-      
-      
-      // Debug: Show filter-specific response info
       if (_activeFilters != null && _activeFilters!.isNotEmpty) {
     
         if (newOrders.isEmpty) {
@@ -498,7 +461,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
       
       
       for (var order in newOrders) {
-        // ...existing code that used value, now use order...
       }
       
       if (newOrders.isNotEmpty) {
@@ -513,10 +475,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
           }
         }
       }
-    
-      
-      
-      // Check for duplicate data
       if (orders.isNotEmpty && newOrders.isNotEmpty) {
         final firstNewOrderId = newOrders.first['id']?.toString();
         final lastExistingOrderId = orders.last['id']?.toString();
@@ -545,8 +503,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
         _cachedStartLimit = startLimit;
         _cachedEndLimit = endLimit;
         _cachedHasMore = hasMore;
-        
-        // Update pagination limits
         startLimit = endLimit + 1;
         endLimit += pageSize;
         hasMore = newOrders.length == pageSize;
@@ -561,8 +517,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
       if (e is Exception) {
         
       }
-      
-      // Don't show API timeout errors to user
       if (mounted && !e.toString().contains('API call timed out')) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -573,7 +527,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
         );
       }
     } finally {
-      // Always reset loading state, regardless of success or failure
       if (mounted) {
         setState(() {
           isLoading = false;
@@ -904,7 +857,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
     color: Colors.black, 
   ),
             onPressed: () async {
-              // Clear any existing loading state before opening filter
               _clearLoadingState();
               
               final result = await Get.to<Map<String, dynamic>>(() => FilterScreen(initialFilters: _activeFilters));
@@ -920,16 +872,12 @@ class _OrderListScreenState extends State<OrderListScreen> {
                 result.forEach((key, value) {
                   print('   - $key: $value (${value.runtimeType})');
                 });
-                
-                // Debug: Show city filter specifically
                 if (result['city_ids'] != null) {
                  
                   if ((result['city_ids'] as List).isNotEmpty) {
                    
                   }
                 }
-                
-                // Add timeout protection for filter application
                 try {
                   await fetchOrders(reset: true).timeout(
                     const Duration(seconds: 45),
@@ -946,7 +894,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
                   customSnackBar('Error', 'Failed to apply filter: ${e.toString()}');
                 }
               } else {
-                // Treat null result as reset from filter screen
                 setState(() {
                   _activeFilters = null;
                   orders = [];
@@ -962,7 +909,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
                       throw Exception('Filter clearing timed out');
                     },
                   );
-                  // Removed 'Filters cleared' snackbar
                 } catch (e) {
                   print('❌ Filter clearing failed: $e');
                   _clearLoadingState();
@@ -1347,7 +1293,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                     ),
                                                   ),
                                                 ),
-                                                // Parent status right aligned in row with order id
                                                 if (order['parent_status'] != null && order['parent_status'].toString().isNotEmpty)
                                                   Align(
                                                     alignment: Alignment.centerRight,
@@ -1403,7 +1348,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                     padding: const EdgeInsets.only(top: 8),
                                                     child: Text('', style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15)),
                                                   ),
-                                                // Removed Spacer to left-align parent status badge
                                               ],
                                             ),
                                             const SizedBox(height: 4),
@@ -1416,7 +1360,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                     child: Text((order['consignee_name'] ?? '').isEmpty ? '-' : (order['consignee_name'] ?? ''), style: GoogleFonts.inter(fontWeight: FontWeight.w300)),
                                                   ),
                                                 ),
-                                                // Status badge right aligned, only if not null
                                                 if (order['status'] != null && order['status'].toString().isNotEmpty)
                                                   Container(
                                                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
@@ -1496,8 +1439,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                 ),
                                               ],
                                             ),
-
-                                            // Show account_title after address if is_shipment == '1'
                                             if (order['is_shipment'] == '1' && (order['account_title']?.toString().isNotEmpty ?? false)) ...[
                                               const SizedBox(height: 4),
                                               Row(
@@ -1519,8 +1460,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                                 ],
                                               ),
                                             ],
-
-                                            // Show courier logo after account_title (or after address if no account_title)
                                             if (order['courier_name'] != null && order['courier_name'].toString().isNotEmpty) ...[
                                               const SizedBox(height: 4),
                                               Row(
@@ -1626,8 +1565,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
                     child: FadeInAnimation(child: widget),
                   ),
                   children: [
-
-                    /// ================= HEADER =================
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -1671,7 +1608,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
                         final raw = order['single_line_items']?.toString() ?? '';
                         if (raw.trim().isEmpty) return '-';
                         if (raw.contains('~')) {
-                          // Split by ~, trim, and join with newlines, skip empty
                           return raw.split('~')
                             .map((e) => e.trim())
                             .where((e) => e.isNotEmpty)
@@ -1698,8 +1634,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
                     _orderDetailRow('Payment Type', order['payment_type'] ?? ''),
                     const SizedBox(height: 6),
                     _orderDetailRow('Tags', order['tags_name'] ?? ''),
-
-                    /// ================= TRACKING =================
                     if (order['is_shipment'] != '0') ...[
                       const SizedBox(height: 14),
                       Row(
@@ -1798,8 +1732,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
                         ],
                       ),
                     ],
-
-                    /// ================= ACTIONS =================
                     if ((order['is_shipment'] != '1' &&
                             (order['parent_status']
                                     ?.toString()
@@ -1825,8 +1757,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
                             ),
                           ),
                           const SizedBox(width: 36),
-
-                          /// Edit
                           if (order['is_shipment'] != '1')
                             GestureDetector(
                               onTap: () async {
@@ -1865,8 +1795,6 @@ class _OrderListScreenState extends State<OrderListScreen> {
 
                           if (order['is_shipment'] != '1')
                             const SizedBox(width: 24),
-
-                          /// Delete
                           GestureDetector(
                             onTap: () async {
                               final confirmed =
@@ -1883,9 +1811,7 @@ class _OrderListScreenState extends State<OrderListScreen> {
                                   order['id'].toString(),
                                   order: order,
                                 );
-                                // Close the detail dialog after delete
                                 Navigator.pop(context);
-                                // Reload the OrderListScreen to ensure full refresh
                                 Get.offAll(() => OrderListScreen());
                               }
                             },

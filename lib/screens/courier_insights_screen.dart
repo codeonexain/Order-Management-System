@@ -19,9 +19,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter_staggered_animations/flutter_staggered_animations.dart';
 import '../widgets/tracking_details_dialog.dart';
 import 'order_details_bottom_sheet.dart';
-// ...existing code...
-
-// ...existing code...
 
 void _showOrderDetailsBottomSheet(BuildContext context, Map<String, dynamic> report) {
   showModalBottomSheet(
@@ -125,8 +122,6 @@ Widget _infoRow(String label, String value) {
   );
 }
 
-// The rest of the class and methods follow...
-
 class CourierInsightsScreen extends StatefulWidget {
   const CourierInsightsScreen({Key? key}) : super(key: key);
 
@@ -151,9 +146,7 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
   List<String> filterStatuses = [];
   List<String> filterCouriers = [];
   List<String> filterCourierIds = [];
-  // City names for display in UI
   List<String> filterCities = [];
-  // City IDs for API filtering
   List<String> filterCityIds = [];
   String? filterPaymentMethod;
   String? filterPaymentStatus;
@@ -268,7 +261,6 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
       
       if (filterCouriers.isNotEmpty || filterCourierIds.isNotEmpty) {
         filteredData = filteredData.where((report) {
-          // Always filter by customer_courier_id if courierIds filter is applied
           List<String> filterIds = filterCourierIds.isNotEmpty
               ? filterCourierIds.map((id) => id.toString()).toList()
               : [];
@@ -279,7 +271,6 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
             }
             return true;
           }
-          // Fallback to courier_name filter if courierIds are not present
           if (filterCouriers.isNotEmpty) {
             final courier = (report['courier_name']?.toString() ?? '').toLowerCase().trim();
             final courierFilters = filterCouriers.map((c) => c.toString().toLowerCase().trim()).toList();
@@ -291,9 +282,6 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
           return true;
         }).toList();
       }
-      
-      
-      // City filtering is now handled by the API call
       
       
       if (filterPaymentMethod != null && filterPaymentMethod!.isNotEmpty) {
@@ -575,7 +563,6 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
 
   Color _statusColor(String? status) {
     final s = status?.toLowerCase().trim();
-    // New comprehensive status color mapping (copied from ageing_report_screen.dart)
     if (s == 'cancelled' || s == 'deleted') return const Color(0xFF464646);
     if (s == 'booked') return const Color(0xFF8e24aa); 
     if (s == 'new') return const Color(0xFF1DA1F2); 
@@ -590,7 +577,6 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
     if (s == 'returned') return const Color(0xFFf83245);
     if (s == 'replacement') return const Color(0xFF66cccc);
     if (s == 'error' || s == 'badge-error') return const Color(0xFFf64e60);
-    // Default color for unknown statuses
     return const Color(0xFF8e24aa);
   }
 
@@ -839,7 +825,6 @@ class _CourierInsightsScreenState extends State<CourierInsightsScreen> {
                       ),
                       
                       if (_hasActiveFilters()) ...[
-                        // Removed filter summary box
                       ],
                       const SizedBox(height: 8),
                       
@@ -1137,12 +1122,8 @@ Widget _defListRowInsights(String label, dynamic value) {
     ],
   );
 }
-
-// Status color functions for courier insights
 Color _statusColor(String? status) {
   final s = status?.toLowerCase().trim();
-  
-  // Comprehensive status color mapping
   if (s == 'cancelled' || s == 'deleted') return const Color(0xFF464646);
   if (s == 'booked') return const Color(0xFF8e24aa); 
   if (s == 'new') return const Color(0xFF1DA1F2); 
@@ -1158,8 +1139,6 @@ Color _statusColor(String? status) {
   if (s == 'returned') return const Color(0xFFf83245);
   if (s == 'replacement') return const Color(0xFF66cccc);
   if (s == 'error' || s == 'badge-error') return const Color(0xFFf64e60);
-  
-  // Default color for unknown statuses
   return const Color(0xFF8e24aa);
 }
 
@@ -1170,8 +1149,6 @@ Color _statusTextColor(Color bg) {
 
 Color _statusBackgroundColor(String? status) {
   final s = status?.toLowerCase().trim();
-  
-  // Background colors matching the CSS scheme
   if (s == 'cancelled' || s == 'deleted') return const Color(0xFF46464629);
   if (s == 'booked') return const Color(0xFF8e24aa); 
   if (s == 'new') return const Color(0xFF1DA1F2); 
@@ -1186,8 +1163,6 @@ Color _statusBackgroundColor(String? status) {
   if (s == 'returned') return const Color(0xFFf832452e);
   if (s == 'replacement') return const Color(0xFF66cccc2e);
   if (s == 'error' || s == 'badge-error') return const Color(0xFFffe2e6);
-  
-  // Default background color for unknown statuses
   return const Color(0xFF1DA1F2);
 } 
 

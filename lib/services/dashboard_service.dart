@@ -92,22 +92,31 @@ class DashboardService {
     
 
       if (response.statusCode == 200 && response.data['status'] == 1) {
-        final dashboardData = DashboardReportingModel.fromJson(response.data['payload']);
-        
-        
+        final payload = response.data['payload'];
+        print('DEBUG: Payload type: \'${payload.runtimeType}\'');
+        print('DEBUG: Payload value: $payload');
+        DashboardReportingModel dashboardData;
+        if (payload is List && payload.isNotEmpty) {
+          if (payload.first is Map<String, dynamic>) {
+            dashboardData = DashboardReportingModel.fromJson(payload.first);
+          } else {
+            throw Exception('Payload list does not contain valid map data');
+          }
+        } else if (payload is Map<String, dynamic>) {
+          dashboardData = DashboardReportingModel.fromJson(payload);
+        } else {
+          throw Exception('Unexpected payload format');
+        }
+
         if (dashboardData.acno.isNotEmpty) {
           final prefs = await SharedPreferences.getInstance();
           await prefs.setString('acno', dashboardData.acno);
-          
         }
-        
         return dashboardData;
       } else {
-        // Show simple message instead of technical error
         throw Exception('No data found');
       }
     } on DioException catch (e) {
-      // Extract error message from DioException
       String errorMessage = 'Network error occurred';
       if (e.response?.data != null) {
         if (e.response!.data is Map<String, dynamic>) {
@@ -123,7 +132,6 @@ class DashboardService {
       }
       throw Exception(errorMessage);
     } catch (e) {
-      // Handle other exceptions
       String errorMessage = e.toString();
       if (e is String) {
         errorMessage = e;
@@ -155,12 +163,10 @@ class DashboardService {
         final courierResponse = CourierPaymentResponse.fromJson(data);
         return courierResponse;
       } else {
-        // Show simple message instead of technical error
         throw Exception('No data found');
       }
     } on DioException catch (e) {
       print('DioException in getCourierPaymentData: ${e.message}');
-      // Extract error message from DioException
       String errorMessage = 'Network error occurred';
       if (e.response?.data != null) {
         if (e.response!.data is Map<String, dynamic>) {
@@ -177,7 +183,6 @@ class DashboardService {
       throw Exception(errorMessage);
     } catch (e) {
       print('Exception in getCourierPaymentData: $e');
-      // Handle other exceptions
       String errorMessage = e.toString();
       if (e is String) {
         errorMessage = e;

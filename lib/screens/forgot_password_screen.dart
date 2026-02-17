@@ -62,8 +62,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         
         
         if (resetUrl.isNotEmpty) {
-          
-          // Open the reset URL in a web view
           Get.to(() => ResetPasswordWebView(resetUrl: resetUrl));
         } else {
           
@@ -190,7 +188,6 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                                   ),
                                 ),
                               ),
-                              // Error text handled by InputDecoration
                             ],
                           )),
                           const SizedBox(height: 16),
@@ -350,7 +347,6 @@ class _ResetPasswordWebViewState extends State<ResetPasswordWebView> {
               });
             },
             onUpdateVisitedHistory: (controller, url, isReload) {
-              // Monitor URL changes to detect completion
               final currentUrl = url?.toString() ?? '';
               if (_shouldNavigateToSplash(currentUrl)) {
                 _navigateToSplashNow(controller);

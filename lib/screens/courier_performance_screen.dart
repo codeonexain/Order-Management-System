@@ -203,7 +203,6 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                             _activeFilters = null;
                           });
                           _fetchPerformance();
-                          // Removed 'Filters cleared' snackbar
                         },
                       ),
                     ),
@@ -343,7 +342,6 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
                                       _activeFilters = null;
                                     });
                                     _fetchPerformance();
-                                    // Removed 'Filters cleared' snackbar
                                   },
                                   child: Icon(
                                     Icons.clear_rounded,
@@ -614,14 +612,11 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
       totalArrived += arrived;
       totalDelivered += delivered;
       totalFailed += failed;
-      // Weight average delivery days by delivered orders to better reflect volume
       weightedDeliveryDaysSum += avgDays * delivered;
     }
 
     final arrivedRatio = totalBooked > 0 ? totalArrived / totalBooked : 0.0;
     final successRatio = totalBooked > 0 ? totalDelivered / totalBooked : 0.0;
-
-    // Prefer API-provided overall avg_delivery_days (e.g., "2.57") if present
     String? overallAvgDaysStr;
     final perf = controller.performanceData.value;
     if (perf != null && perf.payload.courierwiseSummary.isNotEmpty) {
@@ -633,7 +628,6 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
       avgDeliveryDays =
           double.tryParse(overallAvgDaysStr.replaceAll(',', '')) ?? 0.0;
     } else {
-      // Fallback: compute weighted average from courier-wise data
       avgDeliveryDays = totalDelivered > 0
           ? (weightedDeliveryDaysSum / totalDelivered)
           : 0.0;
@@ -904,7 +898,6 @@ class _CourierPerformanceScreenState extends State<CourierPerformanceScreen> {
     if (maxDays <= 0) {
       maxDays = 1;
     }
-    // Fixed Y-axis range from 0 to 4.0 with 0.5 step as requested
     const double maxY = 4.0;
 
     return Container(

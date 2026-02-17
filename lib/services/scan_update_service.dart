@@ -11,21 +11,6 @@ class ScanUpdateService {
   ScanUpdateService() {
     _apiService.init();
   }
-
-  /// Fetch Scan & Update settings for the given account.
-  ///
-  /// Request body:
-  ///   { "acno": "OR-00009" }
-  ///
-  /// Expected response shape:
-  /// {
-  ///   "status": 1,
-  ///   "message": "Success",
-  ///   "payload": [
-  ///     { "id": "12", "status_id": "29", "tags": "return received" },
-  ///     { "id": "63", "status_id": "8",  "tags": "order packed" }
-  ///   ]
-  /// }
   Future<List<Map<String, dynamic>>> fetchScanUpdateSettings({
     required String acno,
   }) async {
@@ -86,18 +71,6 @@ class ScanUpdateService {
       throw Exception(e.toString());
     }
   }
-
-  /// Update Scan & Update settings for the given account.
-  ///
-  /// Body shape:
-  /// {
-  ///   "acno": "OR-00009",
-  ///   "details": {
-  ///     "status_values": ["29", "8"],
-  ///     "tags_values": ["return received", "order packed"],
-  ///     "scanupdate_id": ["12", "63"]
-  ///   }
-  /// }
   Future<void> updateScanUpdateSettings({
     required String acno,
     required List<String> statusValues,
@@ -156,18 +129,6 @@ class ScanUpdateService {
       throw Exception(e.toString());
     }
   }
-
-  /// Add new Scan & Update settings for the given account.
-  ///
-  /// Uses the same body shape as update:
-  /// {
-  ///   "acno": "OR-00009",
-  ///   "details": {
-  ///     "status_values": ["29", "8"],
-  ///     "tags_values": ["return received", "order packed"],
-  ///     "scanupdate_id": ["12", "63"]
-  ///   }
-  /// }
   Future<void> addScanUpdateSettings({
     required String acno,
     required List<String> statusValues,

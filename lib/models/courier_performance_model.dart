@@ -16,7 +16,6 @@ class CourierPerformanceModel {
     if (rawPayload is Map<String, dynamic>) {
       payloadMap = rawPayload;
     } else if (rawPayload is List) {
-      // Some responses return payload as a bare list of summaries
       payloadMap = {'provincewise_summary': rawPayload};
     } else {
       payloadMap = {};

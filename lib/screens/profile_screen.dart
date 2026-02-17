@@ -315,7 +315,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       });
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('cnic_front_image_path', image.path);
-      // Backward compatibility with older key
       await prefs.remove('cnic_image_path');
     }
   }
@@ -324,7 +323,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() {
       _cnicImage = null;
     });
-    // Clear the stored path
     SharedPreferences.getInstance().then((prefs) {
       prefs.remove('cnic_front_image_path');
       prefs.remove('cnic_image_path');
@@ -372,7 +370,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _removeCurrentCnicImage() {
-    // Show confirmation dialog
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -386,7 +383,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
-              // Set a flag to indicate current CNIC should be removed
               setState(() {
                 _removeCurrentCnic = true;
               });
@@ -406,7 +402,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           backgroundColor: Colors.transparent,
           child: Stack(
             children: [
-              // Full screen image
               Center(
                 child: InteractiveViewer(
                   child: Image.network(
@@ -428,7 +423,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
               ),
-              // Close button
               Positioned(
                 top: 40,
                 right: 20,
@@ -458,7 +452,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           backgroundColor: Colors.transparent,
           child: Stack(
             children: [
-              // Full screen image
               Center(
                 child: InteractiveViewer(
                   child: Image.network(
@@ -480,7 +473,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
               ),
-              // Close button
               Positioned(
                 top: 40,
                 right: 20,
@@ -510,7 +502,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           backgroundColor: Colors.transparent,
           child: Stack(
             children: [
-              // Full screen image
               Center(
                 child: InteractiveViewer(
                   child: Image.network(
@@ -532,7 +523,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
               ),
-              // Close button
               Positioned(
                 top: 40,
                 right: 20,
@@ -562,7 +552,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           backgroundColor: Colors.transparent,
           child: Stack(
             children: [
-              // Full screen image
               Center(
                 child: InteractiveViewer(
                   child: Image.network(
@@ -584,7 +573,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
               ),
-              // Close button
               Positioned(
                 top: 40,
                 right: 20,
@@ -616,13 +604,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _loadCnicImageFromPrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    // Front image: migrate old key if present
     final frontPath = prefs.getString('cnic_front_image_path') ?? prefs.getString('cnic_image_path');
     if (frontPath != null && frontPath.isNotEmpty) {
       setState(() {
         _cnicImage = XFile(frontPath);
       });
-      // Clean up legacy key
       if (prefs.getString('cnic_image_path') != null) {
         await prefs.remove('cnic_image_path');
       }
@@ -753,8 +739,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         banks = bankData;
         _isLoadingBanks = false;
       });
-      
-      // Re-populate controllers after banks are loaded to ensure bank name is displayed
       if (profileData != null) {
         _populateControllers();
       }
@@ -812,14 +796,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
     if (accountTitleController.text.trim().isEmpty) errors['Account Title'] = true;
     if (accountNumberController.text.trim().isEmpty) errors['Account Number'] = true;
-    
-    // Check if selected bank is a wallet bank
     final bankName = (selectedBank?['name']?.toString() ?? '').toLowerCase();
     final isWallet = bankName.contains('easypaisa') || bankName.contains('jazzcash') || bankName.contains('sadapay') || bankName.contains('nayapay');
-    
-    
-    
-    // Only validate IBAN if it's not a wallet bank
     if (!isWallet) {
       
       if (iban.isEmpty) {
@@ -853,12 +831,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       
       String cnicImageBase64 = '';
-      
-      // Check if user wants to remove current CNIC image
       if (_removeCurrentCnic) {
         cnicImageBase64 = ''; // Empty string to remove CNIC image
       } else if (_cnicImage != null) {
-        // New CNIC image selected
         try {
           final bytes = await _cnicImage!.readAsBytes();
           cnicImageBase64 = 'data:image/jpeg;base64,${base64Encode(bytes)}';
@@ -868,11 +843,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
           return;
         }
       } else if (profileData?['cnic_image'] != null && profileData!['cnic_image'].toString().isNotEmpty) {
-        // If existing CNIC image is already in base64 format, use it as is
         if (profileData!['cnic_image'].toString().startsWith('data:image')) {
           cnicImageBase64 = profileData!['cnic_image'];
         } else {
-          // If existing CNIC image is a filename, we need to fetch it and convert to base64
           try {
             final cnicImageUrl = getCnicImageUrl(profileData!['cnic_image'], profileData!['acno']);
             if (cnicImageUrl.isNotEmpty) {
@@ -880,31 +853,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
               if (response.statusCode == 200) {
                 cnicImageBase64 = 'data:image/jpeg;base64,${base64Encode(response.data)}';
               } else {
-                // Fallback to existing image data
                 cnicImageBase64 = profileData!['cnic_image'];
               }
             } else {
-              // Fallback to existing image data
               cnicImageBase64 = profileData!['cnic_image'];
             }
           } catch (e) {
-            
-            // Fallback to existing image data
             cnicImageBase64 = profileData!['cnic_image'];
           }
         }
       } else {
-        // No CNIC image
         cnicImageBase64 = '';
       }
-
-      // NEW: map CNIC front + encode back & cheque images
       final String cnicFrontImageBase64 = cnicImageBase64;
-
-      // CNIC back image (optional)
       String cnicBackImageBase64 = '';
       if (_cnicBackImage != null) {
-        // New image selected
         try {
           final bytes = await _cnicBackImage!.readAsBytes();
           cnicBackImageBase64 = 'data:image/jpeg;base64,${base64Encode(bytes)}';
@@ -913,7 +876,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           return;
         }
       } else if (profileData?['cnic_back_image'] != null && profileData!['cnic_back_image'].toString().isNotEmpty) {
-        // Use existing image - convert to base64
         if (profileData!['cnic_back_image'].toString().startsWith('data:image')) {
           cnicBackImageBase64 = profileData!['cnic_back_image'];
         } else {
@@ -934,11 +896,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
           }
         }
       }
-
-      // Cheque image (optional)
       String chequeImageBase64 = '';
       if (_chequeImage != null) {
-        // New image selected
         try {
           final bytes = await _chequeImage!.readAsBytes();
           chequeImageBase64 = 'data:image/jpeg;base64,${base64Encode(bytes)}';
@@ -947,7 +906,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           return;
         }
       } else if (profileData?['cheque_image'] != null && profileData!['cheque_image'].toString().isNotEmpty) {
-        // Use existing image - convert to base64
         if (profileData!['cheque_image'].toString().startsWith('data:image')) {
           chequeImageBase64 = profileData!['cheque_image'];
         } else {
@@ -968,8 +926,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           }
         }
       }
-
-      // Wallet detection for payload
       final bankName = (selectedBank?['name']?.toString() ?? '').toLowerCase();
       final isWallet = bankName.contains('easypaisa') ||
           bankName.contains('jazzcash') ||
@@ -986,11 +942,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         address: addressController.text.trim(),
         cnic: cnicController.text.trim(),
         cnicExpiry: cnicExpiryController.text.trim(),
-
-        // keep old single-field (if backend still reads it)
         cnicImage: cnicImageBase64,
-
-        // NEW 3 params
         cnicFrontImage: cnicFrontImageBase64,
         cnicBackImage: cnicBackImageBase64,
         chequeImage: chequeImageBase64,
@@ -1013,8 +965,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       if (success) {
         customSnackBar('Success', 'Profile updated successfully!');
-        
-        // Clear temporary CNIC image and reset flags after successful update
         _cnicImage = null;
         _cnicBackImage = null;
         _chequeImage = null;
@@ -1100,13 +1050,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               onPressed: () {
                 setState(() {
                   if (isEditing) {
-                    // Cancel editing - restore original data and clear new image
                     _populateControllers();
                     _cnicImage = null;
                     _cnicBackImage = null;
                     _chequeImage = null;
                     _removeCurrentCnic = false;
-                    // Clear stored path
                     SharedPreferences.getInstance().then((prefs) {
                       prefs.remove('cnic_front_image_path');
                       prefs.remove('cnic_image_path');
@@ -1129,7 +1077,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      // Profile Card Widget (top)
                       Container(
                         margin: const EdgeInsets.only(bottom: 24),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
@@ -1194,7 +1141,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ],
                         ),
                       ),
-                      // Profile Details Text
                       const Padding(
                         padding: EdgeInsets.only(bottom: 12),
                         child: Text(
@@ -1206,18 +1152,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         ),
                       ),
-                      // ...existing code...
                       _profileField('First Name', firstNameController, isEditing, hasError: fieldErrors['First Name'] == true),
                       _profileField('Last Name', lastNameController, isEditing, hasError: fieldErrors['Last Name'] == true),
-                      // Email field - always read-only, but styled like others
                       _profileField('Email', emailController, false, hasError: fieldErrors['Email'] == true),
                       _profileField('Phone No', phoneController, isEditing, hasError: fieldErrors['Phone No'] == true),
-                      // Account No field - always read-only, but styled like others
                       _profileField('Account No', TextEditingController(text: profileData?['acno'] ?? ''), false),
                     
                       _profileField('Address', addressController, isEditing, hasError: fieldErrors['Address'] == true),
                       _profileField('CNIC', cnicController, isEditing, hasError: fieldErrors['CNIC'] == true),
-                      // CNIC Expiry Date field - Material style with date picker on edit
                       Stack(
                         alignment: Alignment.centerRight,
                         children: [
@@ -1285,8 +1227,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 
                         if (!(isEditing && isWalletBank))
                           _profileField('IBAN Number', ibanController, isEditing, hasError: fieldErrors['IBAN Number'] == true),
-                      
-                      // Images Section - Display at the bottom after all fields
                       const SizedBox(height: 16),
                       _buildImagesSection(),
                       const SizedBox(height: 16),
@@ -1367,13 +1307,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildImagesSection() {
-    // In view mode, check if any image exists
     final bool hasCnicFront = profileData?['cnic_image'] != null && profileData!['cnic_image'].toString().isNotEmpty;
     final bool hasCnicBack = profileData?['cnic_back_image'] != null && profileData!['cnic_back_image'].toString().isNotEmpty;
     final bool hasCheque = profileData?['cheque_image'] != null && profileData!['cheque_image'].toString().isNotEmpty;
     final bool hasAnyImage = hasCnicFront || hasCnicBack || hasCheque;
-
-    // In view mode, hide entire section if no images exist
     if (!isEditing && !hasAnyImage) {
       return const SizedBox.shrink();
     }
@@ -1391,8 +1328,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
         const SizedBox(height: 12),
-        
-        // CNIC Front Image
         _buildImageField(
           label: 'CNIC Front Image',
           existingImageUrl: hasCnicFront
@@ -1404,8 +1339,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           placeholderText: 'Tap to upload CNIC front image',
         ),
         const SizedBox(height: 12),
-        
-        // CNIC Back Image
         _buildImageField(
           label: 'CNIC Back Image',
           existingImageUrl: hasCnicBack
@@ -1417,8 +1350,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           placeholderText: 'Tap to upload CNIC back image',
         ),
         const SizedBox(height: 12),
-        
-        // Cheque Image
         _buildImageField(
           label: 'Cheque Image',
           existingImageUrl: hasCheque
@@ -1444,8 +1375,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final bool hasExistingImage = existingImageUrl != null;
     final bool hasNewImage = newImage != null;
     final bool hasAnyImage = hasExistingImage || hasNewImage;
-    
-    // In view mode, hide if no image exists
     if (!isEditing && !hasAnyImage) {
       return const SizedBox.shrink();
     }
@@ -1483,7 +1412,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
               child: hasAnyImage
                   ? Stack(
                       children: [
-                        // Display new image if selected, otherwise show existing
                         if (hasNewImage)
                           Image.file(
                             File(newImage.path),
@@ -1517,8 +1445,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               );
                             },
                           ),
-                        
-                        // Show remove button only in edit mode and if new image is selected
                         if (isEditing && hasNewImage && onRemove != null)
                           Positioned(
                             top: 8,
@@ -1543,8 +1469,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                             ),
                           ),
-                        
-                        // Show "Tap to change" overlay when in edit mode and showing existing image
                         if (isEditing && !hasNewImage && hasExistingImage)
                           Positioned.fill(
                             child: Container(
@@ -1581,8 +1505,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                             ),
                           ),
-                        
-                        // Show view fullscreen icon in view mode
                         if (!isEditing && hasExistingImage)
                           Positioned(
                             top: 8,
@@ -1674,7 +1596,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
           if (selected != null) {
             setState(() {
               selectedBank = selected;
-              // Clear IBAN validation errors if wallet bank is selected
               final bankName = (selected['name']?.toString() ?? '').toLowerCase();
               final isWallet = bankName.contains('easypaisa') || bankName.contains('jazzcash') || bankName.contains('sadapay') || bankName.contains('nayapay');
               if (isWallet && fieldErrors.containsKey('IBAN Number')) {

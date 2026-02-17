@@ -39,8 +39,6 @@ class _PicklistScreenState extends State<PicklistScreen> {
 
   static Map<String, dynamic>? _lastParams;
   static List<Map<String, dynamic>>? _cachedPicklists;
-
-  // Clear cached picklist data (used when global state changes, e.g. logout)
   static void clearPicklistCache() {
     _lastParams = null;
     _cachedPicklists = null;

@@ -142,11 +142,7 @@ class CustomerProfile {
       'address': address,
       'cnic': cnic,
       'cnic_expiry': cnicExpiry,
-
-      // old single CNIC field (if needed)
       'cnic_image': cnicImage,
-
-      // NEW required params
       'cnic_front_image': cnicFrontImage,
       'cnic_back_image': cnicBackImage,
       'cheque_image': chequeImage,

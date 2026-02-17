@@ -185,7 +185,6 @@ class _BulkTrackingScreenState extends State<BulkTrackingScreen> {
           if (s == 'return to shipper') return const Color(0xFFf83245);
           if (s == 'failed attempt') return const Color(0xFFff7400);
           if (s == 'replacement') return const Color(0xFF66cccc);
-          // Add more mappings if needed for consistency
           return const Color(0xFF1DA1F2);
         })();
         return AnimationConfiguration.staggeredList(

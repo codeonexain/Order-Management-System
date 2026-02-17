@@ -30,8 +30,6 @@ class StatementModel {
       summary: StatementSummary.fromJson(json['summary'] ?? {}),
     );
   }
-
-  // Factory method to create from API response payload (List)
   factory StatementModel.fromApiResponse(List<dynamic> payload, {
     required String acno,
     required String startDate,
@@ -145,8 +143,6 @@ class StatementSummary {
       totalCollected: (json['total_collected'] is num) ? (json['total_collected'] as num).toDouble() : 0.0,
     );
   }
-
-  // Factory method to create summary from items list
   factory StatementSummary.fromItems(List<dynamic> items) {
     int totalOrders = items.length;
     double totalAmount = 0.0;

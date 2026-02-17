@@ -46,8 +46,6 @@ class OrderDetailsBottomSheet extends StatelessWidget {
             _detailRow('No of Days', report['no_of_days']?.toString() ?? '-'),
             _detailRow('Status', report['status_name']?.toString() ?? '-'),
             const SizedBox(height: 18),
-            // Remove Divider before actions
-            // Tracking row styled as other detail rows
             _trackingRow(context),
           ],
         ),

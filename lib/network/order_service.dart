@@ -36,22 +36,14 @@ class OrderService {
       if (storeName != null && storeName.isNotEmpty) "store_name": storeName,
       if (customerCourierId != null && customerCourierId.isNotEmpty) "customer_courier_id": customerCourierId,
     };
-    // Remove courier_ids if present, always use customer_courier_id
     body.remove('courier_ids');
-    
-    // Add extraParams after the individual parameters to allow override
     if (extraParams != null) {
       body.addAll(Map<String, Object>.from(extraParams));
     }
-
-    // Remove status_id/status_ids from body if parent_status_id is present
     if (body.containsKey('parent_status_id')) {
       body.remove('status_id');
       body.remove('status_ids');
     }
-
-    // Print only the actual body passed to the order list API, in pretty JSON format
-    // ignore: avoid_print
     print('[DEBUG] fetchOrders API body:\n' + const JsonEncoder.withIndent('  ').convert(body));
     
    
@@ -71,11 +63,9 @@ class OrderService {
       );
       if (response.statusCode == 200) {
         final responseData = response.data is String ? jsonDecode(response.data) : response.data;
-        // If response is a List, return it directly
         if (responseData is List) {
           return List<Map<String, dynamic>>.from(responseData);
         }
-        // If response is a Map with 'data' key as List, return that
         if (responseData is Map && responseData['data'] is List) {
           return List<Map<String, dynamic>>.from(responseData['data']);
         }

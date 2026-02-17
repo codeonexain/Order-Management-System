@@ -402,7 +402,6 @@ class _QuickEditScreenState extends State<QuickEditScreen> {
 
         final status = widget.order['status']?.toString().toLowerCase();
         customSnackBar('Success', status == 'booked' ? 'Order updated successfully' : 'Order details updated successfully');
-        // Navigate directly to OrderListScreen after update
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (_) => OrderListScreen()),
           (route) => false,
@@ -488,7 +487,6 @@ class _QuickEditScreenState extends State<QuickEditScreen> {
               const SizedBox(height: 12),
               _labeledInputField('Address', addressController),
               const SizedBox(height: 12),
-              // City field with floating label inside border
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: GestureDetector(

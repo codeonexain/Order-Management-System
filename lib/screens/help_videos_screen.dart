@@ -67,15 +67,10 @@ class _HelpVideosScreenState extends State<HelpVideosScreen> {
     final params = {
       'type': _selectedType == 'All' ? null : _selectedType,
     };
-    
-    // Check if we have cached data for the current filter
     if (_lastParams != null && _cachedVideos != null) {
       final lastType = _lastParams!['type'];
       final currentType = params['type'];
-      
-      // Only use cache if the filter type matches exactly
       if (lastType == currentType) {
-        // Apply client-side filtering to cached videos
         List<HelpVideoModel> filteredVideos = _cachedVideos!;
         if (_selectedType != 'All') {
           filteredVideos = _cachedVideos!.where((video) => 
@@ -113,8 +108,6 @@ class _HelpVideosScreenState extends State<HelpVideosScreen> {
         'type': _selectedType == 'All' ? null : _selectedType,
       };
       _cachedVideos = List<HelpVideoModel>.from(videos);
-      
-      // Apply client-side filtering as fallback
       List<HelpVideoModel> filteredVideos = videos;
       if (_selectedType != 'All') {
         filteredVideos = videos.where((video) => 
@@ -251,7 +244,6 @@ class _HelpVideosScreenState extends State<HelpVideosScreen> {
                                     setState(() {
                                       _selectedType = selected;
                                     });
-                                    // Clear cache when filter changes to ensure fresh data
                                     clearAllHelpVideosCaches();
                                     _restoreOrFetchVideos(); 
                                   }

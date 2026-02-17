@@ -107,7 +107,6 @@ class AuthService extends GetxService {
       
 
       if (response.statusCode == 200) {
-        // Extract reset URL from response payload
         final payload = response.data['payload'];
         final resetUrl = payload?['reset_url'] ?? '';
       

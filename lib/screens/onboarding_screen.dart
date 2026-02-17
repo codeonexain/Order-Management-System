@@ -109,13 +109,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 _startTimer();
               },
               itemBuilder: (context, index) {
-                // Move the first image a bit down
-                double topPadding = index == 0 ? 40.0 : 0.0;
+                double topPadding = index == 0 ? 120.0 : 60.0;
                 final screenWidth = MediaQuery.of(context).size.width;
-                // Responsive scale: base scale is 1.0, increase slightly for larger screens
                 double scale = 1.0;
                 if (index == 1 || index == 2) {
-                  // Example: scale up to 1.15 for very wide screens, 1.05 for ~400px
                   scale = 1.0 + ((screenWidth - 360) / 1200).clamp(0.0, 0.15);
                 }
                 Widget imageWidget = Image.asset(
@@ -153,7 +150,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     child: const Text('Skip', style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold)),
                   ),
           ),
-          // Info card at the bottom
           Positioned(
             left: 0,
             right: 0,

@@ -34,8 +34,6 @@ class _EditRuleScreenState extends State<EditRuleScreen> {
   String? selectedPickupId;
   String? selectedStatus;
   String? selectedServiceCode;
-  
-  // Helper function to get service display name
   String _getServiceDisplayName(String? serviceCode) {
     if (serviceCode == null) return '';
     final service = serviceCodes.firstWhere(
@@ -172,7 +170,6 @@ class _EditRuleScreenState extends State<EditRuleScreen> {
             (c) => int.tryParse(c['courier_id']?.toString() ?? '') == courierId ||
                    int.tryParse(c['id']?.toString() ?? '') == courierId,
           );
-        // ignore: empty_catches
         } catch (e) {
           
         }
@@ -185,9 +182,7 @@ class _EditRuleScreenState extends State<EditRuleScreen> {
         ApiConfig.getEndpointUrl(ApiConfig.pickupShowEndpoint),
         data: {
           "acno": acno,
-          // Server expects courier_id to be platform courier id, ensure it is an int
           "courier_id": courierId ?? 1,
-          // Server expects account/customer courier id here, ensure it is an int too
           "customer_courier_id": int.tryParse(customerCourierId ?? widget.ruleData['customer_courier_id']?.toString() ?? '55') ?? 55,
         },
         options: Options(headers: {'Content-Type': 'application/json'}),
@@ -217,7 +212,6 @@ class _EditRuleScreenState extends State<EditRuleScreen> {
           }
           
           bool matched = false;
-          // If server returned exactly one pickup, prefer that id directly
           if (!matched && pickups.length == 1) {
             final only = pickups.first;
             if ((expectedPickupId != null && only['id']?.toString() == expectedPickupId) ||
@@ -302,7 +296,6 @@ class _EditRuleScreenState extends State<EditRuleScreen> {
           (c) => int.tryParse(c['courier_id']?.toString() ?? '') == courierId ||
                  int.tryParse(c['id']?.toString() ?? '') == courierId,
         );
-      // ignore: empty_catches
       } catch (e) {
         
       }
@@ -455,8 +448,6 @@ class _EditRuleScreenState extends State<EditRuleScreen> {
           selectedServiceCode = serviceCode;
 
         }
-
-        // Ensure pickup locations are still fetched so we can resolve pickuplocation_name from pickup_id
         final fallbackCourierIdForApi = courierId ?? '1';
         final fallbackCourierIdInt = int.tryParse(fallbackCourierIdForApi) ?? 1;
         final customerCourierIdForApi = customerCourierId ?? widget.ruleData['customer_courier_id']?.toString();

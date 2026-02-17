@@ -10,8 +10,6 @@ class NotificationModel {
   final String isDeleted;
   final String status;
   final String statusName;
-  
-  // Additional fields for detailed order information
   final String customerName;
   final String orderStatus;
   final String storeName;
@@ -56,7 +54,6 @@ class NotificationModel {
       isDeleted: json['is_deleted'] ?? '',
       status: json['status'] ?? '',
       statusName: json['status_name'] ?? '',
-      // Additional fields from detail API
       customerName: json['consignee_name'] ?? json['customer_name'] ?? '',
       orderStatus: json['status_name'] ?? json['order_status'] ?? '',
       storeName: json['store_name'] ?? json['account_title'] ?? '',

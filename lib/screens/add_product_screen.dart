@@ -44,8 +44,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
   final AuthService _authService = Get.find<AuthService>();
   List<Map<String, dynamic>> productData = [];
   bool isCustom = false;
-  
-  // Cache variables for product suggestions
   static Map<String, List<Map<String, dynamic>>>? _cachedProductSuggestions;
   static Map<String, String>? _cachedProductSuggestionsAcno;
   static Map<String, int>? _cachedProductSuggestionsPlatformId;
@@ -65,18 +63,13 @@ class _AddProductScreenState extends State<AddProductScreen> {
   @override
   void initState() {
     super.initState();
-    // Delay the fetch to allow the screen to render first
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _fetchProducts();
     });
   }
-
-  // Generate cache key for product suggestions
   String _getProductSuggestionsCacheKey(String acno, int platformId, int? customerPlatformId) {
     return '${acno}_${platformId}_${customerPlatformId ?? 'null'}';
   }
-
-  // Check if we have cached data for the current parameters
   bool _hasCachedProductSuggestions(String acno, int platformId, int? customerPlatformId) {
     final cacheKey = _getProductSuggestionsCacheKey(acno, platformId, customerPlatformId);
     return _cachedProductSuggestions != null && 
@@ -88,14 +81,10 @@ class _AddProductScreenState extends State<AddProductScreen> {
            _cachedProductSuggestionsCustomerPlatformId != null &&
            _cachedProductSuggestionsCustomerPlatformId![cacheKey] == customerPlatformId;
   }
-
-  // Get cached product suggestions
   List<Map<String, dynamic>>? _getCachedProductSuggestions(String acno, int platformId, int? customerPlatformId) {
     final cacheKey = _getProductSuggestionsCacheKey(acno, platformId, customerPlatformId);
     return _cachedProductSuggestions?[cacheKey];
   }
-
-  // Cache product suggestions
   void _cacheProductSuggestions(String acno, int platformId, int? customerPlatformId, List<Map<String, dynamic>> data) {
     final cacheKey = _getProductSuggestionsCacheKey(acno, platformId, customerPlatformId);
     _cachedProductSuggestions ??= {};
@@ -108,8 +97,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
     _cachedProductSuggestionsPlatformId![cacheKey] = platformId;
     _cachedProductSuggestionsCustomerPlatformId![cacheKey] = customerPlatformId;
   }
-
-  // Clear cache for specific parameters
   void _clearProductSuggestionsCache(String acno, int platformId, int? customerPlatformId) {
     final cacheKey = _getProductSuggestionsCacheKey(acno, platformId, customerPlatformId);
     _cachedProductSuggestions?.remove(cacheKey);
@@ -117,16 +104,12 @@ class _AddProductScreenState extends State<AddProductScreen> {
     _cachedProductSuggestionsPlatformId?.remove(cacheKey);
     _cachedProductSuggestionsCustomerPlatformId?.remove(cacheKey);
   }
-
-  // Clear all product suggestions cache
   static void clearAllProductSuggestionsCache() {
     _cachedProductSuggestions = null;
     _cachedProductSuggestionsAcno = null;
     _cachedProductSuggestionsPlatformId = null;
     _cachedProductSuggestionsCustomerPlatformId = null;
   }
-
-  // Clear cache for current user
   void _clearCurrentUserProductSuggestionsCache() {
     final acno = _authService.getCurrentAcno();
     if (acno != null) {
@@ -135,18 +118,12 @@ class _AddProductScreenState extends State<AddProductScreen> {
       _clearProductSuggestionsCache(acno, platformId, customerPlatformId);
     }
   }
-
-  // Refresh products (clear cache and fetch again)
   Future<void> _refreshProducts() async {
     _clearCurrentUserProductSuggestionsCache();
     await _fetchProducts();
   }
-
-  // Preload product suggestions for better performance
   static Future<void> preloadProductSuggestions(String acno, int platformId, int? customerPlatformId) async {
     final cacheKey = '${acno}_${platformId}_${customerPlatformId ?? 'null'}';
-    
-    // Check if already cached
     if (_cachedProductSuggestions != null && _cachedProductSuggestions!.containsKey(cacheKey)) {
       return;
     }
@@ -158,8 +135,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
         platformId: platformId,
         customerPlatformId: customerPlatformId,
       ).timeout(const Duration(seconds: 30));
-      
-      // Cache the preloaded data
       _cachedProductSuggestions ??= {};
       _cachedProductSuggestionsAcno ??= {};
       _cachedProductSuggestionsPlatformId ??= {};
@@ -192,8 +167,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
       
       final platformId = widget.platformId ?? 0;
       final customerPlatformId = widget.customerPlatformId;
-      
-      // Check if we have cached data
       if (_hasCachedProductSuggestions(acno, platformId, customerPlatformId)) {
         final cachedData = _getCachedProductSuggestions(acno, platformId, customerPlatformId);
         if (cachedData != null) {
@@ -210,8 +183,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
       }
       
       final service = StatementService();
-      
-      // Add timeout to prevent hanging
       final data = await service.fetchProductSuggestions(
         acno: acno,
         platformId: platformId,
@@ -222,8 +193,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
           throw Exception('Request timed out. Please try again.');
         },
       );
-      
-      // Cache the fetched data
       _cacheProductSuggestions(acno, platformId, customerPlatformId, data);
       
       if (mounted) {
@@ -467,8 +436,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
   Widget build(BuildContext context) {
     
     final hideCustomItem = widget.platformId?.toString() == '3';
-    
-    // Don't show full-screen loading, show loading inside dropdown instead
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -798,7 +765,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       ),
                 
                 if (isCustom) ...[
-                  // SKU Code
                   Container(
                     margin: const EdgeInsets.only(bottom: 8),
                     child: TextFormField(
@@ -829,7 +795,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       ),
                     ),
                   ),
-                  // Price
                   Container(
                     margin: const EdgeInsets.only(bottom: 8),
                     child: TextFormField(
@@ -862,9 +827,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
                     ),
                   ),
                 ],
-                // Product card will only be shown in the correct place below
-                
-                // Only show location field for non-custom items after product is selected
                 if (!isCustom && selectedProduct.isNotEmpty) OutlinedButton(
                   onPressed: locationOptions.isNotEmpty ? () async {
                     final result = await showModalBottomSheet<String>(
@@ -1110,7 +1072,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
                   ),
                 
                 if (!isCustom && selectedProduct.isNotEmpty && selectedLocation != null && _selectedLocationId != null) ...[
-                  // Stock count
                   Builder(
                     builder: (context) {
                       final selectedProductObj = productData.firstWhere(
@@ -1161,7 +1122,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
                       return const SizedBox.shrink();
                     },
                   ),
-                  // Product card (only once, after stock count)
                   Builder(
                     builder: (context) {
                       final selectedProductObj = productData.firstWhere(
@@ -1202,10 +1162,8 @@ class _AddProductScreenState extends State<AddProductScreen> {
                                 if (imageUrl != null && imageUrl.isNotEmpty) {
                                   displayUrl = imageUrl;
                                 } else if (defaultImage != null && defaultImage.isNotEmpty && acno != null && acno.isNotEmpty) {
-                                  // Construct the URL in the uploads/ACNO/filename pattern
                                   displayUrl = 'https://oms.getorio.com/uploads/${Uri.encodeComponent(acno)}/${Uri.encodeComponent(defaultImage)}';
                                 } else {
-                                  // Fallback to dummy image
                                   displayUrl = 'https://oms.getorio.com/uploads/dummy-product-image.jpg';
                                 }
                                 return Image.network(displayUrl, fit: BoxFit.cover);
@@ -1259,9 +1217,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
                         customSnackBar('Error', 'Please fill all required fields');
                         return;
                       }
-                      
-                      
-                      // Only require location for non-custom items
                       if (!isCustom && (selectedLocation == null || selectedLocation!.isEmpty)) {
                         customSnackBar('Error', 'Please add location');
                         return;
@@ -1432,8 +1387,6 @@ class _AddProductScreenState extends State<AddProductScreen> {
   void dispose() {
     super.dispose();
   }
-
-  // Static method to clear all caches (useful for logout scenarios)
   static void clearAllCaches() {
     clearAllProductSuggestionsCache();
   }

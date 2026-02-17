@@ -22,16 +22,10 @@ class SnakeGraphModel {
     });
     return data;
   }
-
-  // Get data for a specific day
   DayData? getDayData(String day) {
     return weeklyData[day];
   }
-
-  // Get all days
   List<String> get days => weeklyData.keys.toList();
-
-  // Get total values for a specific status across all days
   int getTotalForStatus(String status) {
     int total = 0;
     weeklyData.values.forEach((dayData) {
@@ -55,8 +49,6 @@ class SnakeGraphModel {
     });
     return total;
   }
-
-  // Get maximum value across all statuses for scaling
   int get maxValue {
     int max = 0;
     weeklyData.values.forEach((dayData) {
@@ -101,11 +93,7 @@ class DayData {
       'Return': returnCount.toString(),
     };
   }
-
-  // Get total for the day
   int get total => booked + arrival + inTransit + delivered + returnCount;
-
-  // Get value for a specific status
   int getValueForStatus(String status) {
     switch (status.toLowerCase()) {
       case 'booked':

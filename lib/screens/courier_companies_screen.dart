@@ -89,8 +89,6 @@ class _CourierCompaniesScreenState extends State<CourierCompaniesScreen> {
         _filteredCompanies = List<CourierAccount>.from(_cachedCompanies!);
         _loading = false;
       });
-      
-      // Clear search when restoring from cache
       _clearSearch();
       return;
     }
@@ -129,8 +127,6 @@ class _CourierCompaniesScreenState extends State<CourierCompaniesScreen> {
         _filteredCompanies = companies;
         _loading = false;
       });
-      
-      // Clear search when companies are refreshed
       _clearSearch();
     } catch (e) {
       setState(() {
@@ -143,7 +139,6 @@ class _CourierCompaniesScreenState extends State<CourierCompaniesScreen> {
   
   Future<void> _manualRefresh() async {
     await _fetchCompanies();
-    // Search is already cleared in _fetchCompanies
   }
 
   void _onSearchChanged() {
@@ -292,7 +287,6 @@ class _CourierCompaniesScreenState extends State<CourierCompaniesScreen> {
                                                             padding: const EdgeInsets.only(top: 12, bottom: 12, left: 16, right: 16),
                                                           child: Stack(
                                                             children: [
-                                                              // Top right status badge
                                                               Positioned(
                                                                 top: 0,
                                                                 right: 0,
@@ -319,16 +313,13 @@ class _CourierCompaniesScreenState extends State<CourierCompaniesScreen> {
                                                                   ),
                                                                 ),
                                                               ),
-                                                              // Main content
                                                               Column(
                                                                 crossAxisAlignment: CrossAxisAlignment.start,
                                                                 children: [
-                                                                  // Add extra spacing to match Add Courier Company
                                                                  
                                                                   Row(
                                                                     crossAxisAlignment: CrossAxisAlignment.start,
                                                                     children: [
-                                                                      // Account Title
                                                                       Expanded(
                                                                         child: Text(
                                                                           company.accountTitle,
@@ -337,11 +328,9 @@ class _CourierCompaniesScreenState extends State<CourierCompaniesScreen> {
                                                                           overflow: TextOverflow.ellipsis,
                                                                         ),
                                                                       ),
-                                                                      // (Status badge handled by Positioned)
                                                                     ],
                                                                   ),
                                                                   const SizedBox(height: 6),
-                                                                  // Account No
                                                                   Text(
                                                                     'AC ${company.courierAcno}',
                                                                     style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 14, color: Colors.black87),
@@ -349,7 +338,6 @@ class _CourierCompaniesScreenState extends State<CourierCompaniesScreen> {
                                                                     overflow: TextOverflow.ellipsis,
                                                                   ),
                                                                   const SizedBox(height: 2),
-                                                                  // Default
                                                                   Text(
                                                                     'Default: ${company.isDefault == '1' ? 'Y' : 'N'}',
                                                                     style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 14, color: Colors.black87),
@@ -358,7 +346,6 @@ class _CourierCompaniesScreenState extends State<CourierCompaniesScreen> {
                                                                   Row(
                                                                     crossAxisAlignment: CrossAxisAlignment.end,
                                                                     children: [
-                                                                      // Cropped left-aligned logo
                                                                       if (company.courierName != null && company.courierName.toString().isNotEmpty)
                                                                         CroppedCourierLogoWidget(
                                                                           pngUrl: company.courierName,
@@ -372,7 +359,6 @@ class _CourierCompaniesScreenState extends State<CourierCompaniesScreen> {
                                                                       else
                                                                         const SizedBox(width: 78, height: 32),
                                                                       const Spacer(),
-                                                                      // Bottom right: View Details button
                                                                       GestureDetector(
                                                                         onTap: () {
                                                                           _showCourierDetailsBottomSheet(context, company);
@@ -696,7 +682,6 @@ class _CourierCompaniesScreenState extends State<CourierCompaniesScreen> {
                         const SizedBox(height: 12),
                         _courierDetailRow('Account Title', courierDetails['account_title'] ?? ''),
                         SizedBox(height: 10),
-                        // Only show account details if account is not managed
                         if (courierDetails['account_title']?.toString().toLowerCase().trim() != 'managed') ...[
                           _courierDetailRow('Account No', courierDetails['account_no'] ?? ''),
                           SizedBox(height: 10),
@@ -708,7 +693,6 @@ class _CourierCompaniesScreenState extends State<CourierCompaniesScreen> {
                         _courierDetailRow('Courier Name', courierDetails['courier_name'] ?? ''),
                         SizedBox(height: 10),
                         _courierDetailRow('Account Number', courierDetails['acno'] ?? ''),
-                        // Actions row: only if not managed
                         if (courierDetails['account_title']?.toString().toLowerCase().trim() != 'managed')
                           Row(
                             crossAxisAlignment: CrossAxisAlignment.center,
@@ -744,7 +728,6 @@ class _CourierCompaniesScreenState extends State<CourierCompaniesScreen> {
                               const SizedBox(width: 8),
                               TextButton.icon(
                                 onPressed: () {
-                                  // Call delete logic here
                                   _showDeleteConfirmation(context, () => _deleteCourier(context, company));
                                 },
                                 icon: SvgPicture.asset(

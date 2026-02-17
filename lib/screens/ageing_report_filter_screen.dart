@@ -79,7 +79,6 @@ class _AgeingReportFilterScreenState extends State<AgeingReportFilterScreen> {
   }
 
   Future<void> fetchDropdownData() async {
-    // Always fetch status options first
     try {
       final response = await Dio().post(
         ApiConfig.getEndpointUrl(ApiConfig.commonStatusEndpoint),
@@ -94,11 +93,7 @@ class _AgeingReportFilterScreenState extends State<AgeingReportFilterScreen> {
     } catch (_) {
       statusOptions = [];
     }
-
-    // Fetch couriers
     await _fetchCouriersFromCache();
-
-    // Fetch cities (from cache or API)
     if (_cachedCities != null) {
       setState(() {
         cityOptions = List<String>.from(_cachedCities!);

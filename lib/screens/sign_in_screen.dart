@@ -91,7 +91,6 @@ class SignInScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                        // Error text handled by InputDecoration
                       ],
                     )),
                     SizedBox(height: blockH * 2),
@@ -144,7 +143,6 @@ class SignInScreen extends StatelessWidget {
                             ),
                           ),
                         ),
-                        // Error text handled by InputDecoration
                       ],
                     )),
                     SizedBox(height: blockH * 1.1),
@@ -223,126 +221,6 @@ class SignInScreen extends StatelessWidget {
                               ),
                       ),
                     )),
-                    // Below UI (social sign-in, OR divider, sign-up prompt) commented out as requested
-                    // SizedBox(height: blockH * 2.8),
-                    // Row(
-                    //   children: [
-                    //     Expanded(
-                    //       child: Container(
-                    //         height: 1,
-                    //         color: const Color(0xFFE0E0E0),
-                    //       ),
-                    //     ),
-                    //     Padding(
-                    //       padding: EdgeInsets.symmetric(horizontal: blockW * 2.4),
-                    //       child: Text(
-                    //         'OR',
-                    //         style: GoogleFonts.inter(
-                    //           fontWeight: FontWeight.w500,
-                    //           fontSize: blockW * 3.4,
-                    //           color: Colors.black,
-                    //         ),
-                    //       ),
-                    //     ),
-                    //     Expanded(
-                    //       child: Container(
-                    //         height: 1,
-                    //         color: const Color(0xFFE0E0E0),
-                    //       ),
-                    //     ),
-                    //   ],
-                    // ),
-                    // SizedBox(height: blockH * 2.4),
-                    // SizedBox(
-                    //   height: blockH * 6.2,
-                    //   child: OutlinedButton(
-                    //     onPressed: () {},
-                    //     style: OutlinedButton.styleFrom(
-                    //       backgroundColor: const Color(0xFFF3F3F3),
-                    //       side: const BorderSide(color: Color(0xFFE0E0E0)),
-                    //       shape: RoundedRectangleBorder(
-                    //         borderRadius: BorderRadius.circular(blockW * 2),
-                    //       ),
-                    //     ),
-                    //     child: Row(
-                    //       mainAxisAlignment: MainAxisAlignment.center,
-                    //       children: [
-                    //         Image.asset(
-                    //           'assets/icon/google.png',
-                    //           height: blockH * 3,
-                    //         ),
-                    //         SizedBox(width: blockW * 2.4),
-                    //         Text(
-                    //           'Continue with Google',
-                    //           style: GoogleFonts.inter(
-                    //             fontWeight: FontWeight.w500,
-                    //             fontSize: blockW * 3.6,
-                    //             color: Colors.black,
-                    //           ),
-                    //         ),
-                    //       ],
-                    //     ),
-                    //   ),
-                    // ),
-                    // SizedBox(height: blockH * 1.6),
-                    // SizedBox(
-                    //   height: blockH * 6.2,
-                    //   child: OutlinedButton(
-                    //     onPressed: () {},
-                    //     style: OutlinedButton.styleFrom(
-                    //       backgroundColor: const Color(0xFFF3F3F3),
-                    //       side: const BorderSide(color: Color(0xFFE0E0E0)),
-                    //       shape: RoundedRectangleBorder(
-                    //         borderRadius: BorderRadius.circular(blockW * 2),
-                    //       ),
-                    //     ),
-                    //     child: Row(
-                    //       mainAxisAlignment: MainAxisAlignment.center,
-                    //       children: [
-                    //         Image.asset(
-                    //           'assets/icon/facebook.png',
-                    //           height: blockH * 3,
-                    //         ),
-                    //         SizedBox(width: blockW * 2.4),
-                    //         Text(
-                    //           'Continue with Facebook',
-                    //           style: GoogleFonts.inter(
-                    //             fontWeight: FontWeight.w500,
-                    //             fontSize: blockW * 3.6,
-                    //             color: Colors.black,
-                    //           ),
-                    //         ),
-                    //       ],
-                    //     ),
-                    //   ),
-                    // ),
-                    // SizedBox(height: blockH * 2.6),
-                    // Row(
-                    //   mainAxisAlignment: MainAxisAlignment.center,
-                    //   children: [
-                    //     Text(
-                    //       "Don't have an account? ",
-                    //       style: GoogleFonts.inter(
-                    //         fontWeight: FontWeight.w400,
-                    //         fontSize: blockW * 3.6,
-                    //         color: Colors.black,
-                    //       ),
-                    //     ),
-                    //     GestureDetector(
-                    //       onTap: () => Get.to(() => CreateAccountScreen()),
-                    //       child: Text(
-                    //         'Create an Account',
-                    //         style: GoogleFonts.inter(
-                    //           fontWeight: FontWeight.w500,
-                    //           fontSize: blockW * 3.6,
-                    //           color: const Color(0xFF007AFF),
-                    //           decoration: TextDecoration.underline,
-                    //           decorationColor: const Color(0xFF007AFF),
-                    //         ),
-                    //       ),
-                    //     ),
-                    //   ],
-                    // ),
                   ],
                 ),
               ),

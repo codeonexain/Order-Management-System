@@ -207,7 +207,6 @@ class _MenuScreenState extends State<MenuScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // ================= PROFILE HEADER =================
           Container(
             width: double.infinity,
             color: Colors.white,
@@ -312,8 +311,6 @@ class _MenuScreenState extends State<MenuScreen> {
           ),
 
           const SizedBox(height: 16),
-
-          // ================= GREY MENU CONTAINER =================
           Expanded(
             child: Container(
               margin: const EdgeInsets.only(top: 8), // ✅ KEY FIX
@@ -323,14 +320,11 @@ class _MenuScreenState extends State<MenuScreen> {
                   topLeft: Radius.circular(24),
                   topRight: Radius.circular(24),
                 ),
-                // Removed subtle shadow
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const SizedBox(height: 24),
-
-                  // Menu title
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: Text(
@@ -344,8 +338,6 @@ class _MenuScreenState extends State<MenuScreen> {
                   ),
 
                   const SizedBox(height: 10),
-
-                  // Menu list
                   Expanded(
                     child: AnimationLimiter(
                       child: SingleChildScrollView(
@@ -459,8 +451,6 @@ class _MenuScreenState extends State<MenuScreen> {
       ),
     ),
   ),
-
-  // ================= BOTTOM BAR & FAB =================
   bottomNavigationBar: AppBottomBar(
     selectedIndex: 3,
     onHomeTap: () => Get.offAll(() => DashboardScreen()),

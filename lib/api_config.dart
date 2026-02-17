@@ -1,13 +1,8 @@
 class ApiConfig {
-  // Base URLs for different environments
   static const String _devBaseUrl = 'https://dev-oms.getorio.com/api/';
   static const String _stagingBaseUrl = 'https://staging-oms.getorio.com/api/';
   static const String _productionBaseUrl = 'https://oms.getorio.com/api/';
-  
-  // Current environment
   static const Environment _currentEnvironment = Environment.production;
-  
-  // API endpoints
   static const String loginEndpoint = 'login';
   static const String forgotPasswordEndpoint = 'forgetpassword';
   static const String changePasswordEndpoint = 'auth/change_password';
@@ -66,8 +61,6 @@ class ApiConfig {
   static const String pickListDeleteEndpoint = 'picklist/delete';
   static const String pickListGeneralSettingsEndpoint = 'picklist/generalsettings';
   static const String pickListShowManageEndpoint = 'picklist/show_manage';
-  
-  // Asset URLs
   static const String assetBaseUrl = 'https://oms.getorio.com/assets/img/shipping-icons/';
   static const String assetPngBaseUrl = 'https://oms.getorio.com/assets/img/shipping-icons/png/';
   
@@ -78,8 +71,6 @@ class ApiConfig {
  
   static const int defaultPageSize = 20;
   static const int maxPageSize = 100;
-  
-  // Get base URL based on current environment
   static String get baseUrl {
     switch (_currentEnvironment) {
       case Environment.development:
@@ -90,26 +81,16 @@ class ApiConfig {
         return _productionBaseUrl;
     }
   }
-  
-  // Get full endpoint URL
   static String getEndpointUrl(String endpoint) {
     return '$baseUrl$endpoint';
   }
-  
-  // Check if we're in development mode
   static bool get isDevelopment => _currentEnvironment == Environment.development;
-  
-  // Check if we're in production mode
   static bool get isProduction => _currentEnvironment == Environment.production;
-  
-  // Get API headers
   static Map<String, String> get defaultHeaders => {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
     'User-Agent': 'Orio-OMS-App/1.0',
   };
-  
-  // Get headers with authentication
   static Map<String, String> getAuthHeaders(String apiKey) {
     final headers = Map<String, String>.from(defaultHeaders);
     if (apiKey.isNotEmpty) {

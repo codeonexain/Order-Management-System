@@ -112,7 +112,6 @@ class NavigationButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
-    // Reduce icon size for Reports and Menu
     double baseIconSize = mediaQuery.size.width * 0.06;
     double iconSize = baseIconSize;
     if (text == 'Reports' || text == 'Menu') {
@@ -236,3 +235,4 @@ class OffsetCenterDockedFabLocation extends FloatingActionButtonLocation {
     return base.translate(offsetX, 5.0);
   }
 }
+ 

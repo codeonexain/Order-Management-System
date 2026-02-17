@@ -49,15 +49,8 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
   
   static List<Map<String, dynamic>>? _cachedCourierAccounts;
   static String? _cachedCourierAccountsAcno;
-  
-  // Service code mapping cache
   static Map<String, String>? _cachedServiceCodeNames;
   static String? _cachedServiceCodeNamesAcno;
-
-  
-  
-
-  // Clear only rules cache to force refresh after deletion
   static void clearRulesCache() {
     _lastParams = null;
     _cachedRules = null;
@@ -66,8 +59,6 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    
-    // Add lifecycle observer
     WidgetsBinding.instance.addObserver(this);
     
     _filteredRules = [];
@@ -86,8 +77,6 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
         customSnackBar('Success', args['message']);
       });
     }
-
-    // Check if we need to refresh when coming back to this screen
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkAndRefreshIfNeeded();
     });
@@ -98,8 +87,6 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    
-    // Check if we need to refresh when screen comes into focus
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkAndRefreshIfNeeded();
     });
@@ -109,16 +96,10 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed) {
-      // Refresh data when app is resumed to ensure cache is up to date
       clearRulesCache();
       _loadRules(force: true);
     }
   }
-
-  // Method to refresh data when screen is focused again
-  
-
-  // Check if refresh is needed when screen comes into focus
   void _checkAndRefreshIfNeeded() {
     if (_needsRefresh) {
       _needsRefresh = false;
@@ -128,7 +109,6 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    // Remove lifecycle observer
     WidgetsBinding.instance.removeObserver(this);
     _searchController.dispose();
     _searchFocusNode.dispose();
@@ -163,8 +143,6 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
     final params = {
       'acno': acno,
     };
-    
-    // Check if we need to refresh due to rule deletion or navigation back
     if (_needsRefresh) {
       _needsRefresh = false;
       clearRulesCache(); // Clear cache to ensure fresh data
@@ -271,7 +249,6 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _manualRefresh() async {
-    // Clear cache to ensure fresh data
     clearRulesCache();
     await _loadRules(force: true);
   }
@@ -406,7 +383,6 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    // Check if we need to refresh when screen is built (comes into focus)
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkAndRefreshIfNeeded();
     });
@@ -491,8 +467,6 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-// ...existing code...
-// Place this inside the itemBuilder where 'rule' is defined
                 const SizedBox(height: 8),
                 
                 Padding(
@@ -676,7 +650,6 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Top row: Rule Title left, badge right
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -709,7 +682,6 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
                           ],
                         ),
                         const SizedBox(height: 8),
-                        // Courier
                         Align(
                           alignment: Alignment.centerLeft,
                           child: (rule['courier_name'] ?? '').toString().isNotEmpty
@@ -725,7 +697,6 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
                               : const SizedBox(height: 24),
                         ),
                         const SizedBox(height: 4),
-                        // Service Code
                         Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
@@ -1055,7 +1026,6 @@ class _RulesScreenState extends State<RulesScreen> with WidgetsBindingObserver {
                             
                             if (success) {
                               customSnackBar('Success', 'Rule deleted successfully');
-                              // Clear cache and refresh data to show updated count
                               clearRulesCache();
                               _needsRefresh = true;
                               await _loadRules(force: true);

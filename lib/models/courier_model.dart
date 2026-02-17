@@ -12,12 +12,9 @@ class Courier {
   });
 
   factory Courier.fromJson(Map<String, dynamic> json) {
-    // Get the base URL from the API service configuration
     final baseUrl = 'https://oms.getorio.com/';
     final logoPath = json['logo']?.toString() ?? '';
     final pngPath = json['png']?.toString() ?? '';
-    
-    // Construct full URLs by merging base URL with relative paths
     final logoUrl = logoPath.isNotEmpty ? '$baseUrl$logoPath' : '';
     final pngUrl = pngPath.isNotEmpty ? '$baseUrl$pngPath' : '';
     

@@ -254,7 +254,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                               crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
-                                                // Left: Order Status as plain text
                                                 Text(
                                                   notification.statusName.isNotEmpty ? notification.statusName : 'N/A',
                                                   style: GoogleFonts.inter(
@@ -263,7 +262,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                                     fontSize: 15,
                                                   ),
                                                 ),
-                                                // Right: Active/Inactive badge
                                                 Container(
                                                   constraints: const BoxConstraints(minWidth: 50, maxWidth: 70),
                                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -289,13 +287,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                               ],
                                             ),
                                             const SizedBox(height: 12),
-                                            // Message on next line
                                             Text(
                                               notification.message.isNotEmpty ? notification.message : 'No message available',
                                               style: GoogleFonts.inter(fontWeight: FontWeight.w400, fontSize: 15, color: Colors.black),
                                             ),
                                             const SizedBox(height: 16),
-                                            // Bottom right: View Details button
                                             Row(
                                               mainAxisAlignment: MainAxisAlignment.end,
                                               children: [
@@ -597,7 +593,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Move title and badge down, align close icon in same row
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         crossAxisAlignment: CrossAxisAlignment.center,
@@ -709,7 +704,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     ],
                   ),
                 ),
-                // Removed old Positioned close icon, now in row above
               ],
             ),
           ),
@@ -719,6 +713,5 @@ class _NotificationScreenState extends State<NotificationScreen> {
   }
 
   void _showEditNotificationDialog(BuildContext context, NotificationModel notification) {
-    // Implement the edit notification dialog
   }
 }

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-// Splash screen only shows branding; navigation is handled
-// by InitialScreenSelector in main.dart.
 
 
 class SplashScreen extends StatefulWidget {

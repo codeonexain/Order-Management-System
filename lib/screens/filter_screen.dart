@@ -61,7 +61,6 @@ Widget build(BuildContext context) {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Drag Handle
         Container(
           margin: const EdgeInsets.only(top: 8),
           width: 40,
@@ -86,7 +85,6 @@ Widget build(BuildContext context) {
                       child: FadeInAnimation(child: widget),
                     ),
                     children: [
-                      // Title
                       Text(
                         widget.title,
                         style: TextStyle(
@@ -97,8 +95,6 @@ Widget build(BuildContext context) {
                       ),
 
                       const SizedBox(height: 12),
-
-                      // Floating Label TextField (Ageing Report Style)
                       TextField(
                         onChanged: (val) => setState(() => _search = val),
                         decoration: InputDecoration(
@@ -137,8 +133,6 @@ Widget build(BuildContext context) {
                       ),
 
                       const SizedBox(height: 12),
-
-                      // List
                       SizedBox(
                         height: 300,
                         child: ListView.separated(
@@ -185,8 +179,6 @@ Widget build(BuildContext context) {
                       ),
 
                       const SizedBox(height: 16),
-
-                      // OK Button
                       SizedBox(
                         width: 335,
                         child: ElevatedButton(
@@ -254,17 +246,13 @@ class _FilterScreenState extends State<FilterScreen> {
   String? _cityError;
   final AuthService _authService = Get.find<AuthService>();
   List<String> platforms = [];
-
-  // Computed list of sub-statuses filtered by selected statuses
   List<Map<String, dynamic>> get subStatuses {
     if (selectedStatuses.isEmpty) {
       return []; // Return empty list if no status is selected
     }
-    // Get IDs of selected statuses
     final selectedStatusIds = selectedStatuses
         .map((e) => e['id'].toString())
         .toSet();
-    // Filter sub-statuses where parent_id matches any selected status id
     return _allSubStatuses.where((subStatus) {
       final parentId = subStatus['parent_id']?.toString() ?? '';
       return selectedStatusIds.contains(parentId);
@@ -533,7 +521,6 @@ class _FilterScreenState extends State<FilterScreen> {
         options: Options(headers: {'Content-Type': 'application/json'}),
       );
       final List<dynamic> data = response.data;
-      // Filter statuses with parent_id = "0"
       final loadedStatuses = data
           .where((e) => e['parent_id']?.toString() == '0')
           .map((e) => {'id': e['id'].toString(), 'name': e['name'].toString()})
@@ -568,7 +555,6 @@ class _FilterScreenState extends State<FilterScreen> {
         options: Options(headers: {'Content-Type': 'application/json'}),
       );
       final List<dynamic> data = response.data;
-      // Store all statuses with parent_id != "0" (including parent_id field for filtering)
       final loadedSubStatuses = data
           .where((e) => e['parent_id']?.toString() != '0')
           .map(
@@ -608,8 +594,6 @@ class _FilterScreenState extends State<FilterScreen> {
         });
         return;
       }
-
-      // Try to get cached couriers first
       final cachedCouriers = CourierService.getCachedCouriers(acno);
       if (cachedCouriers != null && cachedCouriers.isNotEmpty) {
         final loadedCouriers = cachedCouriers
@@ -635,8 +619,6 @@ class _FilterScreenState extends State<FilterScreen> {
 
         return;
       }
-
-      // Fetch from API directly
       final response = await Dio().post(
         ApiConfig.getEndpointUrl(ApiConfig.courierAccountsEndpoint),
         data: {"acno": acno},
@@ -1028,7 +1010,6 @@ class _FilterScreenState extends State<FilterScreen> {
                   child: FadeInAnimation(child: widget),
                 ),
                 children: [
-                  // Orders
                   AbsorbPointer(
                     absorbing: false,
                     child: TextFormField(
@@ -1064,7 +1045,6 @@ class _FilterScreenState extends State<FilterScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  // Status
                   _statusError != null
                       ? Padding(
                           padding: const EdgeInsets.symmetric(vertical: 0),
@@ -1104,7 +1084,6 @@ class _FilterScreenState extends State<FilterScreen> {
                               if (result != null) {
                                 setState(() {
                                   selectedStatuses = statuses.where((e) => e['name'] == result).toList();
-                                  // Clear selected sub-statuses when status selection changes
                                   selectedSubStatuses = [];
                                 });
                               }
@@ -1112,7 +1091,6 @@ class _FilterScreenState extends State<FilterScreen> {
                           ),
                         ),
                   const SizedBox(height: 16),
-                  // Sub Status
                   _subStatusError != null
                       ? Padding(
                           padding: const EdgeInsets.symmetric(vertical: 0),
@@ -1169,7 +1147,6 @@ class _FilterScreenState extends State<FilterScreen> {
                           ),
                         ),
                   const SizedBox(height: 16),
-                  // Platform
                   _platformError != null
                       ? Padding(
                           padding: const EdgeInsets.symmetric(vertical: 0),
@@ -1215,7 +1192,6 @@ class _FilterScreenState extends State<FilterScreen> {
                           },
                         ),
                   const SizedBox(height: 16),
-                  // Couriers
                   _courierError != null
                       ? Padding(
                           padding: const EdgeInsets.symmetric(vertical: 0),
@@ -1305,7 +1281,6 @@ class _FilterScreenState extends State<FilterScreen> {
                           ),
                         ),
                   const SizedBox(height: 16),
-                  // Cities
                   _cityError != null
                       ? Padding(
                           padding: const EdgeInsets.symmetric(vertical: 0),
@@ -1425,7 +1400,6 @@ class _FilterScreenState extends State<FilterScreen> {
                   GestureDetector(
                     onTap: () {
                       resetFilters();
-                      // Stay on the filter screen; do not navigate back and do not show snackbar
                     },
                     child: const Text(
                       'Reset Filter',
@@ -1498,7 +1472,6 @@ class _FilterDropdown extends StatelessWidget {
           labelText: items.isNotEmpty ? hint : 'No items available',
           floatingLabelBehavior: FloatingLabelBehavior.auto,
           labelStyle: GoogleFonts.poppins(
-            // fontSize: 15, // Removed invalid parameter. Set font size via TextStyle if needed.
             color: Colors.black,
             fontWeight: FontWeight.w500,
           ),
@@ -1577,7 +1550,6 @@ class _SelectOrdersDropdownState extends State<_SelectOrdersDropdown> {
       _controller.text = value;
     });
     widget.onChanged(value);
-    // Move focus away to trigger floating label
     _focusNode.unfocus();
     _removeDropdown();
   }

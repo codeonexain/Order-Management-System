@@ -346,11 +346,9 @@ class _CODStatementScreenState extends State<CODStatementScreen> {
 
   String _formatDateOnly(String dateString) {
     try {
-      // Parse the date string and format it to show only date without time
       final date = DateTime.parse(dateString);
       return '${date.day.toString().padLeft(2, '0')}-${date.month.toString().padLeft(2, '0')}-${date.year}';
     } catch (e) {
-      // If parsing fails, return the original string
       return dateString;
     }
   }
@@ -587,9 +585,6 @@ class _CODStatementScreenState extends State<CODStatementScreen> {
                             ),
                           ),
                         ),
-                        
-                        
-                        // Removed filter count box
                         const SizedBox(height: 16),
                         Expanded(
                           child: (_searchQuery != null && _searchQuery!.isNotEmpty ? _filteredStatements : statements).isEmpty

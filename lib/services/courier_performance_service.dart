@@ -19,7 +19,6 @@ class CourierPerformanceService {
   }) async {
     try {
       final body = {'acno': acno, 'start_date': startDate, 'end_date': endDate};
-      // For courier performance, the API expects filter_courier_id to be the selected courier account id
       if (customerCourierId != null && customerCourierId.isNotEmpty) {
         body['filter_courier_id'] = customerCourierId;
       }
@@ -35,12 +34,10 @@ class CourierPerformanceService {
         } else if (data is List &&
             data.isNotEmpty &&
             data.first is Map<String, dynamic>) {
-          // Some APIs wrap the actual payload inside a top-level list
           return CourierPerformanceModel.fromJson(
             data.first as Map<String, dynamic>,
           );
         } else {
-          // Unexpected shape; log and return null instead of throwing
           print(
             'Unexpected courier performance response shape: ${data.runtimeType}',
           );

@@ -26,25 +26,18 @@ class _CustomDateSelectorState extends State<CustomDateSelector> {
   @override
   void initState() {
     super.initState();
-    // Validate and adjust initial dates to be within the allowed range (last 3 months)
     final threeMonthsAgo = DateTime.now().subtract(const Duration(days: 90));
     final now = DateTime.now();
-    
-    // Ensure start date is not before 3 months ago
     if (widget.initialStartDate.isBefore(threeMonthsAgo)) {
       _startDate = threeMonthsAgo;
     } else {
       _startDate = widget.initialStartDate;
     }
-    
-    // Ensure end date is not after today
     if (widget.initialEndDate.isAfter(now)) {
       _endDate = now;
     } else {
       _endDate = widget.initialEndDate;
     }
-    
-    // Ensure start date is before end date
     if (_startDate.isAfter(_endDate)) {
       _startDate = threeMonthsAgo;
       _endDate = now;
@@ -223,8 +216,6 @@ class _CustomDateSelectorState extends State<CustomDateSelector> {
                             if (dates.length >= 2) {
                               final startDate = dates[0];
                               final endDate = dates[1];
-                              
-                              // Validate that selected dates are within the allowed range
                               if (startDate != null && endDate != null) {
                                 final threeMonthsAgo = DateTime.now().subtract(const Duration(days: 90));
                                 final now = DateTime.now();

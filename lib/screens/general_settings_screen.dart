@@ -67,7 +67,6 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
         _loadStatusOptions(),
       ]);
     } catch (_) {
-      // Ignore errors here; individual loaders already handle failures.
     } finally {
       if (mounted) {
         setState(() {
@@ -100,15 +99,12 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
 
         final skuOnPrint = settings['sku_on_print']?.toString();
         _showSkuOnPrint = skuOnPrint == '1';
-
-        // print_type: 0 for Compact Print, 1 for Thermal Print, 2 for full page A4 size
         final printTypeStr = settings['print_type']?.toString() ?? '0';
         final printType = int.tryParse(printTypeStr) ?? 0;
         if (printType == 1) {
           _awbLayout = 'thermal';
         } else if (printType == 2) {
           _awbLayout = 'full_page';
-          // Only set print count when print type is full page (2)
           final printCount = settings['print_count']?.toString();
           if (printCount == '1' || printCount == '2' || printCount == '3') {
             _printsPerPage = printCount!;
@@ -120,7 +116,6 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
         }
       });
     } catch (_) {
-      // Silently ignore; keep defaults if loading fails
     }
   }
 
@@ -173,7 +168,6 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
         }
       });
     } catch (_) {
-      // Ignore errors; leave list empty
     }
   }
 
@@ -210,13 +204,10 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
             .whereType<Map<String, dynamic>>()
             .toList();
         setState(() {
-          // Always use the full list from common/status so
-          // the dropdown truly reflects the common status API.
           _scanUpdateOptions = allOptions;
         });
       }
     } catch (_) {
-      // Ignore errors; leave list empty
     }
   }
 
@@ -838,8 +829,6 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
       } else if (_awbLayout == 'full_page') {
         printType = 2;
       }
-
-      // printTypeOptions is always 1, except when printType = 2 (full page), then use page count
       int printTypeOptions = 1;
       if (printType == 2) {
         printTypeOptions = int.tryParse(_printsPerPage) ?? 1;
@@ -854,8 +843,6 @@ class _GeneralSettingsScreenState extends State<GeneralSettingsScreen> {
         printType: printType,
         id: _settingsId,
       );
-
-      // Prepare Scan & Update details
       final List<String> statusValues = [];
       final List<String> tagsValues = [];
       final List<String> scanupdateIds = [];

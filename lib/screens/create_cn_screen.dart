@@ -318,7 +318,6 @@ class _SingleSelectDialogState extends State<_SingleSelectDialog> {
                                        selectedTileColor: const Color(0xFFE6F0FF),
                                        shape: RoundedRectangleBorder(
                                          borderRadius: BorderRadius.circular(8),
-                                         // No side/border for selected state
                                        ),
                                      );
                                    },
@@ -386,8 +385,6 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
 
   bool _isInitialLoading = true;
   int _loadingCount = 0;
-
-  // OEX customer couriers
   List<Map<String, dynamic>> oexCustomerCouriers = [];
   String? selectedOexCustomerCourier;
   bool _isLoadingOexCouriers = false;
@@ -627,14 +624,11 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
           courierId = selectedAccountObj.courierId;
           customerCourierId = selectedAccountObj.id;
           print('DEBUG _fetchServiceCodes: courierId = $courierId, customerCourierId = $customerCourierId');
-          
-          // Check if OEX is enabled
           final isOexEnabled = selectedAccountObj.isOexCondition == '1';
           if (isOexEnabled) {
             print('DEBUG _fetchServiceCodes: OEX is enabled');
             print('DEBUG _fetchServiceCodes: selectedOexCustomerCourier = $selectedOexCustomerCourier');
             print('DEBUG _fetchServiceCodes: oexCustomerCouriers list = $oexCustomerCouriers');
-            // If OEX is enabled, require OEX customer courier selection
             if (selectedOexCustomerCourier == null || selectedOexCustomerCourier!.isEmpty) {
               print('DEBUG _fetchServiceCodes: No OEX courier selected, returning early');
               setState(() {
@@ -644,7 +638,6 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
               });
               return;
             }
-            // Get the OEX customer courier ID
             Map<String, dynamic>? oexCourier;
             for (final courier in oexCustomerCouriers) {
               if (courier['name'] == selectedOexCustomerCourier) {
@@ -712,8 +705,6 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
         "courier_id": int.tryParse(courierId) ?? 1,
         "customer_courier_id": int.tryParse(customerCourierId) ?? 55,
       };
-      
-      // Add OEX customer courier ID if available (use courier_id for service code API)
       if (oexCustomerCourierId != null && oexCustomerCourierId.isNotEmpty) {
         Map<String, dynamic>? oexCourier;
         for (final courier in oexCustomerCouriers) {
@@ -1193,22 +1184,17 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                           );
                           final courierId = int.tryParse(selectedAccountObj.courierId) ?? 1;
                           final customerCourierId = int.tryParse(selectedAccountObj.id) ?? 55;
-                          
-                          // Check if OEX condition is enabled
                           final isOexEnabled = selectedAccountObj.isOexCondition == '1';
                           print('DEBUG: isOexCondition value: ${selectedAccountObj.isOexCondition}, isOexEnabled: $isOexEnabled');
                           setState(() {
                             _showOexField = isOexEnabled;
                             selectedOexCustomerCourier = null;
                             oexCustomerCouriers = [];
-                            // Clear service codes if OEX is enabled (will be fetched after OEX courier selection)
                             if (isOexEnabled) {
                               serviceCodes = [];
                               selectedServiceCode = null;
                             }
                           });
-                          
-                          // Fetch OEX customer couriers if enabled
                           if (isOexEnabled) {
                             final user = _authService.currentUser.value;
                             final acno = user?.acno ?? widget.orders.first['acno'] ?? '';
@@ -1216,9 +1202,6 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                           }
                           
                           _fetchPickupLocations(courierId: courierId, customerCourierId: customerCourierId);
-                          
-                          // Only fetch service codes if OEX is not enabled
-                          // For OEX accounts, service codes will be fetched after selecting OEX customer courier
                           if (!isOexEnabled) {
                             _fetchServiceCodes();
                           }
@@ -1266,8 +1249,6 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                       ),
                     ),
                   ),
-                  
-                  // OEX Customer Courier field (conditionally shown)
                   if (_showOexField)
                     GestureDetector(
                       onTap: (oexCustomerCouriers.isEmpty || _isLoadingOexCouriers)
@@ -1292,7 +1273,6 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                                 setState(() {
                                   selectedOexCustomerCourier = result;
                                 });
-                                // Fetch service codes after OEX courier selection
                                 await _fetchServiceCodes();
                               }
                             },
@@ -1935,8 +1915,6 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                             "pickup_location_id": pickupLocationIdInt,
                             "detail": detailEntries
                           };
-
-                          // Add oex_customer_courier parameter only if OEX is enabled
                           if (_showOexField && selectedOexCustomerCourier != null && selectedOexCustomerCourier!.isNotEmpty) {
                             Map<String, dynamic>? oexCourier;
                             for (final courier in oexCustomerCouriers) {
@@ -1947,7 +1925,6 @@ class _CreateCnScreenState extends State<CreateCnScreen> {
                             }
                             final oexCustomerCourierId = oexCourier?['id']?.toString();
                             if (oexCustomerCourierId != null && oexCustomerCourierId.isNotEmpty) {
-                              // Pass as string as required by API
                               body['oex_customer_courier'] = oexCustomerCourierId;
                             }
                           }

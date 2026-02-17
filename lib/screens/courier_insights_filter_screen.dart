@@ -24,8 +24,6 @@ class _CourierInsightsFilterScreenState extends State<CourierInsightsFilterScree
   List<String> selectedCities = [];
   String? selectedPaymentMethod;
   String? selectedPaymentStatus;
-  
-  // Keep id-name mapping for cities so we can pass IDs to API
   List<Map<String, String>> _cityItems = [];
 
   List<String> statusOptions = ['Booked', 'In Transit', 'Delivered', 'Returned', 'Failed']; 
@@ -88,7 +86,6 @@ class _CourierInsightsFilterScreenState extends State<CourierInsightsFilterScree
     
     
     if (_cachedCities == null) {
-      // Use CitiesService to get proper id-name pairs (cached internally)
       try {
         final cached = CitiesService.getCachedCities();
         if (cached != null) {
@@ -118,7 +115,6 @@ class _CourierInsightsFilterScreenState extends State<CourierInsightsFilterScree
         });
       }
     } else {
-      // Also hydrate _cityItems from cached service if available
       final cached = CitiesService.getCachedCities();
       if (cached != null) {
         _cityItems = cached.map((c) => {

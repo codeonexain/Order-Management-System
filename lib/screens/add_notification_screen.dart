@@ -291,8 +291,6 @@ class _AddNotificationScreenState extends State<AddNotificationScreen> {
           child: ListView(
             children: [
               const SizedBox(height: 12),
-              
-              // Multi-select style status field to match Filter screen
               Builder(
                 builder: (context) {
                   return GestureDetector(
@@ -805,7 +803,6 @@ class _AddNotificationScreenState extends State<AddNotificationScreen> {
         decoration: BoxDecoration(
           color: const Color(0xFF007AFF).withOpacity(0.1),
           borderRadius: BorderRadius.circular(20),
-          // Removed border/stroke from variable selection card
         ),
         child: Text(
           variable,
